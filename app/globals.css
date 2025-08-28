@@ -781,3 +781,6 @@ html {
 html.dark-mode {
   --cursor-color: #fff
 }
+:root{
+  --color-secondary: #00412e;
+}

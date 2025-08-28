@@ -1,10 +1,10 @@
-import { Outfit } from 'next/font/google';
+import { JetBrains_Mono  } from 'next/font/google';
 import './globals.css';
 import { SidebarProvider } from '@/context/SidebarContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import AnimatedCursor from "react-animated-cursor"
 
-const outfit = Outfit({
+const outfit = JetBrains_Mono({
   subsets: ["latin"],
 });
 
@@ -23,11 +23,14 @@ export default function RootLayout({
           outerScale={2}
           outerAlpha={0}
           outerStyle={{
-            border: '3px solid var(--cursor-color)'
+            border: '3px solid var(--cursor-color)',
+            zIndex: 9999
           }}
           innerStyle={{
-            backgroundColor: 'var(--cursor-color)'
+            backgroundColor: 'var(--cursor-color)',
+            zIndex: 9999
           }}
+          
         />
         <ThemeProvider>
           <SidebarProvider>{children}</SidebarProvider>
