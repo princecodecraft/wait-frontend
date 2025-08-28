@@ -85,17 +85,17 @@ const AppHeader: React.FC = () => {
 
           <Link href="/" className="lg:hidden">
             <Image
-              width={154}
-              height={32}
+              width={40}
+              height={20}
               className="dark:hidden"
-              src="/images/logo/logo-1.png"
+              src="/images/logo/wb-logo.png"
               alt="Logo"
             />
             <Image
-              width={154}
-              height={32}
+              width={40}
+              height={20}
               className="hidden dark:block"
-              src="./images/logo/logo-dark.svg"
+              src="./images/logo/wb-logo.svg"
               alt="Logo"
             />
           </Link>
