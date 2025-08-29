@@ -1,7 +1,5 @@
 const page = () => {
-  return (
-	<div>admin-users-page</div>
-  )
-}
+  return <div>admin-users-page</div>;
+};
 
-export default page
+export default page;

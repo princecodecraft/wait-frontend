@@ -20,9 +20,9 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${outfit.className} dark:bg-gray-900`}>
         <AntdRegistry>
-           <ToastProvider>
-          <ConfigProvider theme={theme} prefixCls="wait">
-            {/* <AnimatedCursor
+          <ToastProvider>
+            <ConfigProvider theme={theme} prefixCls="wait">
+              {/* <AnimatedCursor
               innerSize={8}
               outerSize={35}
               innerScale={1}
@@ -37,10 +37,10 @@ export default function RootLayout({
                 zIndex: 9999,
               }}
             /> */}
-            <ThemeProvider>
-              <SidebarProvider>{children}</SidebarProvider>
-            </ThemeProvider>
-          </ConfigProvider>
+              <ThemeProvider>
+                <SidebarProvider>{children}</SidebarProvider>
+              </ThemeProvider>
+            </ConfigProvider>
           </ToastProvider>
         </AntdRegistry>
       </body>

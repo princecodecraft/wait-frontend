@@ -1,4 +1,3 @@
-
 // Types and Interfaces
 export interface LoginRequest {
   email: string;
@@ -15,12 +14,12 @@ export interface LoginResponse {
   message: string;
 }
 export interface SignUpRequest {
-	name: string;
-	email: string;
-	password: string;
-	confirmPassword: string;
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
 }
 
 export interface ForgotPasswordRequest {
-	email: string;
+  email: string;
 }

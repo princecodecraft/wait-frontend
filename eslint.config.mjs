@@ -22,11 +22,11 @@ export default [
     ],
     ignores: [
       'node_modules/**',
-      '.next/**',          // build output
+      '.next/**', // build output
       'out/**',
       'build/**',
-      'next-env.d.ts',     // Next.js auto-generated types
-      '**/*.d.ts',         // all TS declaration files
+      'next-env.d.ts', // Next.js auto-generated types
+      '**/*.d.ts', // all TS declaration files
     ],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
@@ -39,7 +39,7 @@ export default [
     },
   },
 
-  // 
+  //
   {
     files: ['next-env.d.ts'],
     rules: {
