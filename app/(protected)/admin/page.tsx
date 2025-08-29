@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import PageBreadCrumb from '../components/common/PageBreadCrumb';
+import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 export const metadata: Metadata = {
   title: 'MDFC Admin Panel',
   description: 'This is Next.js MDFC Admin Panel',
