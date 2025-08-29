@@ -1,12 +1,12 @@
-import { Metadata } from "next";
-import PageBreadCrumb from "../components/common/PageBreadCrumb";
+import { Metadata } from 'next';
+import PageBreadCrumb from '../components/common/PageBreadCrumb';
 export const metadata: Metadata = {
-  title: "MDFC Admin Panel",
-  description: "This is Next.js MDFC Admin Panel",
+  title: 'MDFC Admin Panel',
+  description: 'This is Next.js MDFC Admin Panel',
 };
 export default function page() {
   return (
-     <div>
+    <div>
       <PageBreadCrumb pageTitle="MDFC Admin Panel" />
       <div className="min-h-screen rounded-2xl border border-gray-200 bg-white px-5 py-7 dark:border-gray-800 dark:bg-white/[0.03] xl:px-10 xl:py-12">
         <div className="mx-auto w-full max-w-[630px] text-center">
@@ -14,8 +14,8 @@ export default function page() {
             Card Title Here
           </h3>
           <p className="text-sm text-gray-500 dark:text-gray-400 sm:text-base">
-            Start putting content on grids or panels, you can also use different
-            combinations of grids.Please check out the dashboard and other pages
+            Start putting content on grids or panels, you can also use different combinations of
+            grids.Please check out the dashboard and other pages
           </p>
         </div>
       </div>

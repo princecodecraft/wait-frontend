@@ -1,11 +1,11 @@
-"use client";
-import "swiper/css";
-import "swiper/css/autoplay";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Navigation, Pagination } from "swiper/modules";
-import { useMediaQuery } from "react-responsive";
+'use client';
+import 'swiper/css';
+import 'swiper/css/autoplay';
+import 'swiper/css/navigation';
+import 'swiper/css/pagination';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay, Navigation, Pagination } from 'swiper/modules';
+import { useMediaQuery } from 'react-responsive';
 
 const Banner = () => {
   const isMobile = useMediaQuery({ maxWidth: 767 });
@@ -18,8 +18,8 @@ const Banner = () => {
         slidesPerView={isMobile ? 1 : 1.2}
         autoplay={{ delay: 5000, disableOnInteraction: false }}
         navigation={{
-          nextEl: ".swiper-button-next-custom",
-          prevEl: ".swiper-button-prev-custom",
+          nextEl: '.swiper-button-next-custom',
+          prevEl: '.swiper-button-prev-custom',
         }}
         pagination={{
           clickable: true,
@@ -40,9 +40,10 @@ const Banner = () => {
             <div className="absolute inset-y-0 left-0 w-full md:w-1/2 flex items-center p-4 md:p-6">
               <h1
                 className="text-white text-2xl md:text-3xl font-bold bg-white/30 backdrop-blur-md p-4 rounded-lg"
-                style={{ textAlign: "left" }}
+                style={{ textAlign: 'left' }}
               >
-                Advanced Warehouse and Inventory Monitoring <br className="hidden md:block" /> Powered by CCTV, IoT, and AI
+                Advanced Warehouse and Inventory Monitoring <br className="hidden md:block" />{' '}
+                Powered by CCTV, IoT, and AI
               </h1>
             </div>
           </div>
@@ -55,9 +56,10 @@ const Banner = () => {
             <div className="absolute inset-y-0 left-0 w-full md:w-1/2 flex items-center p-4 md:p-6">
               <h1
                 className="text-white text-2xl md:text-3xl font-bold bg-white/30 backdrop-blur-md p-4 rounded-lg"
-                style={{ textAlign: "left" }}
+                style={{ textAlign: 'left' }}
               >
-                Advanced Warehouse and Inventory Monitoring <br className="hidden md:block" /> Powered by CCTV, IoT, and AI
+                Advanced Warehouse and Inventory Monitoring <br className="hidden md:block" />{' '}
+                Powered by CCTV, IoT, and AI
               </h1>
             </div>
           </div>
@@ -70,16 +72,27 @@ const Banner = () => {
             <div className="absolute inset-y-0 left-0 w-full md:w-1/2 flex items-center p-4 md:p-6">
               <h1
                 className="text-white text-2xl md:text-3xl font-bold bg-white/30 backdrop-blur-md p-4 rounded-lg"
-                style={{ textAlign: "left" }}
+                style={{ textAlign: 'left' }}
               >
-                Advanced Warehouse and Inventory Monitoring <br className="hidden md:block" /> Powered by CCTV, IoT, and AI
+                Advanced Warehouse and Inventory Monitoring <br className="hidden md:block" />{' '}
+                Powered by CCTV, IoT, and AI
               </h1>
             </div>
           </div>
         </SwiperSlide>
       </Swiper>
-      <div className="swiper-button-prev-custom absolute bottom-4 left-1/2 transform -translate-x-1/2 text-orange-500 cursor-pointer z-10" style={{ fontSize: "24px" }}>⬅</div>
-      <div className="swiper-button-next-custom absolute bottom-4 left-1/2 transform translate-x-1/2 text-orange-500 cursor-pointer z-10" style={{ fontSize: "24px" }}>➡</div>
+      <div
+        className="swiper-button-prev-custom absolute bottom-4 left-1/2 transform -translate-x-1/2 text-orange-500 cursor-pointer z-10"
+        style={{ fontSize: '24px' }}
+      >
+        ⬅
+      </div>
+      <div
+        className="swiper-button-next-custom absolute bottom-4 left-1/2 transform translate-x-1/2 text-orange-500 cursor-pointer z-10"
+        style={{ fontSize: '24px' }}
+      >
+        ➡
+      </div>
       {/* .swiper-pagination-bullet {
           width: 10px;
           height: 10px;
