@@ -47,7 +47,7 @@ export default function Home() {
               <div className=" py-2 rounded-lg">
                 <img src="/images/cm.png" alt="Mamata Banerjee" className="rounded h-54 w-full" />
               </div>
-              <p className="text-center mt-2 text-secondary px-4">Mamata Banerjee<br />Hon'ble CM, <br />Government of West Bengal</p>
+              <p className="text-center mt-2 text-secondary px-4">Mamata Banerjee<br />Hon&apos;ble CM, <br />Government of West Bengal</p>
             </div>
           </div>
           <div className="w-full md:w-1/2 text-center text-secondary px-16 text-lg" data-aos="fade-up">

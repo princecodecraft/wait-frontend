@@ -3,11 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-  "dev": "next dev --turbopack",
-  "build": "next build --turbopack",
-  "start": "next start",
-  "lint": "eslint",
-  "prepare": "husky install"
+    "dev": "next dev --turbopack",
+    "build": "next build --turbopack",
+    "start": "next start",
+    "lint": "eslint",
+    "prepare": "husky install",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@ant-design/nextjs-registry": "^1.1.0",
@@ -33,6 +34,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.0",
     "husky": "^9.1.7",
+    "prettier": "^3.6.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
