@@ -1,1 +1,1 @@
-yarn lint && yarn format && git add .
+yarn lint && yarn format
