@@ -5,6 +5,6 @@ module.exports = {
         loaders: ['@svgr/webpack'],
         as: '*.js',
       },
-    }
+    },
   },
 };
