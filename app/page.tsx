@@ -19,7 +19,7 @@ export default function Home() {
       <header className="flex justify-between items-center p-4 bg-white shadow">
         <div className="flex items-center" data-aos="fade-right">
           <img
-            src="/images/logo/logo-1.png"
+            src="/images/logo/wb-logo.png"
             alt="West Bengal State Warehousing Corporation Logo"
             className="h-12"
           />
