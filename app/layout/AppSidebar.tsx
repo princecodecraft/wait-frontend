@@ -67,25 +67,25 @@ const navItems: NavItem[] = [
     roles: [UserRole.Admin, UserRole.SuperAdmin, UserRole.WhInCharge],
   },
   {
-    name: "Warehouse",
+    name: 'Warehouse',
     icon: <Warehouse />,
     path: '/admin/warehouse',
     roles: [UserRole.Admin, UserRole.SuperAdmin, UserRole.WhInCharge],
   },
   {
-    name:"Vehicles",
+    name: 'Vehicles',
     icon: <Truck />,
     path: '/admin/vehicles',
     roles: [UserRole.Admin, UserRole.SuperAdmin, UserRole.WhInCharge],
   },
   {
-    name:"Bags",
+    name: 'Bags',
     icon: <BaggageClaim />,
     path: '/admin/bags',
     roles: [UserRole.Admin, UserRole.SuperAdmin, UserRole.WhInCharge],
   },
   {
-    name:'Cameras/IOT Devices',
+    name: 'Cameras/IOT Devices',
     icon: <Cctv />,
     path: '/admin/cameras',
     roles: [UserRole.Admin, UserRole.SuperAdmin, UserRole.WhInCharge],
@@ -103,8 +103,8 @@ const othersItems: NavItem[] = [
     icon: <PieChartIcon />,
     name: 'System Settings',
     subItems: [
-      { name: 'Roles', path: '/admin/roles', roles: [UserRole.SuperAdmin], },
-      { name: 'Users', path: '/admin/users', roles: [UserRole.SuperAdmin], },
+      { name: 'Roles', path: '/admin/roles', roles: [UserRole.SuperAdmin] },
+      { name: 'Users', path: '/admin/users', roles: [UserRole.SuperAdmin] },
     ],
   },
 ];
@@ -120,17 +120,20 @@ const AppSidebar: React.FC = () => {
           {nav.subItems ? (
             <button
               onClick={() => handleSubmenuToggle(index, menuType)}
-              className={`menu-item group  ${openSubmenu?.type === menuType && openSubmenu?.index === index
+              className={`menu-item group  ${
+                openSubmenu?.type === menuType && openSubmenu?.index === index
                   ? 'menu-item-active'
                   : 'menu-item-inactive'
-                } cursor-pointer ${!isExpanded && !isHovered ? 'lg:justify-center' : 'lg:justify-start'
-                }`}
+              } cursor-pointer ${
+                !isExpanded && !isHovered ? 'lg:justify-center' : 'lg:justify-start'
+              }`}
             >
               <span
-                className={` ${openSubmenu?.type === menuType && openSubmenu?.index === index
+                className={` ${
+                  openSubmenu?.type === menuType && openSubmenu?.index === index
                     ? 'menu-item-icon-active'
                     : 'menu-item-icon-inactive'
-                  }`}
+                }`}
               >
                 {nav.icon}
               </span>
@@ -139,10 +142,11 @@ const AppSidebar: React.FC = () => {
               )}
               {(isExpanded || isHovered || isMobileOpen) && (
                 <ChevronDownIcon
-                  className={`ml-auto w-5 h-5 transition-transform duration-200  ${openSubmenu?.type === menuType && openSubmenu?.index === index
+                  className={`ml-auto w-5 h-5 transition-transform duration-200  ${
+                    openSubmenu?.type === menuType && openSubmenu?.index === index
                       ? 'rotate-180 text-brand-500'
                       : ''
-                    }`}
+                  }`}
                 />
               )}
             </button>
@@ -150,12 +154,14 @@ const AppSidebar: React.FC = () => {
             nav.path && (
               <Link
                 href={nav.path}
-                className={`menu-item group ${isActive(nav.path) ? 'menu-item-active' : 'menu-item-inactive'
-                  }`}
+                className={`menu-item group ${
+                  isActive(nav.path) ? 'menu-item-active' : 'menu-item-inactive'
+                }`}
               >
                 <span
-                  className={`${isActive(nav.path) ? 'menu-item-icon-active' : 'menu-item-icon-inactive'
-                    }`}
+                  className={`${
+                    isActive(nav.path) ? 'menu-item-icon-active' : 'menu-item-icon-inactive'
+                  }`}
                 >
                   {nav.icon}
                 </span>
@@ -183,29 +189,32 @@ const AppSidebar: React.FC = () => {
                   <li key={subItem.name}>
                     <Link
                       href={subItem.path}
-                      className={`menu-dropdown-item ${isActive(subItem.path)
+                      className={`menu-dropdown-item ${
+                        isActive(subItem.path)
                           ? 'menu-dropdown-item-active'
                           : 'menu-dropdown-item-inactive'
-                        }`}
+                      }`}
                     >
                       {subItem.name}
                       <span className="flex items-center gap-1 ml-auto">
                         {subItem.new && (
                           <span
-                            className={`ml-auto ${isActive(subItem.path)
+                            className={`ml-auto ${
+                              isActive(subItem.path)
                                 ? 'menu-dropdown-badge-active'
                                 : 'menu-dropdown-badge-inactive'
-                              } menu-dropdown-badge `}
+                            } menu-dropdown-badge `}
                           >
                             new
                           </span>
                         )}
                         {subItem.pro && (
                           <span
-                            className={`ml-auto ${isActive(subItem.path)
+                            className={`ml-auto ${
+                              isActive(subItem.path)
                                 ? 'menu-dropdown-badge-active'
                                 : 'menu-dropdown-badge-inactive'
-                              } menu-dropdown-badge `}
+                            } menu-dropdown-badge `}
                           >
                             pro
                           </span>
@@ -290,8 +299,9 @@ const AppSidebar: React.FC = () => {
       onMouseLeave={() => setIsHovered(false)}
     >
       <div
-        className={`py-8 flex  ${!isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start'
-          }`}
+        className={`py-8 flex  ${
+          !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start'
+        }`}
       >
         <Link href="/">
           {isExpanded || isHovered || isMobileOpen ? (
@@ -327,8 +337,9 @@ const AppSidebar: React.FC = () => {
           <div className="flex flex-col gap-4">
             <div>
               <h2
-                className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start'
-                  }`}
+                className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${
+                  !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start'
+                }`}
               >
                 {isExpanded || isHovered || isMobileOpen ? 'Menu' : <HorizontaLDots />}
               </h2>
@@ -337,8 +348,9 @@ const AppSidebar: React.FC = () => {
 
             <div className="">
               <h2
-                className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start'
-                  }`}
+                className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${
+                  !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start'
+                }`}
               >
                 {isExpanded || isHovered || isMobileOpen ? 'Others' : <HorizontaLDots />}
               </h2>
