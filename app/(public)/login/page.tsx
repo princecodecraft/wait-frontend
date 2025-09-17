@@ -9,7 +9,7 @@ import { useToast } from '@/hooks/useToast';
 import { LoginRequest } from '@/types/login.types';
 import 'animate.css';
 import Image from 'next/image';
-
+import Script from 'next/script';
 interface LoginFormValues {
   email: string;
   password: string;
@@ -311,6 +311,7 @@ const LoginPage: React.FC = () => {
           border-color: #2563eb;
         }
       `}</style>
+      <Script src="https://cdn.ux4g.gov.in/tools/accessibility-widget.js" strategy="afterInteractive"/>
     </div>
   );
 };
