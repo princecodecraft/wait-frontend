@@ -10,7 +10,15 @@ const allowedRoles: { [key: string]: string[] } = {
 };
 
 // Public routes that should redirect to dashboard if already authenticated
-const publicRoutes = ['/login', '/signup', '/forgot-password', '/admin/', '/', '/admin/roles', '/admin/warehouse'];
+const publicRoutes = [
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/admin/',
+  '/',
+  '/admin/roles',
+  '/admin/warehouse',
+];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
