@@ -32,8 +32,7 @@ export const metadata = {
   metadataBase: new URL('https://warehouse.wb.gov.in'),
   openGraph: {
     title: 'WareHouse Monitoring Admin Panel - West Bengal Government',
-    description:
-      'Real-time warehouse monitoring and dashboard system for West Bengal Government.',
+    description: 'Real-time warehouse monitoring and dashboard system for West Bengal Government.',
     url: 'https://warehouse.wb.gov.in',
     siteName: 'WB WareHouse Monitoring',
     images: [
@@ -53,7 +52,6 @@ export const metadata = {
     apple: '/apple-touch-icon.png',
   },
 };
-
 
 export default function RootLayout({
   children,

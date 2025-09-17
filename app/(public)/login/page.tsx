@@ -311,7 +311,10 @@ const LoginPage: React.FC = () => {
           border-color: #2563eb;
         }
       `}</style>
-      <Script src="https://cdn.ux4g.gov.in/tools/accessibility-widget.js" strategy="afterInteractive"/>
+      <Script
+        src="https://cdn.ux4g.gov.in/tools/accessibility-widget.js"
+        strategy="afterInteractive"
+      />
     </div>
   );
 };

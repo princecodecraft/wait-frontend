@@ -1,34 +1,42 @@
-"use client";
-import { Select } from "antd";
-import { useField, useFormikContext } from "formik";
-import FormFieldWrapper from "./FormFieldWrapper";
+'use client';
+import { Select } from 'antd';
+import { useField, useFormikContext } from 'formik';
+import FormFieldWrapper from './FormFieldWrapper';
 
 interface SelectInputProps {
-	name: string;
-	label: string;
-	required?: boolean;
-	options: { label: string; value: string | boolean }[];
-	disabled?: boolean;
-	placeholder?: string;
-	defaultValue?: string | boolean;
+  name: string;
+  label: string;
+  required?: boolean;
+  options: { label: string; value: string | boolean }[];
+  disabled?: boolean;
+  placeholder?: string;
+  defaultValue?: string | boolean;
 }
 
-const SelectInput = ({ name, label, required, options, disabled, placeholder, defaultValue }: SelectInputProps) => {
-	const [field, meta] = useField(name);
-	const { setFieldValue } = useFormikContext();
+const SelectInput = ({
+  name,
+  label,
+  required,
+  options,
+  disabled,
+  placeholder,
+  defaultValue,
+}: SelectInputProps) => {
+  const [field, meta] = useField(name);
+  const { setFieldValue } = useFormikContext();
 
-	return (
-		<FormFieldWrapper label={label} error={meta.error} touched={meta.touched} required={required}>
-			<Select
-				value={field.value || defaultValue}
-				onChange={(val) => setFieldValue(name, val)}
-				options={options}
-				disabled={disabled}
-				placeholder={placeholder}
-				className="w-full"
-			/>
-		</FormFieldWrapper>
-	);
+  return (
+    <FormFieldWrapper label={label} error={meta.error} touched={meta.touched} required={required}>
+      <Select
+        value={field.value || defaultValue}
+        onChange={val => setFieldValue(name, val)}
+        options={options}
+        disabled={disabled}
+        placeholder={placeholder}
+        className="w-full"
+      />
+    </FormFieldWrapper>
+  );
 };
 
 export default SelectInput;
