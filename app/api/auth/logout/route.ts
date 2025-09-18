@@ -1,10 +1,7 @@
-import { NextResponse } from "next/server";
-import { clearAuthCookies } from "@/lib/auth-cookies";
+import { NextResponse } from 'next/server';
+import { clearAuthCookies } from '@/lib/auth-cookies';
 
 export async function POST() {
-  const res = NextResponse.json(
-    { success: true, message: "Logged out" },
-    { status: 200 }
-  );
+  const res = NextResponse.json({ success: true, message: 'Logged out' }, { status: 200 });
   return clearAuthCookies(res);
 }

@@ -23,7 +23,7 @@ const LoginPage: React.FC = () => {
   const [mounted, setMounted] = useState(false);
   const router = useRouter();
   const { success, error } = useToast();
- const { handleError } = useErrorHandler();
+  const { handleError } = useErrorHandler();
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -63,7 +63,7 @@ const LoginPage: React.FC = () => {
     } catch (err: any) {
       // const errorMessage = handleApiError(err);
       // error('Login Failed', errorMessage);
-       handleError(err);
+      handleError(err);
     } finally {
       setIsLoading(false);
     }
