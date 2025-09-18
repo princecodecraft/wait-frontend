@@ -18,6 +18,7 @@ const publicRoutes = [
   '/',
   '/admin/roles',
   '/admin/warehouse',
+  '/admin/cameras',
 ];
 
 export async function middleware(request: NextRequest) {
