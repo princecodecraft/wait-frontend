@@ -6,9 +6,8 @@ import TextAreaInput from '@/components/common/form/TextAreaInput';
 import TextInput from '@/components/common/form/TextInput';
 import { Button } from 'antd';
 import { Form, Formik } from 'formik';
-import { CameraOutlined } from "@ant-design/icons";
+import { CameraOutlined } from '@ant-design/icons';
 import CheckboxInput from '@/components/common/form/CheckboxInput';
-
 
 const WarehousePage = () => {
   return (
@@ -18,7 +17,7 @@ const WarehousePage = () => {
       </h4>
       <div className="min-h-full w-full bg-white rounded-xl px-4 py-2 my-2">
         {/* For First Section */}
-        <div className='my-4'>
+        <div className="my-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Formik
               initialValues={{ name: '' }}
@@ -88,13 +87,10 @@ const WarehousePage = () => {
             <div className="w-1/2">
               <Formik
                 initialValues={{ isCloudBridgeEnabled: false }}
-                onSubmit={(values) => console.log('Submitted:', values)}
+                onSubmit={values => console.log('Submitted:', values)}
               >
                 <Form>
-                  <CheckboxInput
-                    name="isCloudBridgeEnabled"
-                    label="Is Cloud Bridge Enabled:"
-                  />
+                  <CheckboxInput name="isCloudBridgeEnabled" label="Is Cloud Bridge Enabled:" />
                 </Form>
               </Formik>
             </div>
@@ -188,13 +184,10 @@ const WarehousePage = () => {
             </Formik>
             <Formik
               initialValues={{ isCloudBridgeEnabled: false }}
-              onSubmit={(values) => console.log('Submitted:', values)}
+              onSubmit={values => console.log('Submitted:', values)}
             >
               <Form>
-                <CheckboxInput
-                  name="enableMotionDetection"
-                  label="Enable Motion Detection?:"
-                />
+                <CheckboxInput name="enableMotionDetection" label="Enable Motion Detection?:" />
               </Form>
             </Formik>
           </div>
@@ -222,18 +215,19 @@ const WarehousePage = () => {
               onSubmit={values => console.log('Submitted:', values)}
             >
               <Form>
-                <TextInput name="reportingInterval" label="Reporting Interval - (in seconds):" required />
+                <TextInput
+                  name="reportingInterval"
+                  label="Reporting Interval - (in seconds):"
+                  required
+                />
               </Form>
             </Formik>
             <Formik
               initialValues={{ isCloudBridgeEnabled: false }}
-              onSubmit={(values) => console.log('Submitted:', values)}
+              onSubmit={values => console.log('Submitted:', values)}
             >
               <Form>
-                <CheckboxInput
-                  name="dataAggregation"
-                  label="Data Aggregation:"
-                />
+                <CheckboxInput name="dataAggregation" label="Data Aggregation:" />
               </Form>
             </Formik>
           </div>

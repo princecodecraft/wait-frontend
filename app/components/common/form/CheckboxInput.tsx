@@ -14,20 +14,14 @@ const CheckboxInput = ({ name, label, required, disabled }: CheckboxInputProps) 
   const [field, meta, helpers] = useField({ name, type: 'checkbox' });
 
   return (
-    <FormFieldWrapper
-      label={label}
-      error={meta.error}
-      touched={meta.touched}
-      required={required}
-    >
+    <FormFieldWrapper label={label} error={meta.error} touched={meta.touched} required={required}>
       <Checkbox
         checked={field.value}
-        onChange={(e) => helpers.setValue(e.target.checked)}
+        onChange={e => helpers.setValue(e.target.checked)}
         onBlur={() => helpers.setTouched(true)}
         disabled={disabled}
         className="rounded-md"
-      >
-      </Checkbox>
+      ></Checkbox>
     </FormFieldWrapper>
   );
 };
