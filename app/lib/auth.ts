@@ -5,7 +5,7 @@ export async function getUserFromToken(token: string | undefined) {
     const payload = jwtDecode(token) as {
       id: string;
       name: string;
-      role: string;
+      roles: string;
     };
     return payload;
   } catch (error) {

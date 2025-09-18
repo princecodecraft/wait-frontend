@@ -10,6 +10,7 @@ import { LoginRequest } from '@/types/login.types';
 import 'animate.css';
 import Image from 'next/image';
 import Script from 'next/script';
+import { useErrorHandler } from '@/hooks/useErrorHandler';
 interface LoginFormValues {
   email: string;
   password: string;
@@ -22,7 +23,7 @@ const LoginPage: React.FC = () => {
   const [mounted, setMounted] = useState(false);
   const router = useRouter();
   const { success, error } = useToast();
-
+ const { handleError } = useErrorHandler();
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -57,11 +58,12 @@ const LoginPage: React.FC = () => {
 
       // Redirect after successful login
       setTimeout(() => {
-        router.push('/dashboard');
+        router.push('/admin');
       }, 1000);
     } catch (err: any) {
-      const errorMessage = handleApiError(err);
-      error('Login Failed', errorMessage);
+      // const errorMessage = handleApiError(err);
+      // error('Login Failed', errorMessage);
+       handleError(err);
     } finally {
       setIsLoading(false);
     }

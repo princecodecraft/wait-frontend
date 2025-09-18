@@ -1,50 +1,96 @@
-import { getUserFromToken } from '@/lib/auth';
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+// src/middleware.ts
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { getUserFromToken } from "@/lib/auth";
 
-const allowedRoles: { [key: string]: string[] } = {
-  '/dashboard': ['superadmin'],
-  '/users': ['admin', 'superadmin'],
-  '/tasks': ['employee'],
-  '/settings': ['admin', 'superadmin', 'employee'],
+// Routes that do not require auth
+const publicRoutes = new Set<string>([
+  "/",
+  "/login",
+  "/verify-otp",
+  "/signup",
+  "/forgot-password",
+  "/unauthorized",               // <— EXEMPT to prevent loop
+]);
+
+// Role rules defined by path prefix (use longest-prefix match)
+const roleRules: Record<string, string[]> = {
+  "/admin": ["superadmin", "admin"],
+  "/admin/roles": ["superadmin", "admin"],
+  "/admin/warehouse": ["superadmin", "admin"],
+  "/admin/cameras": ["superadmin", "admin"],
+  "/users": ["admin", "superadmin"],
+  "/tasks": ["employee"],
+  "/settings": ["admin", "superadmin", "employee"],
 };
 
-// Public routes that should redirect to dashboard if already authenticated
-const publicRoutes = [
-  '/login',
-  '/signup',
-  '/forgot-password',
-  '/admin/',
-  '/',
-  '/admin/roles',
-  '/admin/warehouse',
-  '/admin/cameras',
-];
+// Find longest matching prefix for a pathname
+function rolesFor(pathname: string): string[] | null {
+  let winner: string | null = null;
+  for (const prefix of Object.keys(roleRules)) {
+    if (pathname === prefix || pathname.startsWith(prefix + "/")) {
+      if (!winner || prefix.length > winner.length) winner = prefix;
+    }
+  }
+  return winner ? roleRules[winner] : null;
+}
 
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const token = request.cookies.get('token')?.value;
+  const { pathname, search } = request.nextUrl;
 
-  if (publicRoutes.includes(pathname)) {
+  // Allow static/next internals via matcher config; double-check here for safety
+  if (pathname.startsWith("/_next") || pathname.startsWith("/favicon.ico") || pathname.startsWith("/images")) {
     return NextResponse.next();
   }
 
+  // Public routes: allow; also optionally redirect authenticated users away from public auth pages
+  if (publicRoutes.has(pathname)) {
+    const token = request.cookies.get("accessToken")?.value;
+    if (token && (pathname === "/login" || pathname === "/signup" || pathname === "/verify-otp")) {
+      // Already signed in → send to default app page
+      const dest = new URL("/admin", request.url);
+      return NextResponse.redirect(dest);
+    }
+    return NextResponse.next();
+  }
+
+  // From here on, route is protected
+  const token = request.cookies.get("accessToken")?.value;
   if (!token) {
-    return NextResponse.redirect(new URL('/login', request.url));
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("next", pathname + (search || ""));
+    return NextResponse.redirect(loginUrl);
   }
-  const user = await getUserFromToken(token);
-  if (!user || !user.role) {
-    return NextResponse.redirect(new URL('/login', request.url));
+
+  // Parse/verify user safely
+  let user:any = null;
+  // let user: { roles?: string[] } | null = null;
+  try {
+    user = await getUserFromToken(token);
+  } catch {
+    user = null;
   }
-  // Check role access
-  const rolesForRoute = allowedRoles[pathname] || [];
-  if (!rolesForRoute.includes(user.role)) {
-    return NextResponse.redirect(new URL('/unauthorized', request.url));
+  if (!user || !Array.isArray(user.roles) || user.roles.length === 0) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("next", pathname + (search || ""));
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // Role-based access
+  const neededRoles = rolesFor(pathname);
+  if (neededRoles && !neededRoles.some(r => user!.roles!.includes(r))) {
+    // Prevent redirect loop: if we're already on /unauthorized, just allow render
+    if (pathname !== "/unauthorized") {
+      const dest = new URL("/unauthorized", request.url);
+      dest.searchParams.set("from", pathname);
+      return NextResponse.redirect(dest);
+    }
   }
 
   return NextResponse.next();
 }
 
+// Keep API/static excluded. You can also exclude /unauthorized here if you prefer.
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|images).*)'],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|images).*)"],
 };
