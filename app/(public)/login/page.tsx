@@ -76,14 +76,14 @@ const LoginPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
+    <div className="max-h-screen overflow-hidden lg:min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
       {/* Background Pattern */}
       <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
 
       <div className="relative w-full">
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-center">
           {/* Left Side - Banner (60% width) */}
-          <div className="lg:col-span-3 relative animate__animated animate__fadeInLeft animate__delay-1s">
+          <div className="hidden lg:block lg:col-span-3 relative animate__animated animate__fadeInLeft animate__delay-1s">
             <div className="relative bg-white rounded-2xl shadow-xl overflow-hidden h-96 lg:h-[600px]">
               {/* IoT Building Background */}
               <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary">
@@ -135,7 +135,7 @@ const LoginPage: React.FC = () => {
           </div>
 
           {/* Right Side - Login Form (40% width) */}
-          <div className="lg:col-span-2 animate__animated animate__fadeInRight animate__delay-1s">
+          <div className="col-span-1 lg:col-span-2 animate__animated animate__fadeInRight animate__delay-1s">
             <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
               {/* Logo and Header */}
               <div className="text-center mb-8">
