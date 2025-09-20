@@ -106,7 +106,7 @@ export default function page() {
   const getPriorityBg = (priority: string) => {
     switch (priority) {
       case 'high':
-        return 'bg-red-500';
+        return 'bg-red-300';
       case 'medium':
         return 'bg-red-100';
       case 'low':
@@ -262,6 +262,7 @@ export default function page() {
 
         {/* Container with Entry Exit and Operational Efficiency */}
         <div className="border bg-white border-gray-300 rounded-md">
+          {/* Today's Data Section */}
           <div className="border-b border-gray-300 p-4">
             <h5 className="py-2 font-bold">Vehicle Entry Exit and Operational Efficiency</h5>
             <div className="my-2">
@@ -269,100 +270,99 @@ export default function page() {
                 initialValues={{ deviceName: '', purchaseDate: null }}
                 onSubmit={values => console.log('Submitted:', values)}
               >
-                <Form className="space-y-4 w-full">
+                <Form className="space-y-4">
                   <div>
                     <DatePicker
                       onChange={(date, dateString) => console.log('purchaseDate', date)}
                       placeholder="Today"
-                      className="w-full rounded-lg"
+                      className="rounded-lg"
                     />
-                  </div>
-                  <div className="flex flex-col md:flex-row gap-3 my-4">
-                    {/* Vehicles */}
-                    <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col min-w-[160px]">
-                      <h4 className="text-sm font-semibold text-gray-700 mb-1 text-center w-full">
-                        Vehicles
-                      </h4>
-                      <div className="flex justify-between text-sm">
-                        <div className="flex flex-col items-start md:items-center">
-                          <div className="flex items-center">
-                            <span className="text-xl mr-1">↓</span>
-                            <span className="font-semibold">Entry</span>
-                          </div>
-                          <span className="text-lg font-bold ml-6 md:ml-0">2</span>
-                        </div>
-                        <div className="flex flex-col items-start md:items-center">
-                          <div className="flex items-center">
-                            <span className="text-xl mr-1">↑</span>
-                            <span className="font-semibold">Exit</span>
-                          </div>
-                          <span className="text-lg font-bold ml-6 md:ml-0">1</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Grains */}
-                    <div className="bg-yellow-100 rounded-md px-6 py-4 flex flex-col min-w-[240px]">
-                      <h5 className="text-sm font-semibold text-gray-700 mb-1 text-center w-full">
-                        Grains
-                      </h5>
-                      <div className="flex justify-between gap-2">
-                        <div className="bg-orange-200 rounded-md px-3 py-2 flex flex-col items-center min-w-[110px]">
-                          <span className="text-xs font-semibold text-gray-700">Unloading</span>
-                          <span className="font-bold text-base">50MT | 1000 Bora</span>
-                        </div>
-                        <div className="bg-green-200 rounded-md px-3 py-2 flex flex-col items-center min-w-[110px]">
-                          <span className="text-xs font-semibold text-gray-700">Loading</span>
-                          <span className="font-bold text-base">50 MT | 1000 Bora</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Operational Efficiency */}
-                    <div className="bg-gray-100 rounded-md px-6 py-4 flex flex-col min-w-[260px]">
-                      <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
-                        Operational Efficiency
-                      </h5>
-                      <div className="flex flex-col md:flex-row gap-4 justify-center items-center">
-                        {/* Average Entry/Exit */}
-                        <div className="flex items-center justify-center min-h-[100px] bg-white border border-gray-200 rounded-md px-4 py-3 min-w-[130px]">
-                          <div className="flex flex-col items-center justify-center">
-                            <h6 className="text-xs font-semibold text-gray-700 text-center">
-                              Average Entry/Exit
-                            </h6>
-                            <span className="font-bold text-lg">2.5 Hrs</span>
-                          </div>
-                        </div>
-
-                        {/* Vehicles container */}
-                        <div className="bg-white border border-gray-200 rounded-md px-4 py-3 flex flex-col min-w-[180px]">
-                          <h6 className="text-xs font-semibold text-gray-700 text-center">
-                            Vehicles
-                          </h6>
-                          <div className="flex justify-around">
-                            <div className="flex flex-col items-center min-w-[80px]">
-                              <span className="text-xs font-semibold text-gray-700 mb-1">
-                                Loading
-                              </span>
-                              <span className="font-bold text-lg">1.5 Hrs</span>
-                            </div>
-                            <div className="flex flex-col items-center min-w-[80px]">
-                              <span className="text-xs font-semibold text-gray-700 mb-1">
-                                Unloading
-                              </span>
-                              <span className="font-bold text-lg">2 Hrs</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 </Form>
               </Formik>
             </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 my-4">
+              {/* Vehicles Section */}
+              <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col items-start min-w-0 md:col-span-1 lg:col-span-1">
+                <h4 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+                  Vehicles
+                </h4>
+                <div className="flex justify-between items-center text-sm w-full">
+                  <div className="flex flex-col items-center">
+                    <div className="flex items-center">
+                      <span className="text-xl mr-1">↓</span>
+                      <span className="font-semibold">Entry</span>
+                    </div>
+                    <span className="text-xl font-bold">2</span>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <div className="flex items-center">
+                      <span className="text-xl mr-1">↑</span>
+                      <span className="font-semibold">Exit</span>
+                    </div>
+                    <span className="text-xl font-bold">1</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Grains Section */}
+              <div className="bg-yellow-100 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
+                <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+                  Grains
+                </h5>
+                <div className="flex flex-col md:flex-row justify-center items-center gap-3 w-full">
+                  <div className="bg-orange-200 rounded-md p-2 flex-1 text-center w-full">
+                    <span className="text-xs font-semibold text-gray-700 block">Unloading</span>
+                    <span className="font-bold text-sm block">50MT | 1000 Bora</span>
+                  </div>
+                  <div className="bg-green-200 rounded-md p-2 flex-1 text-center w-full">
+                    <span className="text-xs font-semibold text-gray-700 block">Loading</span>
+                    <span className="font-bold text-sm block">50 MT | 1000 Bora</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Operational Efficiency Section */}
+              <div className="bg-gray-100 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
+                <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+                  Operational Efficiency
+                </h5>
+                <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
+                  <div className="flex flex-1 items-center justify-center bg-white border border-gray-200 rounded-md p-3 text-center">
+                    <div className="flex flex-col items-center justify-center">
+                      <h6 className="text-xs font-semibold text-gray-700">
+                        Average Entry/Exit
+                      </h6>
+                      <span className="font-bold text-lg">2.5 Hrs</span>
+                    </div>
+                  </div>
+                  <div className="bg-white border border-gray-200 rounded-md p-3 flex flex-1 flex-col">
+                    <h6 className="text-xs font-semibold text-gray-700 text-center mb-1">
+                      Vehicles
+                    </h6>
+                    <div className="flex justify-around items-center h-full">
+                      <div className="flex flex-col items-center">
+                        <span className="text-xs font-semibold text-gray-700 mb-1">
+                          Loading
+                        </span>
+                        <span className="font-bold text-sm">1.5 Hrs</span>
+                      </div>
+                      <div className="flex flex-col items-center">
+                        <span className="text-xs font-semibold text-gray-700 mb-1">
+                          Unloading
+                        </span>
+                        <span className="font-bold text-sm">2 Hrs</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="p-4">
+          {/* Last One Week Data Section */}
+          <div className="p-4 border-b border-gray-300">
             <div className="my-2">
               <Formik
                 initialValues={{ deviceName: '', purchaseDate: null }}
@@ -376,93 +376,91 @@ export default function page() {
                       className="rounded-lg"
                     />
                   </div>
-
-                  <div className="flex flex-col md:flex-row gap-3 my-4">
-                    {/* Vehicles */}
-                    <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col min-w-[160px]">
-                      <h4 className="text-sm font-semibold text-gray-700 mb-1 text-center w-full">
-                        Vehicles
-                      </h4>
-                      <div className="flex justify-between text-sm">
-                        <div className="flex flex-col items-start md:items-center">
-                          <div className="flex items-center">
-                            <span className="text-xl mr-1">↓</span>
-                            <span className="font-semibold">Entry</span>
-                          </div>
-                          <span className="text-lg font-bold ml-6 md:ml-0">40</span>
-                        </div>
-                        <div className="flex flex-col items-start md:items-center">
-                          <div className="flex items-center">
-                            <span className="text-xl mr-1">↑</span>
-                            <span className="font-semibold">Exit</span>
-                          </div>
-                          <span className="text-lg font-bold ml-6 md:ml-0">38</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Grains */}
-                    <div className="bg-yellow-100 rounded-md px-6 py-4 flex flex-col min-w-[240px]">
-                      <h5 className="text-sm font-semibold text-gray-700 mb-1 text-center w-full">
-                        Grains
-                      </h5>
-                      <div className="flex justify-between gap-2">
-                        <div className="bg-orange-200 rounded-md px-3 py-2 flex flex-col items-center min-w-[110px]">
-                          <span className="text-xs font-semibold text-gray-700">Unloading</span>
-                          <span className="font-bold text-base">50MT | 1000 Bora</span>
-                        </div>
-                        <div className="bg-green-200 rounded-md px-3 py-2 flex flex-col items-center min-w-[110px]">
-                          <span className="text-xs font-semibold text-gray-700">Loading</span>
-                          <span className="font-bold text-base">50 MT | 1000 Bora</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Operational Efficiency */}
-                    <div className="bg-gray-100 rounded-md px-6 py-4 flex flex-col min-w-[260px]">
-                      <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
-                        Operational Efficiency
-                      </h5>
-                      <div className="flex flex-col md:flex-row gap-4 justify-center items-center">
-                        {/* Average Entry/Exit */}
-                        <div className="flex items-center justify-center min-h-[100px] bg-white border border-gray-200 rounded-md px-4 py-3 min-w-[130px]">
-                          <div className="flex flex-col items-center justify-center">
-                            <h6 className="text-xs font-semibold text-gray-700 text-center">
-                              Average Entry/Exit
-                            </h6>
-                            <span className="font-bold text-lg">2.5 Hrs</span>
-                          </div>
-                        </div>
-
-                        {/* Vehicles container */}
-                        <div className="bg-white border border-gray-200 rounded-md px-4 py-3 flex flex-col min-w-[180px]">
-                          <h6 className="text-xs font-semibold text-gray-700 text-center">
-                            Vehicles
-                          </h6>
-                          <div className="flex justify-around">
-                            <div className="flex flex-col items-center min-w-[80px]">
-                              <span className="text-xs font-semibold text-gray-700 mb-1">
-                                Loading
-                              </span>
-                              <span className="font-bold text-lg">1.5 Hrs</span>
-                            </div>
-                            <div className="flex flex-col items-center min-w-[80px]">
-                              <span className="text-xs font-semibold text-gray-700 mb-1">
-                                Unloading
-                              </span>
-                              <span className="font-bold text-lg">2 Hrs</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                 </Form>
               </Formik>
             </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 my-4">
+              {/* Vehicles Section */}
+              <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col items-start min-w-0 md:col-span-1 lg:col-span-1">
+                <h4 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+                  Vehicles
+                </h4>
+                <div className="flex justify-between items-center text-sm w-full">
+                  <div className="flex flex-col items-center">
+                    <div className="flex items-center">
+                      <span className="text-xl mr-1">↓</span>
+                      <span className="font-semibold">Entry</span>
+                    </div>
+                    <span className="text-xl font-bold">40</span>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <div className="flex items-center">
+                      <span className="text-xl mr-1">↑</span>
+                      <span className="font-semibold">Exit</span>
+                    </div>
+                    <span className="text-xl font-bold">38</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Grains Section */}
+              <div className="bg-yellow-100 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
+                <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+                  Grains
+                </h5>
+                <div className="flex flex-col md:flex-row justify-center items-center gap-3 w-full">
+                  <div className="bg-orange-200 rounded-md p-2 flex-1 text-center w-full">
+                    <span className="text-xs font-semibold text-gray-700 block">Unloading</span>
+                    <span className="font-bold text-sm block">50MT | 1000 Bora</span>
+                  </div>
+                  <div className="bg-green-200 rounded-md p-2 flex-1 text-center w-full">
+                    <span className="text-xs font-semibold text-gray-700 block">Loading</span>
+                    <span className="font-bold text-sm block">50 MT | 1000 Bora</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Operational Efficiency Section */}
+              <div className="bg-gray-100 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
+                <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+                  Operational Efficiency
+                </h5>
+                <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
+                  <div className="flex flex-1 items-center justify-center bg-white border border-gray-200 rounded-md p-3 text-center">
+                    <div className="flex flex-col items-center justify-center">
+                      <h6 className="text-xs font-semibold text-gray-700">
+                        Average Entry/Exit
+                      </h6>
+                      <span className="font-bold text-lg">2.5 Hrs</span>
+                    </div>
+                  </div>
+                  <div className="bg-white border border-gray-200 rounded-md p-3 flex flex-1 flex-col">
+                    <h6 className="text-xs font-semibold text-gray-700 text-center mb-1">
+                      Vehicles
+                    </h6>
+                    <div className="flex justify-around items-center h-full">
+                      <div className="flex flex-col items-center">
+                        <span className="text-xs font-semibold text-gray-700 mb-1">
+                          Loading
+                        </span>
+                        <span className="font-bold text-sm">1.5 Hrs</span>
+                      </div>
+                      <div className="flex flex-col items-center">
+                        <span className="text-xs font-semibold text-gray-700 mb-1">
+                          Unloading
+                        </span>
+                        <span className="font-bold text-sm">2 Hrs</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="px-4">
+          {/* Last One Month Data Section */}
+          <div className="p-4">
             <div className="my-2">
               <Formik
                 initialValues={{ deviceName: '', purchaseDate: null }}
@@ -476,89 +474,86 @@ export default function page() {
                       className="rounded-lg"
                     />
                   </div>
+                </Form>
+              </Formik>
+            </div>
 
-                  <div className="flex flex-col md:flex-row gap-3 my-4">
-                    {/* Vehicles */}
-                    <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col min-w-[160px]">
-                      <h4 className="text-sm font-semibold text-gray-700 mb-1 text-center w-full">
-                        Vehicles
-                      </h4>
-                      <div className="flex justify-between text-sm">
-                        <div className="flex flex-col items-start md:items-center">
-                          <div className="flex items-center">
-                            <span className="text-xl mr-1">↓</span>
-                            <span className="font-semibold">Entry</span>
-                          </div>
-                          <span className="text-lg font-bold ml-6 md:ml-0">400</span>
-                        </div>
-                        <div className="flex flex-col items-start md:items-center">
-                          <div className="flex items-center">
-                            <span className="text-xl mr-1">↑</span>
-                            <span className="font-semibold">Exit</span>
-                          </div>
-                          <span className="text-lg font-bold ml-6 md:ml-0">79</span>
-                        </div>
-                      </div>
+            <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 my-4">
+              {/* Vehicles Section */}
+              <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col items-start min-w-0 md:col-span-1 lg:col-span-1">
+                <h4 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+                  Vehicles
+                </h4>
+                <div className="flex justify-between items-center text-sm w-full">
+                  <div className="flex flex-col items-center">
+                    <div className="flex items-center">
+                      <span className="text-xl mr-1">↓</span>
+                      <span className="font-semibold">Entry</span>
                     </div>
-
-                    {/* Grains */}
-                    <div className="bg-yellow-100 rounded-md px-6 py-4 flex flex-col min-w-[240px]">
-                      <h5 className="text-sm font-semibold text-gray-700 mb-1 text-center w-full">
-                        Grains
-                      </h5>
-                      <div className="flex justify-between gap-2">
-                        <div className="bg-orange-200 rounded-md px-3 py-2 flex flex-col items-center min-w-[110px]">
-                          <span className="text-xs font-semibold text-gray-700">Unloading</span>
-                          <span className="font-bold text-base">50MT | 1000 Bora</span>
-                        </div>
-                        <div className="bg-green-200 rounded-md px-3 py-2 flex flex-col items-center min-w-[110px]">
-                          <span className="text-xs font-semibold text-gray-700">Loading</span>
-                          <span className="font-bold text-base">50 MT | 1000 Bora</span>
-                        </div>
-                      </div>
+                    <span className="text-xl font-bold">400</span>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <div className="flex items-center">
+                      <span className="text-xl mr-1">↑</span>
+                      <span className="font-semibold">Exit</span>
                     </div>
+                    <span className="text-xl font-bold">379</span>
+                  </div>
+                </div>
+              </div>
 
-                    {/* Operational Efficiency */}
-                    <div className="bg-gray-100 rounded-md px-6 py-4 flex flex-col min-w-[260px]">
-                      <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
-                        Operational Efficiency
-                      </h5>
-                      <div className="flex flex-col md:flex-row gap-4 justify-center items-center">
-                        {/* Average Entry/Exit */}
-                        <div className="flex items-center justify-center min-h-[100px] bg-white border border-gray-200 rounded-md px-4 py-3 min-w-[130px]">
-                          <div className="flex flex-col items-center justify-center">
-                            <h6 className="text-xs font-semibold text-gray-700 text-center">
-                              Average Entry/Exit
-                            </h6>
-                            <span className="font-bold text-lg">2.5 Hrs</span>
-                          </div>
-                        </div>
+              {/* Grains Section */}
+              <div className="bg-yellow-100 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
+                <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+                  Grains
+                </h5>
+                <div className="flex flex-col md:flex-row justify-center items-center gap-3 w-full">
+                  <div className="bg-orange-200 rounded-md p-2 flex-1 text-center w-full">
+                    <span className="text-xs font-semibold text-gray-700 block">Unloading</span>
+                    <span className="font-bold text-sm block">500MT | 10000 Bora</span>
+                  </div>
+                  <div className="bg-green-200 rounded-md p-2 flex-1 text-center w-full">
+                    <span className="text-xs font-semibold text-gray-700 block">Loading</span>
+                    <span className="font-bold text-sm block">500 MT | 10000 Bora</span>
+                  </div>
+                </div>
+              </div>
 
-                        {/* Vehicles container */}
-                        <div className="bg-white border border-gray-200 rounded-md px-4 py-3 flex flex-col min-w-[180px]">
-                          <h6 className="text-xs font-semibold text-gray-700 text-center">
-                            Vehicles
-                          </h6>
-                          <div className="flex justify-around">
-                            <div className="flex flex-col items-center min-w-[80px]">
-                              <span className="text-xs font-semibold text-gray-700 mb-1">
-                                Loading
-                              </span>
-                              <span className="font-bold text-lg">1.5 Hrs</span>
-                            </div>
-                            <div className="flex flex-col items-center min-w-[80px]">
-                              <span className="text-xs font-semibold text-gray-700 mb-1">
-                                Unloading
-                              </span>
-                              <span className="font-bold text-lg">2 Hrs</span>
-                            </div>
-                          </div>
-                        </div>
+              {/* Operational Efficiency Section */}
+              <div className="bg-gray-100 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
+                <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+                  Operational Efficiency
+                </h5>
+                <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
+                  <div className="flex flex-1 items-center justify-center bg-white border border-gray-200 rounded-md p-3 text-center">
+                    <div className="flex flex-col items-center justify-center">
+                      <h6 className="text-xs font-semibold text-gray-700">
+                        Average Entry/Exit
+                      </h6>
+                      <span className="font-bold text-lg">2.5 Hrs</span>
+                    </div>
+                  </div>
+                  <div className="bg-white border border-gray-200 rounded-md p-3 flex flex-1 flex-col">
+                    <h6 className="text-xs font-semibold text-gray-700 text-center mb-1">
+                      Vehicles
+                    </h6>
+                    <div className="flex justify-around items-center h-full">
+                      <div className="flex flex-col items-center">
+                        <span className="text-xs font-semibold text-gray-700 mb-1">
+                          Loading
+                        </span>
+                        <span className="font-bold text-sm">1.5 Hrs</span>
+                      </div>
+                      <div className="flex flex-col items-center">
+                        <span className="text-xs font-semibold text-gray-700 mb-1">
+                          Unloading
+                        </span>
+                        <span className="font-bold text-sm">2 Hrs</span>
                       </div>
                     </div>
                   </div>
-                </Form>
-              </Formik>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -573,7 +568,7 @@ export default function page() {
             <div className="flex items-center gap-4">
               <span className="text-sm font-medium text-gray-600">Priority</span>
               <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-red-500 rounded"></div>
+                <div className="w-4 h-4 bg-red-300 rounded"></div>
                 <span className="text-xs text-gray-600">High</span>
               </div>
               <div className="flex items-center gap-2">
@@ -586,7 +581,7 @@ export default function page() {
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 bg-yellow-100 rounded"></div>
-                <span className="text-xs text-gray-100">Low</span>
+                <span className="text-xs text-gray-600">Low</span>
               </div>
             </div>
           </div>
