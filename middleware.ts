@@ -1,4 +1,3 @@
-// src/middleware.ts
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getUserFromToken } from '@/lib/auth';
@@ -10,7 +9,7 @@ const publicRoutes = new Set<string>([
   '/verify-otp',
   '/signup',
   '/forgot-password',
-  '/unauthorized', // <— EXEMPT to prevent loop
+  '/unauthorized',
 ]);
 
 // Role rules defined by path prefix (use longest-prefix match)
@@ -94,7 +93,6 @@ export async function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Keep API/static excluded. You can also exclude /unauthorized here if you prefer.
 export const config = {
   matcher: ['/((?!api|_next/static|_next/image|favicon.ico|images).*)'],
 };

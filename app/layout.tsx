@@ -7,6 +7,14 @@ import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { ConfigProvider } from 'antd';
 import theme from '@theme/themeConfig';
 import { ToastProvider } from '@/providers/ToastProvider';
+import type { Viewport } from 'next';
+import React, { Suspense } from 'react';
+// import dynamic from 'next/dynamic';
+import { Spin } from 'antd';
+
+export const viewport: Viewport = {
+  themeColor: 'red',
+};
 const outfit = JetBrains_Mono({
   subsets: ['latin'],
 });
@@ -26,7 +34,6 @@ export const metadata = {
   applicationName: 'WareHouse Monitoring Admin Panel',
   generator: 'Next.js',
   referrer: 'origin-when-cross-origin',
-  colorScheme: 'dark',
   creator: 'NIC / WB Government',
   publisher: 'Government of West Bengal',
   metadataBase: new URL('https://warehouse.wb.gov.in'),
@@ -53,32 +60,13 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+function RootLayoutShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className={`${outfit.className} dark:bg-gray-900`}>
         <AntdRegistry>
           <ToastProvider>
             <ConfigProvider theme={theme} prefixCls="wait">
-              {/* <AnimatedCursor
-              innerSize={8}
-              outerSize={35}
-              innerScale={1}
-              outerScale={2}
-              outerAlpha={0}
-              outerStyle={{
-                border: '3px solid var(--cursor-color)',
-                zIndex: 9999,
-              }}
-              innerStyle={{
-                backgroundColor: 'var(--cursor-color)',
-                zIndex: 9999,
-              }}
-            /> */}
               <ThemeProvider>
                 <SidebarProvider>{children}</SidebarProvider>
               </ThemeProvider>
@@ -86,7 +74,16 @@ export default function RootLayout({
           </ToastProvider>
         </AntdRegistry>
       </body>
-      {/* <script src="https://cdn.ux4g.gov.in/tools/accessibility-widget.js"></script> */}
     </html>
+  );
+}
+
+// const RootLayoutDynamic = dynamic(() => Promise.resolve(RootLayoutShell), { ssr: false });
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<Spin size="large" tip="Loading..." />}>
+      <RootLayoutShell>{children}</RootLayoutShell>
+    </Suspense>
   );
 }

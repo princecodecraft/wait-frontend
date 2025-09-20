@@ -17,77 +17,69 @@ export interface ToastOptions {
   type?: ToastType;
 }
 
-export const useToast = () => {
+type ToastHandler = (options: ToastOptions) => string;
+
+// ------- Internal store for global control -------
+let addToastHandler: ToastHandler | null = null;
+let clearAllHandler: (() => void) | null = null;
+
+// Global API (you can import `toasts`)
+export const toasts = {
+  success: (title: string, message?: string, duration?: number) =>
+    addToastHandler?.({ title, message, duration, type: 'success' }),
+
+  error: (title: string, message?: string, duration?: number) =>
+    addToastHandler?.({ title, message, duration, type: 'error' }),
+
+  warning: (title: string, message?: string, duration?: number) =>
+    addToastHandler?.({ title, message, duration, type: 'warning' }),
+
+  info: (title: string, message?: string, duration?: number) =>
+    addToastHandler?.({ title, message, duration, type: 'info' }),
+
+  clearAll: () => clearAllHandler?.(),
+};
+
+// ------- Hook that controls rendering -------
+export const useToast:any = () => {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const generateId = () => Math.random().toString(36).substring(2) + Date.now().toString(36);
-
-  const addToast = useCallback((options: ToastOptions) => {
-    const id = generateId();
-    const toast: Toast = {
-      id,
-      type: options.type || 'info',
-      title: options.title,
-      message: options.message,
-      duration: options.duration || 5000,
-    };
-
-    setToasts(prev => [...prev, toast]);
-
-    // Auto remove toast after duration
-    if ((toast as any)?.duration > 0) {
-      setTimeout(() => {
-        removeToast(id);
-      }, toast.duration);
-    }
-
-    return id;
-  }, []);
 
   const removeToast = useCallback((id: string) => {
     setToasts(prev => prev.filter(toast => toast.id !== id));
   }, []);
 
-  const success = useCallback(
-    (title: string, message?: string, duration?: number) => {
-      return addToast({ title, message, duration, type: 'success' });
+  const addToast = useCallback(
+    (options: ToastOptions) => {
+      const id = generateId();
+      const toast: Toast = {
+        id,
+        type: options.type || 'info',
+        title: options.title,
+        message: options.message,
+        duration: options.duration || 5000,
+      };
+
+      setToasts(prev => [...prev, toast]);
+
+      if (toast.duration && toast.duration > 0) {
+        setTimeout(() => removeToast(id), toast.duration);
+      }
+
+      return id;
     },
-    [addToast],
+    [removeToast],
   );
 
-  const error = useCallback(
-    (title: string, message?: string, duration?: number) => {
-      return addToast({ title, message, duration, type: 'error' });
-    },
-    [addToast],
-  );
+  const clearAll = useCallback(() => setToasts([]), []);
 
-  const warning = useCallback(
-    (title: string, message?: string, duration?: number) => {
-      return addToast({ title, message, duration, type: 'warning' });
-    },
-    [addToast],
-  );
-
-  const info = useCallback(
-    (title: string, message?: string, duration?: number) => {
-      return addToast({ title, message, duration, type: 'info' });
-    },
-    [addToast],
-  );
-
-  const clearAll = useCallback(() => {
-    setToasts([]);
-  }, []);
+  // Register global handlers
+  addToastHandler = addToast;
+  clearAllHandler = clearAll;
 
   return {
     toasts,
-    addToast,
     removeToast,
-    success,
-    error,
-    warning,
-    info,
-    clearAll,
   };
 };

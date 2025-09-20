@@ -1,0 +1,12 @@
+import { useRouter } from "next/navigation";
+import { handleApiError } from "@/lib/http/handleApiError";
+import { axiosClient } from "@/lib/http/axiosClient";
+import { fetchJson } from "@/lib/http/fetchJson";
+const toast = useToast();
+const router = useRouter();
+
+const res = await axiosClient.get("/api/hello");
+
+handleApiError(err, toast, { router });
+
+const res = await fetchJson<{ greeting: string }>("/api/hello");

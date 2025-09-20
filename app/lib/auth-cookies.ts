@@ -1,40 +1,28 @@
-import { cookies } from 'next/headers';
-import { NextResponse } from 'next/server';
+import { setCookie, getCookie, deleteCookie } from 'cookies-next';
 
 const ACCESS_COOKIE = 'accessToken';
 const REFRESH_COOKIE = 'refreshToken';
 
-export function setAuthCookies(
-  res: NextResponse,
-  accessToken: string,
-  refreshToken: string,
-  remember = false,
-) {
-  const base = {
-    httpOnly: true as const,
-    // secure: (process.env.NODE_ENV === "production") as const,
-    sameSite: 'lax' as const,
+export function setAuthCookies(accessToken: string, refreshToken: string, remember = false) {
+  const options = {
     path: '/',
-    // domain: process.env.AUTH_COOKIE_DOMAIN, // enable for prod domain
+    sameSite: 'lax' as const,
+    maxAge: remember ? 60 * 60 * 24 * 30 : 60 * 60 * 24 * 7, // 30 days vs 7 days
   };
 
-  res.cookies.set(ACCESS_COOKIE, accessToken, { ...base }); // session cookie
-  const maxAge = remember ? 60 * 60 * 24 * 30 : 60 * 60 * 24 * 7; // 30d/7d
-  res.cookies.set(REFRESH_COOKIE, refreshToken, { ...base, maxAge });
-  return res;
+  setCookie(ACCESS_COOKIE, accessToken, options);
+  setCookie(REFRESH_COOKIE, refreshToken, options);
 }
 
-export function clearAuthCookies(res: NextResponse) {
-  res.cookies.delete(ACCESS_COOKIE);
-  res.cookies.delete(REFRESH_COOKIE);
-  return res;
+export function clearAuthCookies() {
+  deleteCookie(ACCESS_COOKIE, { path: '/' });
+  deleteCookie(REFRESH_COOKIE, { path: '/' });
 }
 
-export async function getAccessToken() {
-  const c = await cookies();
-  return c.get('accessToken')?.value;
+export function getAccessToken() {
+  return getCookie(ACCESS_COOKIE) as string | undefined;
 }
-export async function getRefreshToken() {
-  const c = await cookies();
-  return c.get('refreshToken')?.value;
+
+export function getRefreshToken() {
+  return getCookie(REFRESH_COOKIE) as string | undefined;
 }

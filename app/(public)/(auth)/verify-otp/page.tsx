@@ -1,11 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Form, Input, Button } from 'antd';
-import { verifyOtp } from '@/services/auth.service';
+import { axiosClient } from '@/lib/http/axiosClient';
+import { setAuthCookies } from '@/lib/auth-cookies';
+import { handleApiError } from '@/lib/http/handleApiError';
+import { toasts } from '@/hooks/useToast';
 
-export default function VerifyOtpPage() {
+function VerifyOtpPageContent() {
   const router = useRouter();
   const sp = useSearchParams();
   const otpToken = sp.get('token') || '';
@@ -19,11 +22,18 @@ export default function VerifyOtpPage() {
   const onFinish = async (values: { otp: string }) => {
     setLoading(true);
     try {
-      await verifyOtp({ otpToken, otp: values.otp, remember });
-      router.replace('/admin');
+      const response = await axiosClient.post(`/api/auth/verify-otp`, {
+        otpToken,
+        otp: values.otp,
+      });
+      if (response.status === 200 && response.data?.data) {
+        const data = response.data.data;
+        const { accessToken, refreshToken } = data;
+        setAuthCookies(accessToken, refreshToken, remember);
+        router.replace('/admin');
+      }
     } catch (e: any) {
-      // error("OTP failed", e.message);
-      console.error(e);
+      handleApiError(e, toasts, { router });
     } finally {
       setLoading(false);
     }
@@ -64,5 +74,13 @@ export default function VerifyOtpPage() {
         </Form>
       </div>
     </div>
+  );
+}
+
+export default function VerifyOtpPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <VerifyOtpPageContent />
+    </Suspense>
   );
 }

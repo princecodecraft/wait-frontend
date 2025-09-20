@@ -6,8 +6,10 @@ import { EyeInvisibleOutlined, EyeTwoTone, UserOutlined, LockOutlined } from '@a
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { login } from '@/services/auth.service';
-import { handleApiError } from '@/services/api';
+import { handleApiError } from '@/lib/http/handleApiError';
+import { axiosClient } from '@/lib/http/axiosClient';
+import { ENV } from '@/lib/env';
+import { useToast } from '@/hooks/useToast';
 
 type FormValues = { email: string; password: string; remember: boolean };
 
@@ -15,17 +17,21 @@ export default function LoginPage() {
   const [form] = Form.useForm<FormValues>();
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const { toasts } = useToast();
 
   const onFinish = async (values: FormValues) => {
     setIsLoading(true);
     try {
-      const { otpToken } = await login({ email: values.email, password: values.password });
-      // Pass remember forward in query to apply after OTP verification
-      router.push(
-        `/verify-otp?token=${encodeURIComponent(otpToken)}&remember=${values.remember ? '1' : '0'}`,
-      );
+      const response = await axiosClient.post(`${ENV.API_HOST}/api/auth/login`, values);
+      if (response.status === 200 && response.data?.data) {
+        const data = response.data.data;
+        const { otpToken } = data;
+        router.push(
+          `/verify-otp?token=${encodeURIComponent(otpToken)}&remember=${values.remember ? '1' : '0'}`,
+        );
+      }
     } catch (e: any) {
-      handleApiError(e);
+      handleApiError(e, toasts, { router });
     } finally {
       setIsLoading(false);
     }
@@ -38,7 +44,7 @@ export default function LoginPage() {
         <div className="hidden lg:block lg:col-span-3 relative">
           <div className="bg-white rounded-2xl shadow-xl overflow-hidden h-96 lg:h-[600px]">
             <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary" />
-            {/* keep your banner content here... */}
+            {/*banner content ... */}
           </div>
         </div>
 
@@ -110,13 +116,6 @@ export default function LoginPage() {
                   {isLoading ? 'Signing In...' : 'LOG IN'}
                 </Button>
               </Form.Item>
-
-              <div className="text-center">
-                <span className="text-gray-600">New User? </span>
-                <Link href="/signup" className="text-blue-600 hover:text-blue-700 font-medium">
-                  Sign Up
-                </Link>
-              </div>
 
               <div className="text-center mt-4">
                 <Link
