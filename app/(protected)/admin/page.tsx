@@ -4,7 +4,7 @@ import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 import { WarningOutlined, CloseOutlined, LinkOutlined } from '@ant-design/icons';
 import { Formik, Form } from 'formik';
 import SelectInput from '@/components/common/form/SelectInput';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Chart,
   BarController,
@@ -14,7 +14,7 @@ import {
   Legend,
   Tooltip,
 } from 'chart.js';
-import { DatePicker } from 'antd';
+import { DatePicker, Modal } from 'antd';
 
 export default function page() {
   // Register all components you are using
@@ -61,6 +61,15 @@ export default function page() {
       chart.destroy();
     };
   }, []);
+
+  // Define the type for a camera object, including an optional stream URL
+  interface CameraData {
+    id: number;
+    warehouse: string;
+    camera: string;
+    thumbnail: string;
+    videoURL?: string; // Add streamUrl property for live feeds
+  }
 
   // For Alert
   const alertsData = [
@@ -117,56 +126,78 @@ export default function page() {
   };
 
   // False camera data fro the last component
-  const cameraData = [
+  const cameraData: CameraData[] = [ // Add the type annotation here
     {
       id: 1,
       warehouse: 'Warehouse1',
       camera: 'Cam 1',
-      image: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=400&h=250&fit=crop',
+      thumbnail: 'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: "https://youtu.be/cNPrGBh7CI8"
     },
     {
       id: 2,
       warehouse: 'Warehouse4',
       camera: 'Cam 4',
-      image: 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?w=400&h=250&fit=crop',
+      thumbnail: 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?w=400&h=250&fit=crop',
+      videoURL: "https://youtu.be/cNPrGBh7CI8"
     },
     {
       id: 3,
       warehouse: 'Warehouse4',
       camera: 'Cam 5',
-      image: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=250&fit=crop',
+      thumbnail: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=250&fit=crop',
+      videoURL: "https://youtu.be/cNPrGBh7CI8"
     },
     {
       id: 4,
       warehouse: 'Warehouse2',
       camera: 'Cam 1',
-      image: 'https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=400&h=250&fit=crop',
+      thumbnail: 'https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=400&h=250&fit=crop',
+      videoURL: "https://youtu.be/cNPrGBh7CI8"
     },
     {
       id: 5,
       warehouse: 'Warehouse2',
       camera: 'Cam 1',
-      image: 'https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=400&h=250&fit=crop',
+      thumbnail: 'https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=400&h=250&fit=crop',
+      videoURL: "https://youtu.be/cNPrGBh7CI8"
     },
     {
       id: 6,
       warehouse: 'Warehouse2',
       camera: 'Cam 6',
-      image: 'https://images.unsplash.com/photo-1591768793355-74d04bb6608f?w=400&h=250&fit=crop',
+      thumbnail: 'https://images.unsplash.com/photo-1591768793355-74d04bb6608f?w=400&h=250&fit=crop',
+      videoURL: "https://youtu.be/cNPrGBh7CI8"
     },
     {
       id: 7,
       warehouse: 'Warehouse2',
       camera: 'Cam 2',
-      image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=250&fit=crop',
+      thumbnail: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=250&fit=crop',
+      videoURL: "https://youtu.be/cNPrGBh7CI8"
     },
     {
       id: 8,
       warehouse: 'Warehouse2',
       camera: 'Cam 4',
-      image: 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=400&h=250&fit=crop',
+      thumbnail: 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=400&h=250&fit=crop',
+      videoURL: "https://youtu.be/cNPrGBh7CI8"
     },
   ];
+
+  // Modal state management
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [selectedCamera, setSelectedCamera] = useState<CameraData | null>(null);
+
+  const showCameraModal = (camera: CameraData) => {
+    setSelectedCamera(camera);
+    setIsModalOpen(true);
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    setSelectedCamera(null);
+  };
 
   return (
     <div className="w-full bg-gray-100 rounded-lg p-4">
@@ -571,7 +602,7 @@ export default function page() {
           {/* Table Container */}
           <div className="bg-white">
             {/* Table Header */}
-            <div className="bg-gray-200  my-2 border border-gray-300 rounded-md">
+            <div className="bg-gray-200 my-2 border border-gray-300 rounded-md">
               <div className="grid grid-cols-7 gap-4 p-4">
                 <div className="text-sm font-semibold text-gray-700">Location</div>
                 <div className="text-sm font-semibold text-gray-700">Type</div>
@@ -637,15 +668,16 @@ export default function page() {
 
           {/* Camera Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {cameraData.map(camera => (
+            {cameraData.map((camera: CameraData) => (
               <div
                 key={camera.id}
-                className="overflow-hidden bg-white hover:shadow-md transition-shadow duration-200"
+                className="overflow-hidden bg-white hover:shadow-md transition-shadow duration-200 cursor-pointer"
+                onClick={() => showCameraModal(camera)} // Add onClick handler
               >
                 {/* Camera Image */}
                 <div className="relative">
                   <img
-                    src={camera.image}
+                    src={camera.thumbnail}
                     alt={`${camera.warehouse} ${camera.camera}`}
                     className="w-full h-48 object-cover"
                   />
@@ -660,6 +692,33 @@ export default function page() {
               </div>
             ))}
           </div>
+
+          {/* Ant Design Modal */}
+          <Modal
+            title={selectedCamera ? `${selectedCamera.warehouse} - ${selectedCamera.camera}` : 'Camera Details'}
+            open={isModalOpen}
+            onCancel={handleModalClose}
+            footer={null} // Hide default footer buttons
+            width={800} // Set a custom width for the modal
+            centered
+          >
+            {selectedCamera && (
+              <div className="p-4">
+                <video controls className="w-full rounded-md mb-4" key={selectedCamera.id}>
+                  <source src={selectedCamera.videoURL} type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+                <div className='flex justify-between'>
+                  <p>
+                    <span className="font-semibold">Warehouse:</span> {selectedCamera.warehouse}
+                  </p>
+                  <p>
+                    <span className="font-semibold">Camera:</span> {selectedCamera.camera}
+                  </p>
+                </div>
+              </div>
+            )}
+          </Modal>
         </div>
       </div>
     </div>
