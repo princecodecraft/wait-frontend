@@ -331,9 +331,7 @@ export default function page() {
                 <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
                   <div className="flex flex-1 items-center justify-center bg-white border border-gray-200 rounded-md p-3 text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <h6 className="text-xs font-semibold text-gray-700">
-                        Average Entry/Exit
-                      </h6>
+                      <h6 className="text-xs font-semibold text-gray-700">Average Entry/Exit</h6>
                       <span className="font-bold text-lg">2.5 Hrs</span>
                     </div>
                   </div>
@@ -343,15 +341,11 @@ export default function page() {
                     </h6>
                     <div className="flex justify-around items-center h-full">
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1">
-                          Loading
-                        </span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1">Loading</span>
                         <span className="font-bold text-sm">1.5 Hrs</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1">
-                          Unloading
-                        </span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1">Unloading</span>
                         <span className="font-bold text-sm">2 Hrs</span>
                       </div>
                     </div>
@@ -429,9 +423,7 @@ export default function page() {
                 <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
                   <div className="flex flex-1 items-center justify-center bg-white border border-gray-200 rounded-md p-3 text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <h6 className="text-xs font-semibold text-gray-700">
-                        Average Entry/Exit
-                      </h6>
+                      <h6 className="text-xs font-semibold text-gray-700">Average Entry/Exit</h6>
                       <span className="font-bold text-lg">2.5 Hrs</span>
                     </div>
                   </div>
@@ -441,15 +433,11 @@ export default function page() {
                     </h6>
                     <div className="flex justify-around items-center h-full">
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1">
-                          Loading
-                        </span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1">Loading</span>
                         <span className="font-bold text-sm">1.5 Hrs</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1">
-                          Unloading
-                        </span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1">Unloading</span>
                         <span className="font-bold text-sm">2 Hrs</span>
                       </div>
                     </div>
@@ -527,9 +515,7 @@ export default function page() {
                 <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
                   <div className="flex flex-1 items-center justify-center bg-white border border-gray-200 rounded-md p-3 text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <h6 className="text-xs font-semibold text-gray-700">
-                        Average Entry/Exit
-                      </h6>
+                      <h6 className="text-xs font-semibold text-gray-700">Average Entry/Exit</h6>
                       <span className="font-bold text-lg">2.5 Hrs</span>
                     </div>
                   </div>
@@ -539,15 +525,11 @@ export default function page() {
                     </h6>
                     <div className="flex justify-around items-center h-full">
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1">
-                          Loading
-                        </span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1">Loading</span>
                         <span className="font-bold text-sm">1.5 Hrs</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1">
-                          Unloading
-                        </span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1">Unloading</span>
                         <span className="font-bold text-sm">2 Hrs</span>
                       </div>
                     </div>
