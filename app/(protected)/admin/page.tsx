@@ -126,62 +126,70 @@ export default function page() {
   };
 
   // False camera data fro the last component
-  const cameraData: CameraData[] = [ // Add the type annotation here
+  const cameraData: CameraData[] = [
+    // Add the type annotation here
     {
       id: 1,
       warehouse: 'Warehouse1',
       camera: 'Cam 1',
-      thumbnail: 'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
-      videoURL: "https://youtu.be/cNPrGBh7CI8"
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://youtu.be/cNPrGBh7CI8',
     },
     {
       id: 2,
       warehouse: 'Warehouse4',
       camera: 'Cam 4',
-      thumbnail: 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?w=400&h=250&fit=crop',
-      videoURL: "https://youtu.be/cNPrGBh7CI8"
+      thumbnail:
+        'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?w=400&h=250&fit=crop',
+      videoURL: 'https://youtu.be/cNPrGBh7CI8',
     },
     {
       id: 3,
       warehouse: 'Warehouse4',
       camera: 'Cam 5',
-      thumbnail: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=250&fit=crop',
-      videoURL: "https://youtu.be/cNPrGBh7CI8"
+      thumbnail:
+        'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=250&fit=crop',
+      videoURL: 'https://youtu.be/cNPrGBh7CI8',
     },
     {
       id: 4,
       warehouse: 'Warehouse2',
       camera: 'Cam 1',
-      thumbnail: 'https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=400&h=250&fit=crop',
-      videoURL: "https://youtu.be/cNPrGBh7CI8"
+      thumbnail:
+        'https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=400&h=250&fit=crop',
+      videoURL: 'https://youtu.be/cNPrGBh7CI8',
     },
     {
       id: 5,
       warehouse: 'Warehouse2',
       camera: 'Cam 1',
-      thumbnail: 'https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=400&h=250&fit=crop',
-      videoURL: "https://youtu.be/cNPrGBh7CI8"
+      thumbnail:
+        'https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=400&h=250&fit=crop',
+      videoURL: 'https://youtu.be/cNPrGBh7CI8',
     },
     {
       id: 6,
       warehouse: 'Warehouse2',
       camera: 'Cam 6',
-      thumbnail: 'https://images.unsplash.com/photo-1591768793355-74d04bb6608f?w=400&h=250&fit=crop',
-      videoURL: "https://youtu.be/cNPrGBh7CI8"
+      thumbnail:
+        'https://images.unsplash.com/photo-1591768793355-74d04bb6608f?w=400&h=250&fit=crop',
+      videoURL: 'https://youtu.be/cNPrGBh7CI8',
     },
     {
       id: 7,
       warehouse: 'Warehouse2',
       camera: 'Cam 2',
       thumbnail: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=250&fit=crop',
-      videoURL: "https://youtu.be/cNPrGBh7CI8"
+      videoURL: 'https://youtu.be/cNPrGBh7CI8',
     },
     {
       id: 8,
       warehouse: 'Warehouse2',
       camera: 'Cam 4',
-      thumbnail: 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=400&h=250&fit=crop',
-      videoURL: "https://youtu.be/cNPrGBh7CI8"
+      thumbnail:
+        'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=400&h=250&fit=crop',
+      videoURL: 'https://youtu.be/cNPrGBh7CI8',
     },
   ];
 
@@ -695,7 +703,11 @@ export default function page() {
 
           {/* Ant Design Modal */}
           <Modal
-            title={selectedCamera ? `${selectedCamera.warehouse} - ${selectedCamera.camera}` : 'Camera Details'}
+            title={
+              selectedCamera
+                ? `${selectedCamera.warehouse} - ${selectedCamera.camera}`
+                : 'Camera Details'
+            }
             open={isModalOpen}
             onCancel={handleModalClose}
             footer={null} // Hide default footer buttons
@@ -708,7 +720,7 @@ export default function page() {
                   <source src={selectedCamera.videoURL} type="video/mp4" />
                   Your browser does not support the video tag.
                 </video>
-                <div className='flex justify-between'>
+                <div className="flex justify-between">
                   <p>
                     <span className="font-semibold">Warehouse:</span> {selectedCamera.warehouse}
                   </p>
