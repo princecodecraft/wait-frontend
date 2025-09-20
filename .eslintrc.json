@@ -1,9 +1,7 @@
 {
   "overrides": [
     {
-      "files": [
-        "next-env.d.ts"
-      ],
+      "files": ["next-env.d.ts"],
       "rules": {
         "@typescript-eslint/no-explicit-any": "off",
         "@typescript-eslint/no-unsafe-argument": "off",

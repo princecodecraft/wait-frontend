@@ -4,12 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useSidebar } from '@/context/SidebarContext';
-import {
-  ChevronDownIcon,
-  GridIcon,
-  HorizontaLDots,
-  PieChartIcon,
-} from '@/icons/index';
+import { ChevronDownIcon, GridIcon, HorizontaLDots, PieChartIcon } from '@/icons/index';
 import { UserRole } from '@/types/roles.enum';
 import { BaggageClaim, BellIcon, Cctv, Settings, Truck, Warehouse } from 'lucide-react';
 // import SidebarWidget from "./SidebarWidget";

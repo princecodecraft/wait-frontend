@@ -36,8 +36,8 @@ export default [
       '@typescript-eslint/no-require-imports': 'off',
       '@next/next/no-assign-module-variable': 'off',
       '@next/next/no-img-element': 'off',
-      "no-unused-vars": "off",
-      "@typescript-eslint/no-unused-vars": "off",
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
     },
   },
 

@@ -41,7 +41,7 @@ export const toasts = {
 };
 
 // ------- Hook that controls rendering -------
-export const useToast:any = () => {
+export const useToast: any = () => {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const generateId = () => Math.random().toString(36).substring(2) + Date.now().toString(36);

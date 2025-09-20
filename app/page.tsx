@@ -1,5 +1,5 @@
 'use client';
-import { Suspense } from "react";
+import { Suspense } from 'react';
 import Ticker from 'react-ticker';
 import Banner from '@/components/home/Banner';
 import CardGrid from '@/components/home/CardGrid';
@@ -80,8 +80,8 @@ export default function Home() {
                 intelligent, automated hubs. Using machine learning, robotics, and predictive
                 analytics, we deliver real-time inventory tracking, smarter demand forecasting, and
                 faster order fulfillment. From automated picking and packing to intelligent route
-                optimization, our AI technology minimizes errors, reduces costs, and boosts efficiency
-                - helping businesses achieve seamless, scalable operations.
+                optimization, our AI technology minimizes errors, reduces costs, and boosts
+                efficiency - helping businesses achieve seamless, scalable operations.
               </p>
             </div>
             <div className="hidden md:block w-1/6">
