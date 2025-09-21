@@ -1,0 +1,27 @@
+image: node:22
+
+pipelines:
+  branches:
+    main:
+      - step:
+          name: Install dependencies and validate
+          caches:
+            - node
+          script:
+            - yarn install --frozen-lockfile
+            - yarn format --check
+            - yarn lint
+            - yarn build
+          artifacts:
+            - .next/**
+
+  pull-requests:
+    '**':
+      - step:
+          name: Lint and format check
+          caches:
+            - node
+          script:
+            - yarn install --frozen-lockfile
+            - yarn format --check
+            - yarn lint
