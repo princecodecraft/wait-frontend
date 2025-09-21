@@ -1,4 +1,7 @@
 module.exports = {
+  // experimental: {
+  //   appDir: false,
+  // },
   turbopack: {
     rules: {
       '*.svg': {
