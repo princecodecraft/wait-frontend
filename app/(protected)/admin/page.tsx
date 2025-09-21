@@ -16,10 +16,8 @@ import {
 } from 'chart.js';
 import { DatePicker, Modal } from 'antd';
 
-export default function page() {
-  // Register all components you are using
+export default function AdminPage() {
   Chart.register(BarController, BarElement, CategoryScale, LinearScale, Legend, Tooltip);
-  // For Chart
   const chartRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = chartRef.current?.getContext('2d');
@@ -61,14 +59,12 @@ export default function page() {
       chart.destroy();
     };
   }, []);
-
-  // Define the type for a camera object, including an optional stream URL
   interface CameraData {
     id: number;
     warehouse: string;
     camera: string;
     thumbnail: string;
-    videoURL?: string; // Add streamUrl property for live feeds
+    videoURL?: string;
   }
 
   // For Alert
