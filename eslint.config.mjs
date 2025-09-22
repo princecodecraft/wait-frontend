@@ -9,7 +9,7 @@ const compat = new FlatCompat({
   baseDirectory: __dirname,
 });
 
-export default [
+const eslintConfig = [
   // Next.js recommended rules (web-vitals + TypeScript)
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
 
@@ -49,3 +49,5 @@ export default [
     },
   },
 ];
+
+export default eslintConfig;

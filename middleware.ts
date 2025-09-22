@@ -64,12 +64,18 @@ export async function middleware(request: NextRequest) {
     loginUrl.searchParams.set('next', pathname + (search || ''));
     return NextResponse.redirect(loginUrl);
   }
+  type UserPayload = {
+    id: string;
+    name: string;
+    roles: string[];
+  } | null;
 
+  let user: UserPayload = null;
   // Parse/verify user safely
-  let user: any = null;
+  // let user: any = null;
   // let user: { roles?: string[] } | null = null;
   try {
-    user = await getUserFromToken(token);
+    user = await getUserFromToken(token) as UserPayload;
   } catch {
     user = null;
   }
