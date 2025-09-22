@@ -75,7 +75,7 @@ export async function middleware(request: NextRequest) {
   // let user: any = null;
   // let user: { roles?: string[] } | null = null;
   try {
-    user = await getUserFromToken(token) as UserPayload;
+    user = (await getUserFromToken(token)) as UserPayload;
   } catch {
     user = null;
   }

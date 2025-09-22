@@ -20,7 +20,7 @@ export function useAuthUser() {
   const fetchWhoAmI = useCallback(async () => {
     setLoading(true);
     try {
-		const token = await getAccessToken();
+      const token = await getAccessToken();
       const response = await axiosClient.get(`${ENV.API_HOST}/api/auth/whoami`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -42,7 +42,7 @@ export function useAuthUser() {
     } finally {
       setLoading(false);
     }
-  }, [reset, setLoading, setUser,router, toasts]);
+  }, [reset, setLoading, setUser, router, toasts]);
 
   // call on mount + every route change
   useEffect(() => {

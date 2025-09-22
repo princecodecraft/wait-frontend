@@ -17,7 +17,7 @@ export function handleApiError(
   toast: any,
   opts?: { router?: AppRouterInstance; redirectOnAuth?: boolean },
 ) {
-  console.log("error in handlerapierror",err)
+  console.log('error in handlerapierror', err);
   const apiErr =
     err instanceof ApiError
       ? err
