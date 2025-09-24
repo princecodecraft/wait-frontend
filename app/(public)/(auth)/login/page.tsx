@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { axiosClient } from '@/lib/http/axiosClient';
 import { ENV } from '@/lib/env';
-import { useToast } from '@/hooks/useToast';
+import { toasts } from '@/hooks/useToast';
 
 type FormValues = { email: string; password: string; remember: boolean };
 
@@ -17,7 +17,6 @@ export default function LoginPage() {
   const [form] = Form.useForm<FormValues>();
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const { toasts } = useToast();
 
   const onFinish = async (values: FormValues) => {
     setIsLoading(true);

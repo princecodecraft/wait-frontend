@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/auth.store';
 import { Spin } from 'antd';
 import { clearAuthCookies } from '@/lib/auth-cookies';
+import { toasts } from '@/hooks/useToast';
 // import { axiosClient } from '@/lib/http/axiosClient';
 // import { handleApiError } from '@/lib/http/handleApiError';
 // import { toasts } from '@/hooks/useToast';
@@ -31,6 +32,8 @@ export default function UserDropdown() {
   const handleSignOut = () => {
     reset();
     clearAuthCookies();
+    closeDropdown();
+    toasts.success('Logged out successfully!');
     router.replace('/login');
     router.refresh();
   };

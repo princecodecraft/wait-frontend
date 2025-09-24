@@ -6,14 +6,13 @@ import { useAuthStore } from '@/stores/auth.store';
 import type { WhoAmIResponse } from '@/types/roles.enum';
 import { axiosClient } from '@/lib/http/axiosClient';
 import { handleApiError } from '@/lib/http/handleApiError';
-import { useToast } from './useToast';
+import { toasts } from './useToast';
 import { getAccessToken } from '@/lib/auth-cookies';
 
 export function useAuthUser() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { toasts } = useToast();
   const { user, loading, setUser, setLoading, reset } = useAuthStore();
 
   const fetchWhoAmI = useCallback(async () => {

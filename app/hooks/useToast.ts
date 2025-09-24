@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
@@ -17,66 +17,84 @@ export interface ToastOptions {
   type?: ToastType;
 }
 
-type ToastHandler = (options: ToastOptions) => string;
+type ToastHandler = (title: string, message?: string, duration?: number) => string;
 
-// ------- Internal store for global control -------
-let addToastHandler: ToastHandler | null = null;
-let clearAllHandler: (() => void) | null = null;
-
-// Global API (you can import `toasts`)
-export const toasts = {
-  success: (title: string, message?: string, duration?: number) =>
-    addToastHandler?.({ title, message, duration, type: 'success' }),
-
-  error: (title: string, message?: string, duration?: number) =>
-    addToastHandler?.({ title, message, duration, type: 'error' }),
-
-  warning: (title: string, message?: string, duration?: number) =>
-    addToastHandler?.({ title, message, duration, type: 'warning' }),
-
-  info: (title: string, message?: string, duration?: number) =>
-    addToastHandler?.({ title, message, duration, type: 'info' }),
-
-  clearAll: () => clearAllHandler?.(),
+// Centralized toast state management
+const toastStore = {
+  toasts: [] as Toast[],
+  listeners: [] as ((toasts: Toast[]) => void)[],
+  
+  addToast(options: ToastOptions): string {
+    const id = Math.random().toString(36).substring(2) + Date.now().toString(36);
+    const toast: Toast = {
+      id,
+      type: options.type || 'info',
+      title: options.title,
+      message: options.message,
+      duration: options.duration || 5000,
+    };
+    
+    toastStore.toasts = [...toastStore.toasts, toast];
+    toastStore.notify();
+    
+    if (toast.duration && toast.duration > 0) {
+      setTimeout(() => toastStore.removeToast(id), toast.duration);
+    }
+    
+    return id;
+  },
+  
+  removeToast(id: string) {
+    toastStore.toasts = toastStore.toasts.filter(toast => toast.id !== id);
+    toastStore.notify();
+  },
+  
+  clearAll() {
+    toastStore.toasts = [];
+    toastStore.notify();
+  },
+  
+  notify() {
+    toastStore.listeners.forEach(listener => listener(toastStore.toasts));
+  },
+  
+  subscribe(listener: (toasts: Toast[]) => void) {
+    toastStore.listeners.push(listener);
+    return () => {
+      toastStore.listeners = toastStore.listeners.filter(l => l !== listener);
+    };
+  },
 };
 
-// ------- Hook that controls rendering -------
-export const useToast: any = () => {
-  const [toasts, setToasts] = useState<Toast[]>([]);
+// Global toasts API
+export const toasts = {
+  success: (title: string, message?: string, duration?: number): string =>
+    toastStore.addToast({ title, message, duration, type: 'success' }),
+  error: (title: string, message?: string, duration?: number): string =>
+    toastStore.addToast({ title, message, duration, type: 'error' }),
+  warning: (title: string, message?: string, duration?: number): string =>
+    toastStore.addToast({ title, message, duration, type: 'warning' }),
+  info: (title: string, message?: string, duration?: number): string =>
+    toastStore.addToast({ title, message, duration, type: 'info' }),
+  clearAll: () => toastStore.clearAll(),
+};
 
-  const generateId = () => Math.random().toString(36).substring(2) + Date.now().toString(36);
+export interface UseToastReturn {
+  toasts: Toast[];
+  removeToast: (id: string) => void;
+}
 
-  const removeToast = useCallback((id: string) => {
-    setToasts(prev => prev.filter(toast => toast.id !== id));
+export const useToast = (): UseToastReturn => {
+  const [toasts, setToasts] = useState<Toast[]>(toastStore.toasts);
+
+  useEffect(() => {
+    const unsubscribe = toastStore.subscribe(setToasts);
+    return unsubscribe;
   }, []);
 
-  const addToast = useCallback(
-    (options: ToastOptions) => {
-      const id = generateId();
-      const toast: Toast = {
-        id,
-        type: options.type || 'info',
-        title: options.title,
-        message: options.message,
-        duration: options.duration || 5000,
-      };
-
-      setToasts(prev => [...prev, toast]);
-
-      if (toast.duration && toast.duration > 0) {
-        setTimeout(() => removeToast(id), toast.duration);
-      }
-
-      return id;
-    },
-    [removeToast],
-  );
-
-  const clearAll = useCallback(() => setToasts([]), []);
-
-  // Register global handlers
-  addToastHandler = addToast;
-  clearAllHandler = clearAll;
+  const removeToast = useCallback((id: string) => {
+    toastStore.removeToast(id);
+  }, []);
 
   return {
     toasts,
