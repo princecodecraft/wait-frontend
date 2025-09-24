@@ -23,7 +23,7 @@ type ToastHandler = (title: string, message?: string, duration?: number) => stri
 const toastStore = {
   toasts: [] as Toast[],
   listeners: [] as ((toasts: Toast[]) => void)[],
-  
+
   addToast(options: ToastOptions): string {
     const id = Math.random().toString(36).substring(2) + Date.now().toString(36);
     const toast: Toast = {
@@ -33,31 +33,31 @@ const toastStore = {
       message: options.message,
       duration: options.duration || 5000,
     };
-    
+
     toastStore.toasts = [...toastStore.toasts, toast];
     toastStore.notify();
-    
+
     if (toast.duration && toast.duration > 0) {
       setTimeout(() => toastStore.removeToast(id), toast.duration);
     }
-    
+
     return id;
   },
-  
+
   removeToast(id: string) {
     toastStore.toasts = toastStore.toasts.filter(toast => toast.id !== id);
     toastStore.notify();
   },
-  
+
   clearAll() {
     toastStore.toasts = [];
     toastStore.notify();
   },
-  
+
   notify() {
     toastStore.listeners.forEach(listener => listener(toastStore.toasts));
   },
-  
+
   subscribe(listener: (toasts: Toast[]) => void) {
     toastStore.listeners.push(listener);
     return () => {
