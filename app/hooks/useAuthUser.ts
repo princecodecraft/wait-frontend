@@ -5,7 +5,6 @@ import { usePathname, useSearchParams, useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/auth.store';
 import type { WhoAmIResponse } from '@/types/roles.enum';
 import { axiosClient } from '@/lib/http/axiosClient';
-import { ENV } from '@/lib/env';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { useToast } from './useToast';
 import { getAccessToken } from '@/lib/auth-cookies';
@@ -21,7 +20,7 @@ export function useAuthUser() {
     setLoading(true);
     try {
       const token = await getAccessToken();
-      const response = await axiosClient.get(`${ENV.API_HOST}/api/auth/whoami`, {
+      const response = await axiosClient.get(`/api/auth/whoami`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

@@ -6,9 +6,10 @@ import { DropdownItem } from '../ui/dropdown/DropdownItem';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/auth.store';
 import { Spin } from 'antd';
-import { axiosClient } from '@/lib/http/axiosClient';
-import { handleApiError } from '@/lib/http/handleApiError';
-import { toasts } from '@/hooks/useToast';
+import { clearAuthCookies } from '@/lib/auth-cookies';
+// import { axiosClient } from '@/lib/http/axiosClient';
+// import { handleApiError } from '@/lib/http/handleApiError';
+// import { toasts } from '@/hooks/useToast';
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
@@ -16,6 +17,7 @@ export default function UserDropdown() {
   const router = useRouter();
   const user = useAuthStore(s => s.user);
   const loading = useAuthStore(s => s.loading);
+  const { reset } = useAuthStore();
   if (loading) return <Spin fullscreen tip="Keeping an eye on stock..." />;
 
   function toggleDropdown(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
@@ -26,20 +28,26 @@ export default function UserDropdown() {
   function closeDropdown() {
     setIsOpen(false);
   }
-  const handleSignOut = async () => {
-    if (signingOut) return;
-    setSigningOut(true);
-    try {
-      await axiosClient.post('/api/auth/logout', {}, { withCredentials: true });
-    } catch (e) {
-      handleApiError(e, toasts, { router });
-    } finally {
-      closeDropdown();
-      router.replace('/login');
-      router.refresh();
-      setSigningOut(false);
-    }
+  const handleSignOut = () => {
+    reset();
+    clearAuthCookies();
+    router.replace('/login');
+    router.refresh();
   };
+  // const handleSignOut = async () => {
+  //   if (signingOut) return;
+  //   setSigningOut(true);
+  //   try {
+  //     await axiosClient.post('/api/auth/logout', {}, { withCredentials: true });
+  //   } catch (e) {
+  //     handleApiError(e, toasts, { router });
+  //   } finally {
+  //     closeDropdown();
+  //     router.replace('/login');
+  //     router.refresh();
+  //     setSigningOut(false);
+  //   }
+  // };
   return (
     <div className="relative">
       <button
