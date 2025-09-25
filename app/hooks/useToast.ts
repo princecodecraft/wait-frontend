@@ -16,6 +16,7 @@ export interface ToastOptions {
   duration?: number;
   type?: ToastType;
 }
+
 // Centralized toast state management
 const toastStore = {
   toasts: [] as Toast[],
@@ -79,6 +80,11 @@ export const toasts = {
 export interface UseToastReturn {
   toasts: Toast[];
   removeToast: (id: string) => void;
+  success: (title: string, message?: string, duration?: number) => string;
+  error: (title: string, message?: string, duration?: number) => string;
+  warning: (title: string, message?: string, duration?: number) => string;
+  info: (title: string, message?: string, duration?: number) => string;
+  clearAll: () => void;
 }
 
 export const useToast = (): UseToastReturn => {
@@ -96,5 +102,10 @@ export const useToast = (): UseToastReturn => {
   return {
     toasts,
     removeToast,
+    success: toasts.success,
+    error: toasts.error,
+    warning: toasts.warning,
+    info: toasts.info,
+    clearAll: toasts.clearAll,
   };
 };
