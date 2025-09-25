@@ -41,7 +41,7 @@ const TextAreaInput = ({
         autoSize={autoSize}
         style={{ resize: 'none' }}
         className="rounded-md"
-        size='large'
+        size="large"
       />
     </FormFieldWrapper>
   );

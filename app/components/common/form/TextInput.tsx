@@ -37,7 +37,7 @@ const TextInput = ({
         suffix={suffix}
         disabled={disabled}
         className="rounded-md"
-        size='large'
+        size="large"
       />
     </FormFieldWrapper>
   );
