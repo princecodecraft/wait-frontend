@@ -16,9 +16,6 @@ export interface ToastOptions {
   duration?: number;
   type?: ToastType;
 }
-
-type ToastHandler = (title: string, message?: string, duration?: number) => string;
-
 // Centralized toast state management
 const toastStore = {
   toasts: [] as Toast[],

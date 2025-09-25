@@ -12,6 +12,7 @@ interface RichTextInputProps {
   required?: boolean;
   placeholder?: string;
   height?: number;
+  disabled?: boolean;
 }
 
 const RichTextInput = ({
@@ -20,6 +21,7 @@ const RichTextInput = ({
   required,
   placeholder,
   height = 150,
+  disabled = false,
 }: RichTextInputProps) => {
   const [field, meta, helpers] = useField(name);
 
@@ -50,6 +52,7 @@ const RichTextInput = ({
           modules={modules}
           theme="snow"
           style={{ minHeight: height }}
+          readOnly={disabled}
         />
       </div>
     </FormFieldWrapper>

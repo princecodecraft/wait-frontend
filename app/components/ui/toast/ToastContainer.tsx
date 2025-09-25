@@ -61,11 +61,12 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onRemove }) => {
       className={`transform transition-all duration-300 ease-in-out ${
         isVisible ? 'animate-fadeInUp translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
       } bg-white rounded-lg shadow-lg border-l-4 ${getBorderColor()} p-4 mb-3 min-w-80 max-w-md`}
+      style={{ zIndex: 9999 }}
     >
-      <div className="flex items-start justify-between">
-        <div className="flex items-start space-x-3">
+      <div className="flex items-start justify-between" style={{ zIndex: 9999 }}>
+        <div className="flex items-start space-x-3" style={{ zIndex: 9999 }}>
           {getIcon()}
-          <div className="flex-1">
+          <div className="flex-1" style={{ zIndex: 9999 }}>
             <h4 className="text-sm font-medium text-gray-900">{toast.title}</h4>
             {toast.message && <p className="text-sm text-gray-600 mt-1">{toast.message}</p>}
           </div>
@@ -94,7 +95,7 @@ export const ToastContainer: React.FC = () => {
   }
 
   return createPortal(
-    <div className="fixed top-4 right-4 z-50 space-y-2">
+    <div className="fixed top-4 right-4 z-50 space-y-2" style={{ zIndex: 9999 }}>
       {toasts.map(toast => (
         <ToastItem key={toast.id} toast={toast} onRemove={removeToast} />
       ))}

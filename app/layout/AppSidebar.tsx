@@ -227,7 +227,15 @@ const AppSidebar: React.FC = () => {
   const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   // const isActive = (path: string) => path === pathname;
-  const isActive = useCallback((path: string) => path === pathname, [pathname]);
+  const isActive = useCallback(
+    (path: string) => {
+      if (pathname === path) return true;
+
+      // Prevent matching /admin in /adminx or /admin-roles
+      return pathname.startsWith(path + '/') && pathname.split('/')[1] === path.split('/')[1];
+    },
+    [pathname],
+  );
 
   useEffect(() => {
     // Check if the current path matches any submenu item
