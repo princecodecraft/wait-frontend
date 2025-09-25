@@ -88,10 +88,10 @@ export interface UseToastReturn {
 }
 
 export const useToast = (): UseToastReturn => {
-  const [toasts, setToasts] = useState<Toast[]>(toastStore.toasts);
+  const [toastList, setToastList] = useState<Toast[]>(toastStore.toasts);
 
   useEffect(() => {
-    const unsubscribe = toastStore.subscribe(setToasts);
+    const unsubscribe = toastStore.subscribe(setToastList);
     return unsubscribe;
   }, []);
 
@@ -100,7 +100,7 @@ export const useToast = (): UseToastReturn => {
   }, []);
 
   return {
-    toasts,
+    toasts: toastList,
     removeToast,
     success: toasts.success,
     error: toasts.error,
