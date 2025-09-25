@@ -34,6 +34,7 @@ const SelectInput = ({
         disabled={disabled}
         placeholder={placeholder}
         className="w-full"
+        size='large'
       />
     </FormFieldWrapper>
   );
