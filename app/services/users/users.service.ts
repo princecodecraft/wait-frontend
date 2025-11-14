@@ -22,8 +22,9 @@ export class UsersService {
     if (params.limit !== undefined) qs.set('limit', String(params.limit));
     if (params.populate) qs.set('populate', params.populate);
     const url = `${API_ENDPOINTS.USERS}${qs.toString() ? `?${qs.toString()}` : ''}`;
-    const res: AxiosResponse<ApiResponse<PaginatedData<UserListItem> | { data: UserListItem[] } | UserListItem[]>> =
-      await axiosClient.get(url);
+    const res: AxiosResponse<
+      ApiResponse<PaginatedData<UserListItem> | { data: UserListItem[] } | UserListItem[]>
+    > = await axiosClient.get(url);
     const payload = res.data?.data as any;
     if (Array.isArray(payload)) return payload;
     if (payload?.data && Array.isArray(payload.data)) return payload.data;

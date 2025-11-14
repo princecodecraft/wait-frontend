@@ -773,13 +773,6 @@ html.dark-mode {
   --color-secondary: #00412e;
 }
 
-
-
-
-
-
-
-
 /* Custom animations (with unique sd- prefix) */
 @keyframes sd-fadein-key {
   0% {

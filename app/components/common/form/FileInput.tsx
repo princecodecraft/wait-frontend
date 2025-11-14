@@ -60,7 +60,7 @@ const FileInput = ({
                 status: 'error',
               } as UploadFile;
             }
-          })
+          }),
         );
         setFileList(filesWithUrls);
       }
@@ -69,35 +69,34 @@ const FileInput = ({
   }, [isEditMode, field.value]);
 
   const handleUpload = async (options: any) => {
-  const { file, onSuccess, onError } = options;
-  try {
-    const uploadData: UploadSingleResponse = folder
-      ? await FileService.uploadSingle(file, { folder })
-      : await FileService.uploadSingle(file);
-    const key = uploadData.key;
-    const url = uploadData.url;
+    const { file, onSuccess, onError } = options;
+    try {
+      const uploadData: UploadSingleResponse = folder
+        ? await FileService.uploadSingle(file, { folder })
+        : await FileService.uploadSingle(file);
+      const key = uploadData.key;
+      const url = uploadData.url;
 
-    const newFile: UploadFile = {
-      uid: file.uid,
-      name: file.name,
-      status: 'done',
-      url,
-      response: key,
-    };
+      const newFile: UploadFile = {
+        uid: file.uid,
+        name: file.name,
+        status: 'done',
+        url,
+        response: key,
+      };
 
-    const updatedList = multiple ? [...fileList, newFile] : [newFile];
-    setFileList(updatedList);
-    helpers.setValue(updatedList.map(f => f.response));
+      const updatedList = multiple ? [...fileList, newFile] : [newFile];
+      setFileList(updatedList);
+      helpers.setValue(updatedList.map(f => f.response));
 
-    message.success(`${file.name} uploaded successfully`);
-    onSuccess?.('ok');
-  } catch (error) {
-    console.error('Upload failed:', error);
-    message.error(`${file.name} upload failed`);
-    onError?.(error);
-  }
-};
-
+      message.success(`${file.name} uploaded successfully`);
+      onSuccess?.('ok');
+    } catch (error) {
+      console.error('Upload failed:', error);
+      message.error(`${file.name} upload failed`);
+      onError?.(error);
+    }
+  };
 
   const handleChange: UploadProps['onChange'] = ({ fileList: newFileList }) => {
     // setFileList(newFileList);
@@ -110,7 +109,7 @@ const FileInput = ({
   };
 
   const handleRemove = (file: UploadFile) => {
-    const updatedList = fileList.filter((f) => f.uid !== file.uid);
+    const updatedList = fileList.filter(f => f.uid !== file.uid);
     setFileList(updatedList);
     // console.log('Updated List after removal:', updatedList);
     // helpers.setValue(updatedList.map((f) => f.response));

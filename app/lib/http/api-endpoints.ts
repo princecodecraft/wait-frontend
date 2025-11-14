@@ -5,12 +5,11 @@ export const API_ENDPOINTS = {
 
   USERS: '/users',
 
-
   //AUTH
-  LOGIN:'/auth/login',
-  WHO_AM_I:'/auth/whoami',
-  REFRESH:'/auth/refresh',
-  VERIFY_OTP:'/auth/verify-otp',
+  LOGIN: '/auth/login',
+  WHO_AM_I: '/auth/whoami',
+  REFRESH: '/auth/refresh',
+  VERIFY_OTP: '/auth/verify-otp',
 
   // S3 File Upload
   FILES_UPLOAD_SINGLE: '/files/upload/single',

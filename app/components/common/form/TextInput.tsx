@@ -71,7 +71,7 @@ const TextInput = ({
 
       helpers.setValue(value);
     },
-    [helpers, maxLength, min, max, pattern, type]
+    [helpers, maxLength, min, max, pattern, type],
   );
 
   return (
@@ -89,10 +89,11 @@ const TextInput = ({
         onChange={handleChange}
         min={type === 'number' ? min : undefined}
         max={type === 'number' ? max : undefined}
-        className={`rounded-md ${type === 'number'
+        className={`rounded-md ${
+          type === 'number'
             ? '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none'
             : ''
-          }`}
+        }`}
         size="large"
       />
     </FormFieldWrapper>

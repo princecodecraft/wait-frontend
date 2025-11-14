@@ -47,12 +47,16 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
       .matches(/^[A-Z0-9-]+$/, 'Warehouse code must be uppercase letters, numbers, or -')
       .min(3)
       .max(20),
-    type: Yup.string().required('Warehouse Type is required').oneOf(WAREHOUSE_TYPES.map(t => t.value)),
+    type: Yup.string()
+      .required('Warehouse Type is required')
+      .oneOf(WAREHOUSE_TYPES.map(t => t.value)),
     stateId: Yup.mixed().required('Please select a State'),
     commissionaryId: Yup.mixed().optional().nullable(),
     districtId: Yup.mixed().required('Please select a District'),
     address: Yup.string().required('Address is required').min(10).max(500),
-    pinCode: Yup.string().required('Pin Code is required').matches(/^\d{6}$/, 'Pin Code must be 6 digits'),
+    pinCode: Yup.string()
+      .required('Pin Code is required')
+      .matches(/^\d{6}$/, 'Pin Code must be 6 digits'),
     latitude: num.optional().min(-90).max(90),
     longitude: num.optional().min(-180).max(180),
     whImageAndVideo: Yup.array().of(Yup.string()),
@@ -90,7 +94,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
       storageCapacity: warehouse?.storageCapacity ?? null,
       inchargeUserId: warehouse?.inchargeUserId ?? null,
     }),
-    [warehouse]
+    [warehouse],
   );
 
   const formik = useFormik({
@@ -179,12 +183,9 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
   const debouncedFetchCommissionaries = useMemo(
     () =>
       debounce(async (stateId: string | number) => {
-        await Promise.all([
-          safeFetchCommissionaries(stateId),
-          safeFetchDistricts(stateId),
-        ]);
+        await Promise.all([safeFetchCommissionaries(stateId), safeFetchDistricts(stateId)]);
       }, 300),
-    [safeFetchCommissionaries, safeFetchDistricts]
+    [safeFetchCommissionaries, safeFetchDistricts],
   );
 
   useEffect(() => {
@@ -203,14 +204,26 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     }
   }, [formik.values.stateId, debouncedFetchCommissionaries]);
 
-  const stateOptions = useMemo(() => (states ?? []).map(s => ({ label: s.stateName, value: s.id })), [states]);
-  const commissionaryOptions = useMemo(() => (commissionaries ?? []).map(c => ({ label: c.commissionaryName, value: c.id })), [commissionaries]);
-  const districtOptions = useMemo(() => (districts ?? []).map(d => ({ label: d.districtName, value: d.id })), [districts]);
-  const userOptions = useMemo(() => (users ?? []).map(u => ({ label: u.fullName, value: u.id })), [users]);
+  const stateOptions = useMemo(
+    () => (states ?? []).map(s => ({ label: s.stateName, value: s.id })),
+    [states],
+  );
+  const commissionaryOptions = useMemo(
+    () => (commissionaries ?? []).map(c => ({ label: c.commissionaryName, value: c.id })),
+    [commissionaries],
+  );
+  const districtOptions = useMemo(
+    () => (districts ?? []).map(d => ({ label: d.districtName, value: d.id })),
+    [districts],
+  );
+  const userOptions = useMemo(
+    () => (users ?? []).map(u => ({ label: u.fullName, value: u.id })),
+    [users],
+  );
 
   const isDisabled = mode === 'update' && !isEditMode;
 
-  console.log("errors", formik.errors);
+  console.log('errors', formik.errors);
   return (
     <div className="min-h-full w-full bg-white rounded-xl px-4 py-2 my-2">
       <FormikProvider value={formik}>
@@ -433,7 +446,10 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
                 className="!bg-secondary hover:!bg-primary !border-none !shadow-sm px-6 py-2 min-w-30"
                 size="large"
                 disabled={!formik.isValid || !formik.dirty || formik.isSubmitting}
-                style={{ color: !formik.isValid || !formik.dirty || formik.isSubmitting ? 'white' : 'black' }}
+                style={{
+                  color:
+                    !formik.isValid || !formik.dirty || formik.isSubmitting ? 'white' : 'black',
+                }}
               >
                 {mode === 'create' ? 'Save' : 'Update'}
               </Button>

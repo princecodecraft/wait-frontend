@@ -1,4 +1,4 @@
-import qs from "qs";
+import qs from 'qs';
 import axios from 'axios';
 import { ApiError } from './response.types';
 import { ENV } from '../env';
@@ -11,8 +11,7 @@ export const axiosClient = axios.create({
     'Content-Type': 'application/json',
     Authorization: `Bearer ${getAccessToken()}`,
   },
-  paramsSerializer: (params) =>
-    qs.stringify(params, { arrayFormat: "brackets" }),
+  paramsSerializer: params => qs.stringify(params, { arrayFormat: 'brackets' }),
 });
 
 let isRefreshing = false as boolean;
