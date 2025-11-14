@@ -20,7 +20,7 @@ export default function AdminLayoutShell({ children }: { children: React.ReactNo
       : 'lg:ml-[90px]';
 
   return (
-    <div className="min-h-screen xl:flex">
+    <div className="min-h-screen">
       {/* Sidebar and Backdrop */}
       <AppSidebar />
       <Backdrop />

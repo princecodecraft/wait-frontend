@@ -8,6 +8,7 @@ import { axiosClient } from '@/lib/http/axiosClient';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from './useToast';
 import { getAccessToken } from '@/lib/auth-cookies';
+import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
 
 export function useAuthUser() {
   const pathname = usePathname();
@@ -19,7 +20,7 @@ export function useAuthUser() {
     setLoading(true);
     try {
       const token = await getAccessToken();
-      const response = await axiosClient.get(`/api/auth/whoami`, {
+      const response = await axiosClient.get(`${API_ENDPOINTS.WHO_AM_I}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

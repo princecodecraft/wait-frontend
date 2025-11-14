@@ -1,7 +1,7 @@
 'use client';
 import { Input } from 'antd';
 import { useField } from 'formik';
-import { ReactNode } from 'react';
+import { ReactNode, ChangeEvent } from 'react';
 import FormFieldWrapper from './FormFieldWrapper';
 
 const { TextArea } = Input;
@@ -14,8 +14,12 @@ interface TextAreaInputProps {
   disabled?: boolean;
   rows?: number;
   autoSize?: boolean | { minRows?: number; maxRows?: number };
-  prefix?: ReactNode; // kept for consistency, though TextArea usually doesn’t use prefix/suffix
+  prefix?: ReactNode;
   suffix?: ReactNode;
+  minLength?: number;
+  maxLength?: number;
+  pattern?: string;
+  onChange?: (value: string) => void; // optional external change handler
 }
 
 const TextAreaInput = ({
@@ -28,8 +32,27 @@ const TextAreaInput = ({
   autoSize,
   prefix,
   suffix,
+  minLength,
+  maxLength,
+  pattern,
+  onChange,
 }: TextAreaInputProps) => {
-  const [field, meta] = useField(name);
+  const [field, meta, helpers] = useField<string>(name);
+
+  const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+
+    // optional pattern check at input level (prevents invalid input)
+    if (pattern && !new RegExp(pattern).test(value) && value !== '') return;
+
+    // enforce maxLength
+    if (maxLength && value.length > maxLength) return;
+
+    helpers.setValue(value);
+
+    // trigger external onChange if provided
+    if (onChange) onChange(value);
+  };
 
   return (
     <FormFieldWrapper label={label} error={meta.error} touched={meta.touched} required={required}>
@@ -42,6 +65,9 @@ const TextAreaInput = ({
         style={{ resize: 'none' }}
         className="rounded-md"
         size="large"
+        minLength={minLength}
+        maxLength={maxLength}
+        onChange={handleChange}
       />
     </FormFieldWrapper>
   );

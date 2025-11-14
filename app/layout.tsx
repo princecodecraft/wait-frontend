@@ -82,7 +82,7 @@ function RootLayoutShell({ children }: { children: React.ReactNode }) {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<Spin size="large" tip="Loading..." />}>
+    <Suspense fallback={<Spin size="large" />}>
       <RootLayoutShell>{children}</RootLayoutShell>
     </Suspense>
   );

@@ -10,7 +10,8 @@ interface SelectInputProps {
   options: { label: string; value: string | boolean }[];
   disabled?: boolean;
   placeholder?: string;
-  defaultValue?: string | boolean;
+  defaultValue?: string | boolean | number;
+  searchEnabled?: boolean;
 }
 
 const SelectInput = ({
@@ -21,6 +22,7 @@ const SelectInput = ({
   disabled,
   placeholder,
   defaultValue,
+  searchEnabled = true,
 }: SelectInputProps) => {
   const [field, meta] = useField(name);
   const { setFieldValue } = useFormikContext();
@@ -35,6 +37,11 @@ const SelectInput = ({
         placeholder={placeholder}
         className="w-full"
         size="large"
+        showSearch={searchEnabled}
+        optionFilterProp="label"
+        filterOption={(input, option) =>
+          (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
+        }
       />
     </FormFieldWrapper>
   );

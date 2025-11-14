@@ -8,8 +8,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { axiosClient } from '@/lib/http/axiosClient';
-import { ENV } from '@/lib/env';
 import { toasts } from '@/hooks/useToast';
+import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
 
 type FormValues = { email: string; password: string; remember: boolean };
 
@@ -21,7 +21,7 @@ export default function LoginPage() {
   const onFinish = async (values: FormValues) => {
     setIsLoading(true);
     try {
-      const response = await axiosClient.post(`${ENV.API_HOST}/api/auth/login`, values);
+      const response = await axiosClient.post(`${API_ENDPOINTS.LOGIN}`, values);
       if (response.status === 200 && response.data?.data) {
         const data = response.data.data;
         const { otpToken } = data;
@@ -94,9 +94,10 @@ export default function LoginPage() {
               </Form.Item>
 
               <div className="flex items-center justify-between mb-6">
-                <Form.Item name="remember" valuePropName="checked" className="mb-0">
+                {/* <Form.Item name="remember" valuePropName="checked" className="mb-0">
                   <Checkbox>Remember me</Checkbox>
                 </Form.Item>
+                  */}
                 <Link
                   href="/forgot-password"
                   className="text-blue-600 hover:text-blue-700 text-sm font-medium"

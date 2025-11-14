@@ -9,8 +9,15 @@ import SelectInput from '@/components/common/form/SelectInput';
 import TextAreaInput from '@/components/common/form/TextAreaInput';
 import TextInput from '@/components/common/form/TextInput';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { toasts } from '@/hooks/useToast';
+import { Commissionary, District, State, WAREHOUSE_TYPES } from '@/types/warehouse.types';
+import { StateService } from '@/services/states/state.service';
+import { UsersService } from '@/services/users/users.service';
+import { handleApiError } from '@/lib/http/handleApiError';
+import debounce from 'lodash/debounce';
+
+type UserLite = { id: number; fullName: string; email?: string };
 
 interface WarehouseFormProps {
   mode: 'create' | 'update';
@@ -20,214 +27,395 @@ interface WarehouseFormProps {
 const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
   const router = useRouter();
   const [isEditMode, setIsEditMode] = useState(mode === 'create');
+  const [states, setStates] = useState<State[]>([]);
+  const [commissionaries, setCommissionaries] = useState<Commissionary[]>([]);
+  const [districts, setDistricts] = useState<District[]>([]);
+  const [users, setUsers] = useState<UserLite[]>([]);
+  const [statesLoading, setStatesLoading] = useState(false);
+  const [commissionariesLoading, setCommissionariesLoading] = useState(false);
+  const [districtsLoading, setDistrictsLoading] = useState(false);
+  const [usersLoading, setUsersLoading] = useState(false);
+
+  const num = Yup.number()
+    .transform(v => (v === '' || v === null ? undefined : Number(v)))
+    .typeError('Must be a number')
+    .positive('Must be positive');
 
   const validationSchema = Yup.object({
-    name: Yup.string().required('Name is required'),
-    warehouseCode: Yup.string(),
-    type: Yup.string().required('Type is required'),
-    state: Yup.string().required('State is required'),
-    commissionary: Yup.string().required('Commissionary is required'),
-    district: Yup.string().required('District is required'),
-    address: Yup.string().required('Address is required'),
-    pinCode: Yup.string().required('Pin Code is required'),
-    latitude: Yup.string(),
-    longitude: Yup.string().required('Longitude is required'),
-    whImageAndVideo: Yup.mixed(),
-    aboutWarehouse: Yup.string(),
-    landArea: Yup.number().required('Land Area is required').positive('Must be positive'),
-    warehouseLength: Yup.number().positive('Must be positive'),
-    width: Yup.number().required('Width is required').positive('Must be positive'),
-    height: Yup.number().required('Height is required').positive('Must be positive'),
-    maximumCapacity: Yup.number()
-      .required('Maximum Capacity is required')
-      .positive('Must be positive'),
-    currentCapacity: Yup.number()
-      .required('Current Capacity is required')
-      .positive('Must be positive'),
-    storageCapacity: Yup.number()
-      .required('Storage Capacity is required')
-      .positive('Must be positive'),
+    name: Yup.string().required('Warehouse name is required').min(3).max(100),
+    warehouseCode: Yup.string()
+      .matches(/^[A-Z0-9-]+$/, 'Warehouse code must be uppercase letters, numbers, or -')
+      .min(3)
+      .max(20),
+    type: Yup.string().required('Warehouse Type is required').oneOf(WAREHOUSE_TYPES.map(t => t.value)),
+    stateId: Yup.mixed().required('Please select a State'),
+    commissionaryId: Yup.mixed().optional().nullable(),
+    districtId: Yup.mixed().required('Please select a District'),
+    address: Yup.string().required('Address is required').min(10).max(500),
+    pinCode: Yup.string().required('Pin Code is required').matches(/^\d{6}$/, 'Pin Code must be 6 digits'),
+    latitude: num.optional().min(-90).max(90),
+    longitude: num.optional().min(-180).max(180),
+    whImageAndVideo: Yup.array().of(Yup.string()),
+    aboutWarehouse: Yup.string().max(2000),
+    landArea: num.required('Land Area is required').max(1000000),
+    warehouseLength: num.optional().max(1000),
+    width: num.required('Width is required').max(1000),
+    height: num.required('Height is required').max(500),
+    maximumCapacity: num.required('Maximum Capacity is required').max(1000000),
+    currentCapacity: num.required('Current Capacity is required').max(1000000),
+    storageCapacity: num.required('Storage Capacity is required').max(100000),
+    inchargeUserId: Yup.number().optional(),
   });
 
+  const normalizedValues = useMemo(
+    () => ({
+      name: warehouse?.name ?? null,
+      warehouseCode: warehouse?.warehouseCode ?? null,
+      type: warehouse?.type ?? null,
+      stateId: warehouse?.stateId ?? null,
+      commissionaryId: warehouse?.commissionaryId ?? null,
+      districtId: warehouse?.districtId ?? null,
+      address: warehouse?.address ?? null,
+      pinCode: warehouse?.pinCode ?? null,
+      latitude: warehouse?.latitude ?? null,
+      longitude: warehouse?.longitude ?? null,
+      whImageAndVideo: warehouse?.whImageAndVideo ?? [],
+      aboutWarehouse: warehouse?.aboutWarehouse ?? null,
+      landArea: warehouse?.landArea ?? null,
+      warehouseLength: warehouse?.warehouseLength ?? null,
+      width: warehouse?.width ?? null,
+      height: warehouse?.height ?? null,
+      maximumCapacity: warehouse?.maximumCapacity ?? null,
+      currentCapacity: warehouse?.currentCapacity ?? null,
+      storageCapacity: warehouse?.storageCapacity ?? null,
+      inchargeUserId: warehouse?.inchargeUserId ?? null,
+    }),
+    [warehouse]
+  );
+
   const formik = useFormik({
-    initialValues: {
-      name: warehouse?.name || '',
-      warehouseCode: warehouse?.warehouseCode || '',
-      type: warehouse?.type || '',
-      state: warehouse?.state || '',
-      commissionary: warehouse?.commissionary || '',
-      district: warehouse?.district || '',
-      address: warehouse?.address || '',
-      pinCode: warehouse?.pinCode || '',
-      latitude: warehouse?.latitude || '',
-      longitude: warehouse?.longitude || '',
-      whImageAndVideo: warehouse?.whImageAndVideo || null,
-      aboutWarehouse: warehouse?.aboutWarehouse || '',
-      landArea: warehouse?.landArea || '',
-      warehouseLength: warehouse?.warehouseLength || '',
-      width: warehouse?.width || '',
-      height: warehouse?.height || '',
-      maximumCapacity: warehouse?.maximumCapacity || '',
-      currentCapacity: warehouse?.currentCapacity || '',
-      storageCapacity: warehouse?.storageCapacity || '',
-    },
+    initialValues: normalizedValues,
     validationSchema,
     onSubmit: async values => {
       try {
+        const payload = validationSchema.cast(values, { stripUnknown: true });
+        console.log('Submitting payload:', payload);
         if (mode === 'create') {
           toasts.success('Warehouse created successfully!');
-          // await createWarehouse(values);
         } else {
           toasts.success('Warehouse updated successfully!');
-          // await updateWarehouse(warehouse!.id, values);
         }
-        // router.push('/admin/warehouse');
+        // router.refresh();
       } catch (error) {
-        console.error('Error saving warehouse:', error);
+        handleApiError(error, toasts);
         toasts.error('Failed to save warehouse. Please try again.');
       }
     },
     enableReinitialize: true,
   });
 
+  // prevent unnecessary resets
+  useEffect(() => {
+    if (JSON.stringify(formik.values) !== JSON.stringify(normalizedValues)) {
+      formik.resetForm({ values: normalizedValues });
+    }
+  }, [normalizedValues]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const safeFetchStates = useCallback(async () => {
+    setStatesLoading(true);
+    try {
+      const res = await StateService.fetchStates();
+      setStates(res ?? []);
+    } catch (err: any) {
+      handleApiError(err, toasts);
+    } finally {
+      setStatesLoading(false);
+    }
+  }, []);
+
+  const safeFetchCommissionaries = useCallback(async (stateId: string | number) => {
+    setCommissionariesLoading(true);
+    try {
+      const res = await StateService.fetchCommissionariesOfState(stateId);
+      setCommissionaries(res ?? []);
+    } catch (err: any) {
+      handleApiError(err, toasts);
+    } finally {
+      setCommissionariesLoading(false);
+    }
+  }, []);
+
+  const safeFetchDistricts = useCallback(async (stateId: string | number) => {
+    setDistrictsLoading(true);
+    try {
+      const res = await StateService.fetchDistrictsOfState(stateId);
+      setDistricts(res ?? []);
+    } catch (err: any) {
+      handleApiError(err, toasts);
+    } finally {
+      setDistrictsLoading(false);
+    }
+  }, []);
+
+  const safeFetchUsers = useCallback(async () => {
+    setUsersLoading(true);
+    try {
+      const res = await UsersService.fetchUsers({ isActive: true, limit: 0, populate: '' });
+      setUsers(res ?? []);
+    } catch (err: any) {
+      handleApiError(err, toasts);
+    } finally {
+      setUsersLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    safeFetchStates();
+    safeFetchUsers();
+  }, [safeFetchStates, safeFetchUsers]);
+
+  const prevStateId = useRef<any>(null);
+
+  const debouncedFetchCommissionaries = useMemo(
+    () =>
+      debounce(async (stateId: string | number) => {
+        await Promise.all([
+          safeFetchCommissionaries(stateId),
+          safeFetchDistricts(stateId),
+        ]);
+      }, 300),
+    [safeFetchCommissionaries, safeFetchDistricts]
+  );
+
+  useEffect(() => {
+    const stateId = formik.values.stateId;
+    if (stateId && stateId !== prevStateId.current) {
+      prevStateId.current = stateId;
+      formik.setFieldValue('commissionaryId', null, false);
+      formik.setFieldValue('districtId', null, false);
+      debouncedFetchCommissionaries(stateId);
+    } else if (!stateId && prevStateId.current !== null) {
+      prevStateId.current = null;
+      setCommissionaries([]);
+      setDistricts([]);
+      formik.setFieldValue('commissionaryId', null, false);
+      formik.setFieldValue('districtId', null, false);
+    }
+  }, [formik.values.stateId, debouncedFetchCommissionaries]);
+
+  const stateOptions = useMemo(() => (states ?? []).map(s => ({ label: s.stateName, value: s.id })), [states]);
+  const commissionaryOptions = useMemo(() => (commissionaries ?? []).map(c => ({ label: c.commissionaryName, value: c.id })), [commissionaries]);
+  const districtOptions = useMemo(() => (districts ?? []).map(d => ({ label: d.districtName, value: d.id })), [districts]);
+  const userOptions = useMemo(() => (users ?? []).map(u => ({ label: u.fullName, value: u.id })), [users]);
+
   const isDisabled = mode === 'update' && !isEditMode;
 
+  console.log("errors", formik.errors);
   return (
     <div className="min-h-full w-full bg-white rounded-xl px-4 py-2 my-2">
       <FormikProvider value={formik}>
         <Form>
-          <div>
-            <div className="flex items-center gap-2 my-4">
-              <h3 className="whitespace-nowrap me-2">Basic Information</h3>
-              <div className="flex-1 border-t border-dotted border-gray-400"></div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <TextInput name="name" label="Name:" required disabled={isDisabled} />
-              <TextInput name="warehouseCode" label="Warehouse Code:" disabled={isDisabled} />
-              <TextInput name="type" label="Type:" required disabled={isDisabled} />
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <TextInput
+              name="name"
+              label="Name:"
+              required
+              disabled={isDisabled}
+              placeholder="e.g. Central Warehouse - Kolkata"
+              minLength={3}
+              maxLength={100}
+            />
+            <TextInput
+              name="warehouseCode"
+              label="Warehouse Code:"
+              disabled={isDisabled}
+              placeholder="e.g. WB-KOL-001"
+              minLength={3}
+              maxLength={20}
+              pattern="^[A-Z0-9-]+$"
+            />
+            <SelectInput
+              name="type"
+              label="Warehouse Type"
+              required
+              options={WAREHOUSE_TYPES}
+              disabled={isDisabled}
+              placeholder="Select warehouse type"
+            />
           </div>
-          <div>
-            <div className="flex items-center gap-2 my-4">
-              <h3 className="whitespace-nowrap me-2">Address</h3>
-              <div className="flex-1 border-t border-dotted border-gray-400"></div>
-            </div>
-            <div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <SelectInput
-                  name="state"
-                  label="State"
-                  required
-                  options={[
-                    { label: 'Haryana', value: 'Haryana' },
-                    { label: 'Uttar Pradesh', value: 'Uttar Pradesh' },
-                    { label: 'Gujarat', value: 'Gujarat' },
-                    { label: 'Punjab', value: 'Punjab' },
-                  ]}
-                  disabled={isDisabled}
-                />
-                <SelectInput
-                  name="commissionary"
-                  label="Commissionary"
-                  required
-                  options={[
-                    { label: 'A', value: 'A' },
-                    { label: 'B', value: 'B' },
-                    { label: 'C', value: 'C' },
-                    { label: 'D', value: 'D' },
-                  ]}
-                  disabled={isDisabled}
-                />
-                <SelectInput
-                  name="district"
-                  label="District"
-                  required
-                  options={[
-                    { label: 'H', value: 'H' },
-                    { label: 'I', value: 'I' },
-                    { label: 'J', value: 'J' },
-                    { label: 'K', value: 'K' },
-                  ]}
-                  disabled={isDisabled}
-                />
-              </div>
-              <div className="my-2">
-                <TextAreaInput name="address" label="Address:" required disabled={isDisabled} />
-              </div>
-              <div className="my-2">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <TextInput name="pinCode" label="Pin Code:" required disabled={isDisabled} />
-                  <TextInput name="latitude" label="Latitude:" disabled={isDisabled} />
-                  <TextInput name="longitude" label="Longitude:" required disabled={isDisabled} />
-                </div>
-              </div>
-              <div className="my-2">
-                <FileInput
-                  name="whImageAndVideo"
-                  label="WH Image & Video:"
-                  accept="image/*,video/*"
-                  multiple
-                  disabled={isDisabled}
-                />
-              </div>
-              <div className="my-2">
-                <RichTextInput
-                  name="aboutWarehouse"
-                  label="About Warehouse:"
-                  placeholder="Write something here..."
-                  disabled={isDisabled}
-                />
-              </div>
-            </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            <SelectInput
+              name="stateId"
+              label="State"
+              required
+              options={stateOptions as any}
+              disabled={isDisabled || statesLoading}
+              placeholder="Select state"
+            />
+            <SelectInput
+              name="commissionaryId"
+              label="Commissionary"
+              options={commissionaryOptions as any}
+              disabled={isDisabled || !formik.values.stateId || commissionariesLoading}
+              placeholder="Select commissionary (optional)"
+            />
+            <SelectInput
+              name="districtId"
+              label="District"
+              required
+              options={districtOptions as any}
+              disabled={isDisabled || districtsLoading}
+              placeholder="Select district"
+            />
           </div>
-          <div>
-            <div className="flex items-center gap-2 my-4">
-              <h3 className="whitespace-nowrap me-2">Other Details</h3>
-              <div className="flex-1 border-t border-dotted border-gray-400"></div>
-            </div>
-            <div>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 my-2">
-                <TextInput
-                  name="landArea"
-                  label="Land Area (Sq Meters):"
-                  required
-                  disabled={isDisabled}
-                />
-                <TextInput
-                  name="warehouseLength"
-                  label="Warehouse Length (Meters):"
-                  disabled={isDisabled}
-                />
-                <TextInput name="width" label="Width (Meters):" required disabled={isDisabled} />
-                <TextInput
-                  name="height"
-                  label="Height of the Warehouse (Meters):"
-                  required
-                  disabled={isDisabled}
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-2">
-                <TextInput
-                  name="maximumCapacity"
-                  label="Maximum Capacity of Bags:"
-                  required
-                  disabled={isDisabled}
-                />
-                <TextInput
-                  name="currentCapacity"
-                  label="Bag Capacity (Current):"
-                  required
-                  disabled={isDisabled}
-                />
-                <TextInput
-                  name="storageCapacity"
-                  label="Storage Capacity (MT):"
-                  required
-                  disabled={isDisabled}
-                />
-              </div>
-            </div>
+
+          <TextAreaInput
+            name="address"
+            label="Address:"
+            required
+            disabled={isDisabled}
+            placeholder="Enter Complete Address of Warehouse"
+            minLength={10}
+            maxLength={500}
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+            <TextInput
+              name="pinCode"
+              label="Pin Code:"
+              required
+              disabled={isDisabled}
+              placeholder="Enter Pin Code"
+              type="number"
+              minLength={6}
+              maxLength={6}
+              pattern="\d{6}"
+            />
+            <TextInput
+              name="latitude"
+              label="Latitude:"
+              disabled={isDisabled}
+              placeholder="Enter latitude (e.g. 22.5726)"
+              type="number"
+              min={-90}
+              max={90}
+            />
+            <TextInput
+              name="longitude"
+              label="Longitude:"
+              disabled={isDisabled}
+              placeholder="Enter longitude (e.g. 88.3639)"
+              type="number"
+              min={-180}
+              max={180}
+            />
           </div>
+
+          <FileInput
+            name="whImageAndVideo"
+            label="WH Image & Video:"
+            accept="image/*,video/*"
+            multiple
+            disabled={isDisabled}
+            isEditMode={mode === 'update'}
+            folder="warehouse-images"
+          />
+
+          <RichTextInput
+            name="aboutWarehouse"
+            label="About Warehouse:"
+            placeholder="Enter details about the warehouse..."
+            disabled={isDisabled}
+            maxLength={2000}
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 my-2">
+            <TextInput
+              name="landArea"
+              label="Land Area (Sq Meters):"
+              placeholder="Enter total land area in sq.m."
+              required
+              disabled={isDisabled}
+              type="number"
+              min={0}
+              max={1000000}
+            />
+            <TextInput
+              name="warehouseLength"
+              label="Warehouse Length (Meters):"
+              placeholder="Enter length of warehouse in meters"
+              disabled={isDisabled}
+              type="number"
+              min={0}
+              max={1000}
+            />
+            <TextInput
+              name="width"
+              label="Width (Meters):"
+              placeholder="Enter width of warehouse in meters"
+              required
+              disabled={isDisabled}
+              type="number"
+              min={0}
+              max={1000}
+            />
+            <TextInput
+              name="height"
+              label="Height of the Warehouse (Meters):"
+              placeholder="Enter height of warehouse in meters"
+              required
+              disabled={isDisabled}
+              type="number"
+              min={0}
+              max={500}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-2">
+            <TextInput
+              name="maximumCapacity"
+              label="Maximum Capacity of Bags:"
+              placeholder="Enter maximum number of bags"
+              required
+              disabled={isDisabled}
+              type="number"
+              min={0}
+              max={1000000}
+            />
+            <TextInput
+              name="currentCapacity"
+              label="Bag Capacity (Current):"
+              placeholder="Enter current number of bags stored"
+              required
+              disabled={isDisabled}
+              type="number"
+              min={0}
+              max={1000000}
+            />
+            <TextInput
+              name="storageCapacity"
+              label="Storage Capacity (MT):"
+              placeholder="Enter total storage capacity in metric tons"
+              required
+              disabled={isDisabled}
+              type="number"
+              min={0}
+              max={100000}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-2">
+            <SelectInput
+              name="inchargeUserId"
+              label="Incharge User"
+              options={userOptions as any}
+              disabled={isDisabled || usersLoading}
+              placeholder="Select incharge"
+              required
+            />
+          </div>
+
           <div className="flex justify-end my-4">
             {mode === 'update' && !isEditMode && (
               <button
@@ -244,6 +432,8 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
                 htmlType="submit"
                 className="!bg-secondary hover:!bg-primary !border-none !shadow-sm px-6 py-2 min-w-30"
                 size="large"
+                disabled={!formik.isValid || !formik.dirty || formik.isSubmitting}
+                style={{ color: !formik.isValid || !formik.dirty || formik.isSubmitting ? 'white' : 'black' }}
               >
                 {mode === 'create' ? 'Save' : 'Update'}
               </Button>

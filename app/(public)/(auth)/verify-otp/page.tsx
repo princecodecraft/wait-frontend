@@ -7,6 +7,7 @@ import { axiosClient } from '@/lib/http/axiosClient';
 import { setAuthCookies } from '@/lib/auth-cookies';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
+import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
 
 function VerifyOtpPageContent() {
   const router = useRouter();
@@ -22,7 +23,7 @@ function VerifyOtpPageContent() {
   const onFinish = async (values: { otp: string }) => {
     setLoading(true);
     try {
-      const response = await axiosClient.post(`/api/auth/verify-otp`, {
+      const response = await axiosClient.post(`${API_ENDPOINTS.VERIFY_OTP}`, {
         otpToken,
         otp: values.otp,
       });

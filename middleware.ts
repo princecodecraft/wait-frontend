@@ -59,7 +59,9 @@ export async function middleware(request: NextRequest) {
 
   // From here on, route is protected
   const token = request.cookies.get('accessToken')?.value;
+  console.log('Token cookie:', token);
   if (!token) {
+    console.log('No token cookie');
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('next', pathname + (search || ''));
     return NextResponse.redirect(loginUrl);
@@ -77,12 +79,18 @@ export async function middleware(request: NextRequest) {
   try {
     user = (await getUserFromToken(token)) as UserPayload;
   } catch {
+    console.error('Error verifying token');
     user = null;
   }
   if (!user || !Array.isArray(user.roles) || user.roles.length === 0) {
+    console.log('Invalid or missing user roles');
+    // delete invalid token cookie
+    const response = NextResponse.redirect(new URL('/login', request.url));
+    response.cookies.set('accessToken', '', { maxAge: 0 });
+    // Redirect to login with next param
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('next', pathname + (search || ''));
-    return NextResponse.redirect(loginUrl);
+    return response;
   }
 
   // Role-based access

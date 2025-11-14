@@ -5,7 +5,6 @@ import FormFieldWrapper from './FormFieldWrapper';
 
 const ReactQuill = dynamic(() => import('react-quill-new'), { ssr: false });
 import 'react-quill-new/dist/quill.snow.css';
-
 interface RichTextInputProps {
   name: string;
   label: string;
@@ -13,6 +12,8 @@ interface RichTextInputProps {
   placeholder?: string;
   height?: number;
   disabled?: boolean;
+  minLength?: number;
+  maxLength?: number;
 }
 
 const RichTextInput = ({
@@ -22,6 +23,8 @@ const RichTextInput = ({
   placeholder,
   height = 150,
   disabled = false,
+  minLength,
+  maxLength,
 }: RichTextInputProps) => {
   const [field, meta, helpers] = useField(name);
 
@@ -31,6 +34,12 @@ const RichTextInput = ({
       [{ list: 'ordered' }, { list: 'bullet' }],
       ['clean'],
     ],
+  };
+
+  const handleChange = (val: string) => {
+    const text = val.replace(/<[^>]+>/g, ''); // strip HTML tags
+    if (maxLength && text.length > maxLength) return; // stop updating if over maxLength
+    helpers.setValue(val);
   };
 
   return (
@@ -47,7 +56,7 @@ const RichTextInput = ({
       >
         <ReactQuill
           value={field.value}
-          onChange={val => helpers.setValue(val)}
+          onChange={handleChange}
           placeholder={placeholder}
           modules={modules}
           theme="snow"
@@ -55,8 +64,12 @@ const RichTextInput = ({
           readOnly={disabled}
         />
       </div>
+      {minLength && field.value.replace(/<[^>]+>/g, '').length < minLength && (
+        <p className="text-red-500 text-xs mt-1">
+          Minimum {minLength} characters required
+        </p>
+      )}
     </FormFieldWrapper>
   );
 };
-
 export default RichTextInput;

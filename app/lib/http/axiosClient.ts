@@ -1,15 +1,18 @@
+import qs from "qs";
 import axios from 'axios';
 import { ApiError } from './response.types';
 import { ENV } from '../env';
 import { getAccessToken } from '../auth-cookies';
 import { getRefreshToken, setAuthCookies, clearAuthCookies } from '../auth-cookies';
-
+import { API_ENDPOINTS } from './api-endpoints';
 export const axiosClient = axios.create({
   baseURL: ENV.API_HOST,
   headers: {
     'Content-Type': 'application/json',
     Authorization: `Bearer ${getAccessToken()}`,
   },
+  paramsSerializer: (params) =>
+    qs.stringify(params, { arrayFormat: "brackets" }),
 });
 
 let isRefreshing = false as boolean;
@@ -52,8 +55,8 @@ axiosClient.interceptors.response.use(
         isRefreshing = true;
         try {
           const rt = getRefreshToken();
-          const resp = await axios.post(
-            `${ENV.API_HOST}/api/auth/refresh`,
+          const resp = await axiosClient.post(
+            `${API_ENDPOINTS.REFRESH}`,
             {},
             {
               withCredentials: true,
