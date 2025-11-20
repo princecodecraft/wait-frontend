@@ -8,7 +8,8 @@ export default function ServiceDownPage() {
       <div className="max-w-md sd-float">
         <h1 className="text-6xl font-bold text-primary mb-4">Service Unavailable</h1>
         <p className="text-lg mb-8 text-gray-700">
-          We're currently performing maintenance or facing temporary issues. Please check back soon.
+          We&apos;re currently performing maintenance or facing temporary issues. Please check back
+          soon.
         </p>
 
         <Link

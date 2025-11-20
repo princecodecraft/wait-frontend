@@ -26,3 +26,10 @@ export function getAccessToken() {
 export function getRefreshToken() {
   return getCookie(REFRESH_COOKIE) as string | undefined;
 }
+
+export function setAccessToken(newAccessToken) {
+  setCookie(ACCESS_COOKIE, newAccessToken, {
+    path: '/',
+    sameSite: 'lax',
+  });
+}

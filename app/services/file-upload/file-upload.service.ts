@@ -30,10 +30,12 @@ export class FileService {
   }
 
   static async getFileUrl(key: string, bucket?: string): Promise<string> {
-    const response: AxiosResponse<{ success: boolean; data: { url: string } }> =
-      await axiosClient.get(API_ENDPOINTS.FILES_GET_URL, { params: { key, bucket } });
-
-    if (!response.data?.data?.url) throw new Error('No URL returned from getFileUrl API');
-    return response.data.data.url;
+    // const response: AxiosResponse<{ success: boolean; data: { url: string } }> =
+    const response: AxiosResponse<any> = await axiosClient.get(API_ENDPOINTS.FILES_GET_URL, {
+      params: { key, bucket },
+    });
+    // console.log('getFileUrl response:', response.data?.data?.data?.url);
+    if (!response.data?.data?.data?.url) throw new Error('No URL returned from getFileUrl API');
+    return response.data?.data?.data?.url;
   }
 }

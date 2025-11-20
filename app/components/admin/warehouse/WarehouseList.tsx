@@ -1,106 +1,258 @@
-import AntdTable from '@/components/ui/table/AntdTable';
-import { AntdTableColumnsType } from '@/types/antd-table.types';
-import { EyeOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { useRouter } from 'next/navigation';
+'use client';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Table, Tag, Button, Space, Spin, Pagination } from 'antd';
+import {
+  EyeOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+} from '@ant-design/icons';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import WarehouseFilter, { WarehouseFilterValues } from './WarehouseFilter';
+import {
+  WarehouseService,
+  // WarehouseListResult,
+  Warehouse,
+} from '@/services/warehouse/warehouse.service';
+import { handleApiError } from '@/lib/http/handleApiError';
+import { toasts } from '@/hooks/useToast';
+
+const defaultFilters: WarehouseFilterValues = {
+  search: '',
+  warehouseType: '',
+  stateId: null,
+  districtId: null,
+  isActive: '',
+  sortBy: '',
+  sortOrder: 'DESC',
+  limit: 10,
+};
 
 const WarehouseList = () => {
   const router = useRouter();
-  const handleView = record => {
-    console.log('View record:', record);
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const [filters, setFilters] = useState<WarehouseFilterValues>(defaultFilters);
+  const [page, setPage] = useState<number>(1);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<any>({
+    data: [],
+    total: 0,
+    page: 1,
+    limit: defaultFilters.limit,
+    totalPages: 0,
+  });
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+  useEffect(() => {
+    const f: WarehouseFilterValues = { ...defaultFilters };
+    const getNum = (k: string) => {
+      const v = searchParams.get(k);
+      if (!v) return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    };
+    const getStr = (k: string) => searchParams.get(k) || '';
+    f.search = getStr('search');
+    f.warehouseType = getStr('warehouseType');
+    f.stateId = getNum('stateId');
+    f.districtId = getNum('districtId');
+    f.isActive = getStr('isActive');
+    f.sortBy = getStr('sortBy');
+    f.sortOrder = getStr('sortOrder') || 'DESC';
+    const limNum = getNum('limit');
+    f.limit = limNum || 10;
+    setFilters(f);
+    const pNum = getNum('page') || 1;
+    setPage(pNum);
+  }, [searchParams]);
+
+  const syncQuery = useCallback(
+    (nextFilters: WarehouseFilterValues, nextPage: number) => {
+      const params = new URLSearchParams();
+      if (nextPage && nextPage !== 1) params.set('page', String(nextPage));
+      if (nextFilters.limit !== 10) params.set('limit', String(nextFilters.limit));
+      if (nextFilters.search) params.set('search', nextFilters.search);
+      if (nextFilters.warehouseType) params.set('warehouseType', nextFilters.warehouseType);
+      if (nextFilters.stateId) params.set('stateId', String(nextFilters.stateId));
+      if (nextFilters.districtId) params.set('districtId', String(nextFilters.districtId));
+      if (nextFilters.isActive) params.set('isActive', nextFilters.isActive);
+      if (nextFilters.sortBy) params.set('sortBy', nextFilters.sortBy);
+      if (nextFilters.sortOrder) params.set('sortOrder', nextFilters.sortOrder);
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname);
+    },
+    [router, pathname],
+  );
+
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const query: any = {
+        page: page,
+        limit: filters.limit,
+        search: filters.search || undefined,
+        warehouseType: filters.warehouseType || undefined,
+        stateId: filters.stateId || undefined,
+        districtId: filters.districtId || undefined,
+        isActive: filters.isActive || undefined,
+        sortBy: filters.sortBy || undefined,
+        sortOrder: filters.sortOrder || undefined,
+      };
+      const res = await WarehouseService.fetchList(query);
+      setResult(res);
+    } catch (e) {
+      handleApiError(e, toasts);
+    } finally {
+      setLoading(false);
+    }
+  }, [filters, page]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const handleApplyFilters = (v: WarehouseFilterValues) => {
+    setFilters(v);
+    setPage(1);
+    syncQuery(v, 1);
   };
 
-  const handleEdit = record => {
-    router.push(`/admin/warehouse/form/${record.key}`);
+  const handlePageChange = (p: number) => {
+    setPage(p);
+    syncQuery(filters, p);
   };
 
-  const handleDelete = record => {
-    console.log('Delete record:', record);
-  };
-  const columns: AntdTableColumnsType[] = [
-    {
-      title: 'Course Name',
-      dataIndex: 'courseName',
-      key: 'courseName',
-    },
-    {
-      title: 'Course Category',
-      dataIndex: 'courseCategory',
-      key: 'courseCategory',
-    },
-    {
-      title: 'Sub Category',
-      dataIndex: 'subCategory',
-      key: 'subCategory',
-    },
-    {
-      title: 'Course Mode',
-      dataIndex: 'courseMode',
-      key: 'courseMode',
-    },
-    {
-      title: 'Training Hours',
-      dataIndex: 'trainingHours',
-      key: 'trainingHours',
-    },
-    {
-      title: 'Eligibility',
-      dataIndex: 'eligibility',
-      key: 'eligibility',
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      dataIndex: 'action',
-      render: (_, record) => (
-        <div className="flex space-x-2">
-          <EyeOutlined
-            className="text-gray-600 cursor-pointer"
-            onClick={() => handleView(record)}
+  const columns = useMemo(
+    () => [
+      {
+        title: 'Name',
+        dataIndex: 'warehouseName',
+        key: 'warehouseName',
+        render: (text: string) => <span className="font-medium">{text}</span>,
+      },
+      {
+        title: 'Code',
+        dataIndex: 'warehouseCode',
+        key: 'warehouseCode',
+      },
+      {
+        title: 'Type',
+        dataIndex: 'warehouseType',
+        key: 'warehouseType',
+        render: (v: string) => <Tag color="blue">{v}</Tag>,
+      },
+      {
+        title: 'Storage (MT)',
+        dataIndex: 'storageCapacity',
+        key: 'storageCapacity',
+        render: (v: number) => (v ? v : '-'),
+      },
+      {
+        title: 'Bags Present',
+        dataIndex: 'bagsPresent',
+        key: 'bagsPresent',
+        render: (v: number) => (v ? v : '-'),
+      },
+      {
+        title: 'Max Bags',
+        dataIndex: 'maxCapacityBags',
+        key: 'maxCapacityBags',
+        render: (v: number) => (v ? v : '-'),
+      },
+      {
+        title: 'Active',
+        key: 'active',
+        render: (_: any, r: Warehouse) => {
+          const active = true;
+          return <Tag color={active ? 'green' : 'red'}>{active ? 'Active' : 'Inactive'}</Tag>;
+        },
+      },
+      {
+        title: 'Actions',
+        key: 'actions',
+        fixed: 'right',
+        render: (_: any, record: Warehouse) => (
+          <Space>
+            <Button
+              icon={<EyeOutlined />}
+              size="small"
+              onClick={() => router.push(`/admin/warehouse/form/${record.id}`)}
+            />
+            <Button
+              icon={<EditOutlined />}
+              size="small"
+              onClick={() => router.push(`/admin/warehouse/form/${record.id}`)}
+            />
+            <Button
+              icon={<DeleteOutlined />}
+              danger
+              size="small"
+              onClick={() => toasts.error('Delete not implemented')}
+            />
+          </Space>
+        ),
+      },
+    ],
+    [router],
+  );
+
+  return (
+    <div className="space-y-4">
+      <WarehouseFilter
+        isFilterOpen={isFilterOpen}
+        toggleFilter={() => setIsFilterOpen(p => !p)}
+        initial={filters}
+        onApply={handleApplyFilters}
+        loading={loading}
+      />
+      <div className="flex justify-between items-center">
+        <div className="text-sm text-gray-600">
+          Showing {(result.page - 1) * result.limit + 1}-
+          {Math.min(result.page * result.limit, result.total)} of {result.total}
+        </div>
+        <div className="flex gap-2">
+          <Button
+            icon={<ReloadOutlined />}
+            onClick={() => fetchData()}
+            disabled={loading}
+            className="!border-gray-300"
+          >
+            Refresh
+          </Button>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => router.push('/admin/warehouse/form')}
+            className="!bg-secondary hover:!bg-primary !border-none"
+          >
+            Add Warehouse
+          </Button>
+        </div>
+      </div>
+      <div className="bg-white rounded-md p-3 border border-gray-200">
+        <Spin spinning={loading}>
+          <Table
+            columns={columns as any}
+            dataSource={result.data}
+            rowKey="id"
+            pagination={false}
+            scroll={{ x: 'max-content' }}
+            size="middle"
           />
-          <EditOutlined
-            className="text-gray-600 cursor-pointer"
-            onClick={() => handleEdit(record)}
-          />
-          <DeleteOutlined
-            className="text-red-500 cursor-pointer"
-            onClick={() => handleDelete(record)}
+        </Spin>
+        <div className="flex justify-end pt-4">
+          <Pagination
+            current={page}
+            pageSize={filters.limit}
+            total={result.total}
+            onChange={handlePageChange}
+            showSizeChanger={false}
           />
         </div>
-      ),
-    },
-  ];
-
-  const data = [
-    {
-      key: '1',
-      courseName: 'CLOUD TESTING',
-      courseCategory: 'CLOUD TESTING',
-      subCategory: 'CLOUD TESTING',
-      courseMode: 'ONLINE',
-      trainingHours: 1000,
-      eligibility: 'GRADUATION & ABO',
-    },
-    {
-      key: '2',
-      courseName: 'BROWSER STACK',
-      courseCategory: 'MOBILE APPLICATION',
-      subCategory: 'ANDROID DEVELOPMENT',
-      courseMode: 'ONLINE',
-      trainingHours: 1000,
-      eligibility: 'GRADUATION & ABO',
-    },
-  ];
-  return (
-    <>
-      <AntdTable
-        columns={columns}
-        dataSource={data}
-        rowKey="key"
-        pageTitle="Warehouse List"
-        addNewText="Add Warehouse"
-        onAddNewClick={() => router.push('/admin/warehouse/form')}
-      />
-    </>
+      </div>
+    </div>
   );
 };
 

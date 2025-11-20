@@ -14,4 +14,7 @@ export const API_ENDPOINTS = {
   // S3 File Upload
   FILES_UPLOAD_SINGLE: '/files/upload/single',
   FILES_GET_URL: '/files/url',
+
+  // WAREHOUSE
+  WAREHOUSE: '/warehouse',
 };

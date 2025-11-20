@@ -7,11 +7,12 @@ interface SelectInputProps {
   name: string;
   label: string;
   required?: boolean;
-  options: { label: string; value: string | boolean }[];
+  options: { label: string; value: string | number | boolean }[];
   disabled?: boolean;
   placeholder?: string;
-  defaultValue?: string | boolean | number;
+  defaultValue?: string | number | boolean;
   searchEnabled?: boolean;
+  loading?: boolean;
 }
 
 const SelectInput = ({

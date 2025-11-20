@@ -14,14 +14,44 @@ import { toasts } from '@/hooks/useToast';
 import { Commissionary, District, State, WAREHOUSE_TYPES } from '@/types/warehouse.types';
 import { StateService } from '@/services/states/state.service';
 import { UsersService } from '@/services/users/users.service';
+import {
+  WarehouseService,
+  Warehouse,
+  CreateWarehousePayload,
+  UpdateWarehousePayload,
+} from '@/services/warehouse/warehouse.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import debounce from 'lodash/debounce';
 
 type UserLite = { id: number; fullName: string; email?: string };
+type Mode = 'create' | 'update';
 
 interface WarehouseFormProps {
-  mode: 'create' | 'update';
-  warehouse?: any;
+  mode: Mode;
+  warehouse?: Warehouse | null;
+}
+
+interface FormValues {
+  name: string | null;
+  warehouseCode: string | null;
+  type: string | null;
+  stateId: number | null;
+  commissionaryId: number | null;
+  districtId: number | null;
+  address: string | null;
+  pinCode: string | null;
+  latitude: string | number | null;
+  longitude: string | number | null;
+  whImageAndVideo: string[];
+  aboutWarehouse: string | null;
+  landArea: string | number | null;
+  warehouseLength: string | number | null;
+  width: string | number | null;
+  height: string | number | null;
+  maximumCapacity: string | number | null;
+  currentCapacity: string | number | null;
+  storageCapacity: string | number | null;
+  inchargeUserId: number | null | undefined;
 }
 
 const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
@@ -71,59 +101,105 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     inchargeUserId: Yup.number().optional(),
   });
 
-  const normalizedValues = useMemo(
+  const normalizedValues: FormValues = useMemo(
     () => ({
-      name: warehouse?.name ?? null,
+      name: warehouse?.warehouseName ?? (warehouse as any)?.name ?? null,
       warehouseCode: warehouse?.warehouseCode ?? null,
-      type: warehouse?.type ?? null,
-      stateId: warehouse?.stateId ?? null,
-      commissionaryId: warehouse?.commissionaryId ?? null,
-      districtId: warehouse?.districtId ?? null,
-      address: warehouse?.address ?? null,
-      pinCode: warehouse?.pinCode ?? null,
+      type: warehouse?.warehouseType ?? (warehouse as any)?.type ?? null,
+      stateId: warehouse?.stateId ?? (warehouse as any)?.state?.id ?? null,
+      commissionaryId: warehouse?.commissionaryId ?? (warehouse as any)?.commissionary?.id ?? null,
+      districtId: warehouse?.districtId ?? (warehouse as any)?.district?.id ?? null,
+      address: warehouse?.warehouseAddress ?? (warehouse as any)?.address ?? null,
+      pinCode: warehouse?.pincode
+        ? String(warehouse.pincode)
+        : ((warehouse as any)?.pinCode ?? null),
       latitude: warehouse?.latitude ?? null,
       longitude: warehouse?.longitude ?? null,
-      whImageAndVideo: warehouse?.whImageAndVideo ?? [],
-      aboutWarehouse: warehouse?.aboutWarehouse ?? null,
+      whImageAndVideo: warehouse?.warehouseMedia ?? (warehouse as any)?.whImageAndVideo ?? [],
+      aboutWarehouse: warehouse?.warehouseDetail ?? (warehouse as any)?.aboutWarehouse ?? null,
       landArea: warehouse?.landArea ?? null,
       warehouseLength: warehouse?.warehouseLength ?? null,
-      width: warehouse?.width ?? null,
-      height: warehouse?.height ?? null,
-      maximumCapacity: warehouse?.maximumCapacity ?? null,
-      currentCapacity: warehouse?.currentCapacity ?? null,
+      width: warehouse?.warehouseWidth ?? (warehouse as any)?.width ?? null,
+      height: warehouse?.warehouseHeight ?? (warehouse as any)?.height ?? null,
+      maximumCapacity: warehouse?.maxCapacityBags ?? (warehouse as any)?.maximumCapacity ?? null,
+      currentCapacity: warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity ?? null,
       storageCapacity: warehouse?.storageCapacity ?? null,
-      inchargeUserId: warehouse?.inchargeUserId ?? null,
+      inchargeUserId: warehouse?.inchargeUserId ?? (warehouse as any)?.incharges?.id ?? null,
     }),
     [warehouse],
   );
 
-  const formik = useFormik({
+  const buildPayload = (
+    values: FormValues,
+  ): Partial<CreateWarehousePayload> | Partial<UpdateWarehousePayload> => {
+    const parseNum = (v: any) =>
+      v !== null && v !== undefined && v !== '' ? Number(v) : undefined;
+    const parseNumOrNull = (v: any) =>
+      v !== null && v !== undefined && v !== '' ? Number(v) : null;
+    return {
+      warehouseName: values.name?.trim(),
+      warehouseCode: values.warehouseCode?.trim(),
+      warehouseType: values.type || undefined,
+      warehouseAddress: values.address?.trim(),
+      pincode: values.pinCode ? Number(values.pinCode) : undefined,
+      latitude: parseNumOrNull(values.latitude),
+      longitude: parseNumOrNull(values.longitude),
+      warehouseMedia: values.whImageAndVideo?.length ? values.whImageAndVideo : null,
+      warehouseDetail: values.aboutWarehouse || null,
+      landArea: parseNum(values.landArea),
+      warehouseLength: parseNumOrNull(values.warehouseLength),
+      warehouseWidth: parseNum(values.width),
+      warehouseHeight: parseNum(values.height),
+      storageCapacity: parseNum(values.storageCapacity),
+      bagsPresent: parseNum(values.currentCapacity),
+      maxCapacityBags: parseNum(values.maximumCapacity),
+      stateId: values.stateId || undefined,
+      districtId: values.districtId || undefined,
+      commissionaryId: values.commissionaryId ?? null,
+      inchargeUserId: values.inchargeUserId ?? null,
+    };
+  };
+
+  const formik = useFormik<FormValues>({
     initialValues: normalizedValues,
     validationSchema,
-    onSubmit: async values => {
+    onSubmit: async (values, helpers) => {
+      helpers.setSubmitting(true);
       try {
-        const payload = validationSchema.cast(values, { stripUnknown: true });
-        console.log('Submitting payload:', payload);
+        const casted = validationSchema.cast(values, { stripUnknown: true }) as FormValues;
+        const payload = buildPayload(casted);
         if (mode === 'create') {
-          toasts.success('Warehouse created successfully!');
+          await WarehouseService.create(payload as CreateWarehousePayload);
+          toasts.success('Warehouse created successfully');
+          // router.refresh();
+          router.push('/admin/warehouse');
         } else {
-          toasts.success('Warehouse updated successfully!');
+          const id = warehouse?.id ?? (warehouse as any)?.warehouseId;
+          if (!id) {
+            toasts.error('Missing warehouse id for update');
+          } else {
+            await WarehouseService.update(id, payload as UpdateWarehousePayload);
+            toasts.success('Warehouse updated successfully');
+            setIsEditMode(false);
+            router.refresh();
+          }
         }
-        // router.refresh();
       } catch (error) {
         handleApiError(error, toasts);
-        toasts.error('Failed to save warehouse. Please try again.');
+        toasts.error(`Failed to ${mode} warehouse`);
+      } finally {
+        helpers.setSubmitting(false);
       }
     },
     enableReinitialize: true,
   });
 
-  // prevent unnecessary resets
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (JSON.stringify(formik.values) !== JSON.stringify(normalizedValues)) {
       formik.resetForm({ values: normalizedValues });
     }
-  }, [normalizedValues]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [normalizedValues]);
 
   const safeFetchStates = useCallback(async () => {
     setStatesLoading(true);
@@ -178,7 +254,8 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     safeFetchUsers();
   }, [safeFetchStates, safeFetchUsers]);
 
-  const prevStateId = useRef<any>(null);
+  const prevStateId = useRef<number | null>(null);
+  const initialLoadRef = useRef(true);
 
   const debouncedFetchCommissionaries = useMemo(
     () =>
@@ -188,19 +265,25 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     [safeFetchCommissionaries, safeFetchDistricts],
   );
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const stateId = formik.values.stateId;
     if (stateId && stateId !== prevStateId.current) {
       prevStateId.current = stateId;
-      formik.setFieldValue('commissionaryId', null, false);
-      formik.setFieldValue('districtId', null, false);
       debouncedFetchCommissionaries(stateId);
+      if (!initialLoadRef.current) {
+        formik.setFieldValue('commissionaryId', null, false);
+        formik.setFieldValue('districtId', null, false);
+      }
     } else if (!stateId && prevStateId.current !== null) {
       prevStateId.current = null;
       setCommissionaries([]);
       setDistricts([]);
       formik.setFieldValue('commissionaryId', null, false);
       formik.setFieldValue('districtId', null, false);
+    }
+    if (initialLoadRef.current) {
+      initialLoadRef.current = false;
     }
   }, [formik.values.stateId, debouncedFetchCommissionaries]);
 
@@ -222,8 +305,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
   );
 
   const isDisabled = mode === 'update' && !isEditMode;
-
-  console.log('errors', formik.errors);
   return (
     <div className="min-h-full w-full bg-white rounded-xl px-4 py-2 my-2">
       <FormikProvider value={formik}>
@@ -245,7 +326,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               placeholder="e.g. WB-KOL-001"
               minLength={3}
               maxLength={20}
-              pattern="^[A-Z0-9-]+$"
+              required={true}
             />
             <SelectInput
               name="type"
@@ -362,6 +443,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               type="number"
               min={0}
               max={1000}
+              required={true}
             />
             <TextInput
               name="width"
@@ -445,10 +527,9 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
                 htmlType="submit"
                 className="!bg-secondary hover:!bg-primary !border-none !shadow-sm px-6 py-2 min-w-30"
                 size="large"
-                disabled={!formik.isValid || !formik.dirty || formik.isSubmitting}
+                disabled={!formik.isValid || formik.isSubmitting}
                 style={{
-                  color:
-                    !formik.isValid || !formik.dirty || formik.isSubmitting ? 'white' : 'black',
+                  color: !formik.isValid || formik.isSubmitting ? 'white' : 'gray-100',
                 }}
               >
                 {mode === 'create' ? 'Save' : 'Update'}

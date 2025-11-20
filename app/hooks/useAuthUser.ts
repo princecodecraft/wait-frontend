@@ -41,6 +41,7 @@ export function useAuthUser() {
     } finally {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reset, setLoading, setUser, router, toasts]);
 
   // call on mount + every route change

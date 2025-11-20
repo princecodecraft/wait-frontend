@@ -60,30 +60,45 @@ export const metadata = {
   },
 };
 
-function RootLayoutShell({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <body className={`${outfit.className} dark:bg-gray-900`}>
-        <AntdRegistry>
-          <ToastProvider>
-            <ConfigProvider theme={theme} prefixCls="wait">
-              <ThemeProvider>
-                <SidebarProvider>{children}</SidebarProvider>
-              </ThemeProvider>
-            </ConfigProvider>
-          </ToastProvider>
-        </AntdRegistry>
-      </body>
-    </html>
-  );
-}
+// function RootLayoutShell({ children }: { children: React.ReactNode }) {
+//   return (
+//     <html lang="en">
+//       <body className={`${outfit.className} dark:bg-gray-900`}>
+//         <AntdRegistry>
+//           <ToastProvider>
+//             <ConfigProvider theme={theme} prefixCls="wait">
+//               <ThemeProvider>
+//                 <SidebarProvider>{children}</SidebarProvider>
+//               </ThemeProvider>
+//             </ConfigProvider>
+//           </ToastProvider>
+//         </AntdRegistry>
+//       </body>
+//     </html>
+//   );
+// }
 
 // const RootLayoutDynamic = dynamic(() => Promise.resolve(RootLayoutShell), { ssr: false });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<Spin size="large" />}>
-      <RootLayoutShell>{children}</RootLayoutShell>
-    </Suspense>
+    <>
+      <html lang="en">
+        <body className={`${outfit.className} dark:bg-gray-900`}>
+          <AntdRegistry>
+            <ToastProvider>
+              <ConfigProvider theme={theme} prefixCls="wait">
+                <ThemeProvider>
+                  <SidebarProvider>{children}</SidebarProvider>
+                </ThemeProvider>
+              </ConfigProvider>
+            </ToastProvider>
+          </AntdRegistry>
+        </body>
+      </html>
+    </>
+    // <Suspense fallback={<Spin size="large" />}>
+    //   <RootLayoutShell>{children}</RootLayoutShell>
+    // </Suspense>
   );
 }
