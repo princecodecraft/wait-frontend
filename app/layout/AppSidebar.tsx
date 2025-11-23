@@ -43,12 +43,6 @@ const navItems: NavItem[] = [
     roles: [UserRole.SuperAdmin, UserRole.Admin],
   },
   {
-    icon: <GridIcon />,
-    name: 'Reports',
-    path: '/admin/reports',
-    roles: [UserRole.SuperAdmin, UserRole.Admin],
-  },
-  {
     name: 'Alerts',
     icon: <BellIcon />,
     path: '/admin/alerts',
@@ -66,12 +60,12 @@ const navItems: NavItem[] = [
     path: '/admin/vehicles',
     roles: [UserRole.Admin, UserRole.SuperAdmin, UserRole.WhInCharge],
   },
-  {
-    name: 'Bags',
-    icon: <BaggageClaim />,
-    path: '/admin/bags',
-    roles: [UserRole.Admin, UserRole.SuperAdmin, UserRole.WhInCharge],
-  },
+  // {
+  //   name: 'Bags',
+  //   icon: <BaggageClaim />,
+  //   path: '/admin/bags',
+  //   roles: [UserRole.Admin, UserRole.SuperAdmin, UserRole.WhInCharge],
+  // },
   {
     name: 'Cameras/IOT Devices',
     icon: <Cctv />,
@@ -308,7 +302,7 @@ const AppSidebar: React.FC = () => {
                   alt="Logo"
                   width={60}
                   height={20}
-                  quality={100}
+                  // quality={100}
                 />
                 <div>
                   <p className="text-sm font-medium">West Bengal</p>
@@ -317,10 +311,10 @@ const AppSidebar: React.FC = () => {
               </div>
               <Image
                 className="hidden dark:block"
-                src="/images/logo/logo-dark.svg"
+                src="/images/logo/logo-dark.png"
                 alt="Logo"
-                width={150}
-                height={40}
+                width={60} 
+                height={32}
               />
             </>
           ) : (
