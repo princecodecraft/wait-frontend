@@ -185,12 +185,12 @@ const WarehouseList = () => {
               size="small"
               onClick={() => router.push(`/admin/warehouse/form/${record.id}`)}
             />
-            <Button
+            {/* <Button
               icon={<DeleteOutlined />}
               danger
               size="small"
               onClick={() => toasts.error('Delete not implemented')}
-            />
+            /> */}
           </Space>
         ),
       },
