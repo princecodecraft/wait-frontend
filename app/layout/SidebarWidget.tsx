@@ -9,9 +9,7 @@ export default function SidebarWidget() {
       <h3 className="mb-2 font-semibold text-gray-900 dark:text-white">
         #1 Developed By Indicsoft Technologies Private Limited
       </h3>
-      <p className="mb-4 text-gray-500 text-theme-sm dark:text-gray-400">
-        WAIT
-      </p>
+      <p className="mb-4 text-gray-500 text-theme-sm dark:text-gray-400">WAIT</p>
       <a
         href="https://indicsoft.com/"
         target="_blank"

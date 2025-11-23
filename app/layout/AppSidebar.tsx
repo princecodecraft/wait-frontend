@@ -313,7 +313,7 @@ const AppSidebar: React.FC = () => {
                 className="hidden dark:block"
                 src="/images/logo/logo-dark.png"
                 alt="Logo"
-                width={60} 
+                width={60}
                 height={32}
               />
             </>
