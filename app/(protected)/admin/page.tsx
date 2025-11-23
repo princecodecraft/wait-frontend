@@ -1,4 +1,4 @@
-'use client'; // keep everything client-side
+'use client';
 
 import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 import { WarningOutlined, CloseOutlined, LinkOutlined } from '@ant-design/icons';
@@ -121,9 +121,7 @@ export default function AdminPage() {
     }
   };
 
-  // False camera data fro the last component
   const cameraData: CameraData[] = [
-    // Add the type annotation here
     {
       id: 1,
       warehouse: 'Warehouse1',
@@ -189,7 +187,6 @@ export default function AdminPage() {
     },
   ];
 
-  // Modal state management
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [selectedCamera, setSelectedCamera] = useState<CameraData | null>(null);
 
@@ -706,8 +703,8 @@ export default function AdminPage() {
             }
             open={isModalOpen}
             onCancel={handleModalClose}
-            footer={null} // Hide default footer buttons
-            width={800} // Set a custom width for the modal
+            footer={null}
+            width={800}
             centered
           >
             {selectedCamera && (
