@@ -42,8 +42,13 @@ export default function LoginPage() {
       <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-5 gap-8 items-center">
         <div className="hidden lg:block lg:col-span-3 relative">
           <div className="bg-white rounded-2xl shadow-xl overflow-hidden h-96 lg:h-[600px]">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary" />
-            {/*banner content ... */}
+            <div className="absolute inset-0" />
+            <Image
+              src="/images/banners/warehouse-b.webp"
+              alt="Login Illustration"
+              fill
+              className="object-fit object-center opacity-90 rounded-2xl"
+            />
           </div>
         </div>
 
