@@ -43,11 +43,6 @@ const CameraFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }:
     onSubmit: v => onApply(validationSchema.cast(v) as CameraFilterValues),
   });
 
-  const debouncedSubmit = useMemo(
-    () => debounce(() => formik.submitForm(), 400),
-    [formik.submitForm],
-  );
-
   return (
     <FilterBox
       isFilterOpen={isFilterOpen}

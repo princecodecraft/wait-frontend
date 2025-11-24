@@ -179,7 +179,7 @@ const CameraForm = ({ mode, device }: Props) => {
   });
 
   const isDisabled = mode === 'update' && !isEditMode;
-  const isPrereqMet = !!formik.values.warehouseId && !!formik.values.deviceType; // NEW
+  const isPrereqMet = !!formik.values.warehouseId && !!formik.values.deviceType;
 
   const toggleEdit = () => {
     if (mode !== 'update') return;
