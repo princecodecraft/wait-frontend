@@ -1,0 +1,73 @@
+export interface CameraDevice {
+  id: number;
+  deviceName: string;
+  deviceCode: string;
+  deviceType: string;
+  stateId?: number | null;
+  districtId?: number | null;
+  warehouseId?: number | null;
+  location?: string | null;
+  isActive: boolean;
+  firmwareVersion?: string | null;
+  ipAddress?: string | null;
+  description?: string | null;
+  status?: string | null; // reserved for runtime/heartbeat display
+  lastHeartbeat?: string | null; // reserved if later implemented
+  createdAt?: string;
+  updatedAt?: string;
+  deletedAt?: string | null;
+  config?: { [key: string]: any };
+}
+export interface CameraDeviceQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+  deviceType?: string;
+  warehouseId?: number;
+  isActive?: boolean;
+  sortBy?: string;
+  sortOrder?: 'ASC' | 'DESC';
+}
+export const DEVICE_SORT_FIELDS = [
+  'createdAt',
+  'deviceName',
+  'deviceCode',
+  'deviceType',
+  'firmwareVersion',
+  'ipAddress',
+];
+export const DEVICE_TYPES: { label: string; value: string }[] = [
+  { label: 'Camera', value: 'camera' },
+  { label: 'Sensor', value: 'sensor' },
+  { label: 'Gateway', value: 'gateway' },
+  { label: 'Controller', value: 'controller' },
+  { label: 'Actuator', value: 'actuator' },
+  { label: 'Other', value: 'other' },
+];
+
+export const DEVICE_TYPE_CONFIG_FIELDS = {
+  camera: [
+    { key: 'ipAddress', label: 'IP Address', type: 'text', required: true },
+    { key: 'rtspUrl', label: 'RTSP URL', type: 'text', required: true, placeholder: 'rtsp://...' },
+  ],
+  sensor: [
+    { key: 'mqttTopic', label: 'MQTT Topic', type: 'text', required: true },
+    { key: 'samplingInterval', label: 'Sampling Interval (ms)', type: 'number', required: true },
+  ],
+  gateway: [
+    { key: 'port', label: 'Port', type: 'number', required: true, min: 1, max: 65535 },
+    {
+      key: 'protocol',
+      label: 'Protocol',
+      type: 'select',
+      options: [
+        { label: 'MQTT', value: 'mqtt' },
+        { label: 'HTTP', value: 'http' },
+        { label: 'CoAP', value: 'coap' },
+      ],
+    },
+  ],
+  controller: [{ key: 'maxOutputs', label: 'Max Outputs', type: 'number', required: true }],
+  actuator: [{ key: 'controlPin', label: 'Control Pin', type: 'text', required: true }],
+  other: [],
+} as const;

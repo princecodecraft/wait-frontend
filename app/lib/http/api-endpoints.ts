@@ -19,4 +19,6 @@ export const API_ENDPOINTS = {
   WAREHOUSE: '/warehouse',
 
   VEHICLES: '/vehicles',
+
+  CAMERAS: '/iot-devices',
 };

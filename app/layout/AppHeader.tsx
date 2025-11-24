@@ -95,7 +95,7 @@ const AppHeader: React.FC = () => {
               width={40}
               height={20}
               className="hidden dark:block"
-              src="./images/logo/wb-logo.svg"
+              src="/images/logo/wb-logo.png"
               alt="Logo"
             />
           </Link>
