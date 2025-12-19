@@ -13,10 +13,13 @@ export class StateService {
     return res.data?.data?.data ?? [];
   }
 
-  static async fetchDistrictsOfState(stateId: number | string, signal?: AbortSignal,): Promise<District[]> {
+  static async fetchDistrictsOfState(
+    stateId: number | string,
+    signal?: AbortSignal,
+  ): Promise<District[]> {
     const response: AxiosResponse<ApiResponse<PaginatedData<District>>> = await axiosClient.get(
       `${API_ENDPOINTS.DISTRICTS}?stateId=${stateId}&page=0`,
-      { signal }
+      { signal },
     );
     return response.data?.data?.data || [];
   }
