@@ -23,7 +23,10 @@ export interface CreateCameraDevicePayload {
 export interface UpdateCameraDevicePayload extends Partial<CreateCameraDevicePayload> {}
 
 export class CameraDeviceService {
-  static async fetchList(query: CameraDeviceQuery): Promise<{
+  static async fetchList(
+    query: CameraDeviceQuery,
+    signal?: AbortSignal,
+  ): Promise<{
     data: CameraDevice[];
     total: number;
     page: number;
@@ -32,7 +35,7 @@ export class CameraDeviceService {
   }> {
     const response: AxiosResponse<ApiResponse<PaginatedData<CameraDevice>>> = await axiosClient.get(
       API_ENDPOINTS.CAMERAS,
-      { params: query },
+      { params: query, signal },
     );
     const payload = response.data?.data;
     const list = Array.isArray(payload?.data) ? payload.data : [];
@@ -45,32 +48,43 @@ export class CameraDeviceService {
     };
   }
 
-  static async fetchById(id: number | string): Promise<CameraDevice> {
+  static async fetchById(id: number | string, signal?: AbortSignal): Promise<CameraDevice> {
     const response: AxiosResponse<ApiResponse<CameraDevice>> = await axiosClient.get(
       `${API_ENDPOINTS.CAMERAS}/${id}`,
+      { signal },
     );
     return response.data?.data as CameraDevice;
   }
 
-  static async create(data: CreateCameraDevicePayload): Promise<CameraDevice> {
+  static async create(
+    data: CreateCameraDevicePayload,
+    signal?: AbortSignal,
+  ): Promise<CameraDevice> {
     const response: AxiosResponse<ApiResponse<CameraDevice>> = await axiosClient.post(
       API_ENDPOINTS.CAMERAS,
       data,
+      { signal },
     );
     return response.data?.data as CameraDevice;
   }
 
-  static async update(id: number | string, data: UpdateCameraDevicePayload): Promise<CameraDevice> {
+  static async update(
+    id: number | string,
+    data: UpdateCameraDevicePayload,
+    signal?: AbortSignal,
+  ): Promise<CameraDevice> {
     const response: AxiosResponse<ApiResponse<CameraDevice>> = await axiosClient.patch(
       `${API_ENDPOINTS.CAMERAS}/${id}`,
       data,
+      { signal },
     );
     return response.data?.data as CameraDevice;
   }
 
-  static async delete(id: number | string): Promise<boolean> {
+  static async delete(id: number | string, signal?: AbortSignal): Promise<boolean> {
     const response: AxiosResponse<ApiResponse<unknown>> = await axiosClient.delete(
       `${API_ENDPOINTS.CAMERAS}/${id}`,
+      { signal },
     );
     return !!response.data?.success;
   }

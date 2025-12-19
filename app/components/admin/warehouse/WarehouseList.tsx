@@ -4,7 +4,7 @@ import { Table, Tag, Button, Space, Spin, Pagination } from 'antd';
 import {
   EyeOutlined,
   EditOutlined,
-  DeleteOutlined,
+  // DeleteOutlined,
   PlusOutlined,
   ReloadOutlined,
 } from '@ant-design/icons';

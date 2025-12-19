@@ -22,6 +22,11 @@ import {
 } from '@/services/warehouse/warehouse.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import debounce from 'lodash/debounce';
+import {
+  buildWarehouseSchema,
+  normalizeWarehouseToFormValues,
+  buildWarehousePayload,
+} from '@/validations/warehouse.validator';
 
 type UserLite = { id: number; fullName: string; email?: string };
 type Mode = 'create' | 'update';
@@ -66,98 +71,17 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
   const [districtsLoading, setDistrictsLoading] = useState(false);
   const [usersLoading, setUsersLoading] = useState(false);
 
-  const num = Yup.number()
-    .transform(v => (v === '' || v === null ? undefined : Number(v)))
-    .typeError('Must be a number')
-    .positive('Must be positive');
-
-  const validationSchema = Yup.object({
-    name: Yup.string().required('Warehouse name is required').min(3).max(100),
-    warehouseCode: Yup.string()
-      .matches(/^[A-Z0-9-]+$/, 'Warehouse code must be uppercase letters, numbers, or -')
-      .min(3)
-      .max(20),
-    type: Yup.string()
-      .required('Warehouse Type is required')
-      .oneOf(WAREHOUSE_TYPES.map(t => t.value)),
-    stateId: Yup.mixed().required('Please select a State'),
-    commissionaryId: Yup.mixed().optional().nullable(),
-    districtId: Yup.mixed().required('Please select a District'),
-    address: Yup.string().required('Address is required').min(10).max(500),
-    pinCode: Yup.string()
-      .required('Pin Code is required')
-      .matches(/^\d{6}$/, 'Pin Code must be 6 digits'),
-    latitude: num.optional().min(-90).max(90),
-    longitude: num.optional().min(-180).max(180),
-    whImageAndVideo: Yup.array().of(Yup.string()),
-    aboutWarehouse: Yup.string().max(2000),
-    landArea: num.required('Land Area is required').max(1000000),
-    warehouseLength: num.optional().max(1000),
-    width: num.required('Width is required').max(1000),
-    height: num.required('Height is required').max(500),
-    maximumCapacity: num.required('Maximum Capacity is required').max(1000000),
-    currentCapacity: num.required('Current Capacity is required').max(1000000),
-    storageCapacity: num.required('Storage Capacity is required').max(100000),
-    inchargeUserId: Yup.number().optional(),
-  });
+  const validationSchema = useMemo(() => buildWarehouseSchema(), []);
 
   const normalizedValues: FormValues = useMemo(
-    () => ({
-      name: warehouse?.warehouseName ?? (warehouse as any)?.name ?? null,
-      warehouseCode: warehouse?.warehouseCode ?? null,
-      type: warehouse?.warehouseType ?? (warehouse as any)?.type ?? null,
-      stateId: warehouse?.stateId ?? (warehouse as any)?.state?.id ?? null,
-      commissionaryId: warehouse?.commissionaryId ?? (warehouse as any)?.commissionary?.id ?? null,
-      districtId: warehouse?.districtId ?? (warehouse as any)?.district?.id ?? null,
-      address: warehouse?.warehouseAddress ?? (warehouse as any)?.address ?? null,
-      pinCode: warehouse?.pincode
-        ? String(warehouse.pincode)
-        : ((warehouse as any)?.pinCode ?? null),
-      latitude: warehouse?.latitude ?? null,
-      longitude: warehouse?.longitude ?? null,
-      whImageAndVideo: warehouse?.warehouseMedia ?? (warehouse as any)?.whImageAndVideo ?? [],
-      aboutWarehouse: warehouse?.warehouseDetail ?? (warehouse as any)?.aboutWarehouse ?? null,
-      landArea: warehouse?.landArea ?? null,
-      warehouseLength: warehouse?.warehouseLength ?? null,
-      width: warehouse?.warehouseWidth ?? (warehouse as any)?.width ?? null,
-      height: warehouse?.warehouseHeight ?? (warehouse as any)?.height ?? null,
-      maximumCapacity: warehouse?.maxCapacityBags ?? (warehouse as any)?.maximumCapacity ?? null,
-      currentCapacity: warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity ?? null,
-      storageCapacity: warehouse?.storageCapacity ?? null,
-      inchargeUserId: warehouse?.inchargeUserId ?? (warehouse as any)?.incharges?.id ?? null,
-    }),
+    () => normalizeWarehouseToFormValues(warehouse) as FormValues,
     [warehouse],
   );
 
   const buildPayload = (
     values: FormValues,
   ): Partial<CreateWarehousePayload> | Partial<UpdateWarehousePayload> => {
-    const parseNum = (v: any) =>
-      v !== null && v !== undefined && v !== '' ? Number(v) : undefined;
-    const parseNumOrNull = (v: any) =>
-      v !== null && v !== undefined && v !== '' ? Number(v) : null;
-    return {
-      warehouseName: values.name?.trim(),
-      warehouseCode: values.warehouseCode?.trim(),
-      warehouseType: values.type || undefined,
-      warehouseAddress: values.address?.trim(),
-      pincode: values.pinCode ? Number(values.pinCode) : undefined,
-      latitude: parseNumOrNull(values.latitude),
-      longitude: parseNumOrNull(values.longitude),
-      warehouseMedia: values.whImageAndVideo?.length ? values.whImageAndVideo : null,
-      warehouseDetail: values.aboutWarehouse || null,
-      landArea: parseNum(values.landArea),
-      warehouseLength: parseNumOrNull(values.warehouseLength),
-      warehouseWidth: parseNum(values.width),
-      warehouseHeight: parseNum(values.height),
-      storageCapacity: parseNum(values.storageCapacity),
-      bagsPresent: parseNum(values.currentCapacity),
-      maxCapacityBags: parseNum(values.maximumCapacity),
-      stateId: values.stateId || undefined,
-      districtId: values.districtId || undefined,
-      commissionaryId: values.commissionaryId ?? null,
-      inchargeUserId: values.inchargeUserId ?? null,
-    };
+    return buildWarehousePayload(values);
   };
 
   const formik = useFormik<FormValues>({
@@ -201,37 +125,46 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     }
   }, [normalizedValues]);
 
-  const safeFetchStates = useCallback(async () => {
+  const safeFetchStates = useCallback(async (signal?: AbortSignal) => {
     setStatesLoading(true);
     try {
-      const res = await StateService.fetchStates();
+      const res = await StateService.fetchStates(signal);
       setStates(res ?? []);
     } catch (err: any) {
-      handleApiError(err, toasts);
+      if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+        handleApiError(err, toasts);
+      }
     } finally {
       setStatesLoading(false);
     }
   }, []);
 
-  const safeFetchCommissionaries = useCallback(async (stateId: string | number) => {
-    setCommissionariesLoading(true);
-    try {
-      const res = await StateService.fetchCommissionariesOfState(stateId);
-      setCommissionaries(res ?? []);
-    } catch (err: any) {
-      handleApiError(err, toasts);
-    } finally {
-      setCommissionariesLoading(false);
-    }
-  }, []);
+  const safeFetchCommissionaries = useCallback(
+    async (stateId: string | number, signal?: AbortSignal) => {
+      setCommissionariesLoading(true);
+      try {
+        const res = await StateService.fetchCommissionariesOfState(stateId, signal);
+        setCommissionaries(res ?? []);
+      } catch (err: any) {
+        if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+          handleApiError(err, toasts);
+        }
+      } finally {
+        setCommissionariesLoading(false);
+      }
+    },
+    [],
+  );
 
-  const safeFetchDistricts = useCallback(async (stateId: string | number) => {
+  const safeFetchDistricts = useCallback(async (stateId: string | number, signal?: AbortSignal) => {
     setDistrictsLoading(true);
     try {
-      const res = await StateService.fetchDistrictsOfState(stateId);
+      const res = await StateService.fetchDistrictsOfState(stateId, signal);
       setDistricts(res ?? []);
     } catch (err: any) {
-      handleApiError(err, toasts);
+      if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+        handleApiError(err, toasts);
+      }
     } finally {
       setDistrictsLoading(false);
     }
@@ -250,27 +183,37 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
   }, []);
 
   useEffect(() => {
-    safeFetchStates();
+    const controller = new AbortController();
+    safeFetchStates(controller.signal);
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
     safeFetchUsers();
-  }, [safeFetchStates, safeFetchUsers]);
+  }, [safeFetchUsers]);
 
   const prevStateId = useRef<number | null>(null);
   const initialLoadRef = useRef(true);
 
   const debouncedFetchCommissionaries = useMemo(
     () =>
-      debounce(async (stateId: string | number) => {
-        await Promise.all([safeFetchCommissionaries(stateId), safeFetchDistricts(stateId)]);
+      debounce(async (stateId: string | number, signal?: AbortSignal) => {
+        await Promise.all([
+          safeFetchCommissionaries(stateId, signal),
+          safeFetchDistricts(stateId, signal),
+        ]);
       }, 300),
     [safeFetchCommissionaries, safeFetchDistricts],
   );
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
+    const controller = new AbortController();
     const stateId = formik.values.stateId;
+
     if (stateId && stateId !== prevStateId.current) {
       prevStateId.current = stateId;
-      debouncedFetchCommissionaries(stateId);
+      debouncedFetchCommissionaries(stateId, controller.signal);
       if (!initialLoadRef.current) {
         formik.setFieldValue('commissionaryId', null, false);
         formik.setFieldValue('districtId', null, false);
@@ -285,6 +228,11 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     if (initialLoadRef.current) {
       initialLoadRef.current = false;
     }
+
+    return () => {
+      controller.abort();
+      debouncedFetchCommissionaries.cancel();
+    };
   }, [formik.values.stateId, debouncedFetchCommissionaries]);
 
   const stateOptions = useMemo(

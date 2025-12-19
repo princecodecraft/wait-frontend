@@ -3,6 +3,7 @@ import '@ant-design/v5-patch-for-react-19';
 import { Button, Switch } from 'antd';
 import { useFormik, FormikProvider, Form } from 'formik';
 import * as Yup from 'yup';
+import { buildVehicleBasicSchema } from '@/validations/vehicle.validator';
 import TextInput from '@/components/common/form/TextInput';
 import TextAreaInput from '@/components/common/form/TextAreaInput';
 import SelectInput from '@/components/common/form/SelectInput';
@@ -46,15 +47,7 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
     [vehicle],
   );
 
-  const num = Yup.number().typeError('Must be number').nullable().min(0);
-
-  const validationSchema = Yup.object({
-    truckNumber: Yup.string().trim().required('Truck Number is required').max(50, 'Max 50 chars'),
-    model: Yup.string().nullable().max(100, 'Max 100 chars'),
-    tareWeight: num.nullable(),
-    description: Yup.string().nullable(),
-    numberPlateImage: Yup.array().of(Yup.string().nullable()).max(1),
-  });
+  const validationSchema = useMemo(() => buildVehicleBasicSchema(), []);
 
   const formik = useFormik<FormValues>({
     initialValues,

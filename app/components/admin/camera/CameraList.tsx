@@ -56,31 +56,38 @@ const CameraList = () => {
     [router, pathname],
   );
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const query: CameraDeviceQuery = {
-        page,
-        limit: filters.limit,
-        search: filters.search || undefined,
-        deviceType: filters.deviceType || undefined,
-        isActive:
-          filters.isActive === 'true' ? true : filters.isActive === 'false' ? false : undefined,
-        sortBy: filters.sortBy || undefined,
-        sortOrder: filters.sortOrder as 'ASC' | 'DESC' | undefined,
-      };
-      const res = await CameraDeviceService.fetchList(query);
-      setData(res.data);
-      setTotal(res.total);
-    } catch (e) {
-      handleApiError(e, toasts);
-    } finally {
-      setLoading(false);
-    }
-  }, [filters, page]);
+  const fetchData = useCallback(
+    async (signal?: AbortSignal) => {
+      setLoading(true);
+      try {
+        const query: CameraDeviceQuery = {
+          page,
+          limit: filters.limit,
+          search: filters.search || undefined,
+          deviceType: filters.deviceType || undefined,
+          isActive:
+            filters.isActive === 'true' ? true : filters.isActive === 'false' ? false : undefined,
+          sortBy: filters.sortBy || undefined,
+          sortOrder: filters.sortOrder as 'ASC' | 'DESC' | undefined,
+        };
+        const res = await CameraDeviceService.fetchList(query, signal);
+        setData(res.data);
+        setTotal(res.total);
+      } catch (e: any) {
+        if (e?.name !== 'CanceledError' && e?.code !== 'ERR_CANCELED') {
+          handleApiError(e, toasts);
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [filters, page],
+  );
 
   useEffect(() => {
-    fetchData();
+    const controller = new AbortController();
+    fetchData(controller.signal);
+    return () => controller.abort();
   }, [fetchData]);
 
   const handleApplyFilters = (v: CameraFilterValues) => {

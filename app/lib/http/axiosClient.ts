@@ -2,6 +2,7 @@ import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
 import { getAccessToken, getRefreshToken, setAccessToken } from '@/lib/auth-cookies';
 import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
 import { ApiError } from '@/lib/http/response.types';
+import { ENV } from '@/lib/env';
 
 let isRefreshing = false;
 let failedQueue: {
@@ -17,13 +18,14 @@ const processQueue = (error: AxiosError | null, token: string | null = null) => 
   failedQueue = [];
 };
 
-const rawBase = process.env.NEXT_PUBLIC_API_HOST || process.env.API_BASE_URL;
+const rawBase = ENV.API_HOST;
 const baseURL = rawBase ? rawBase.replace(/\/+$/, '') : 'http://localhost:3000';
 
 export const axiosClient = axios.create({
   baseURL,
   headers: { 'Content-Type': 'application/json' },
   withCredentials: true,
+  timeout: ENV.API_TIMEOUT,
 });
 
 axiosClient.interceptors.request.use(
