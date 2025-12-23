@@ -4,8 +4,8 @@ module.exports = {
   // },
   async headers() {
     const apiOrigins = [
-      'http://localhost:3005', // dev API
-      // 'https://wait-be.indicsoft.com', // prod API (enable when needed)
+      // 'http://localhost:3005', // dev API
+      'https://wait-be.indicsoft.com', // prod API (enable when needed)
     ].join(' ');
     return [
       {

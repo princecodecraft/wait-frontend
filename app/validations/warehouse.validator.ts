@@ -27,6 +27,7 @@ export interface WarehouseFormValues {
   currentCapacity: string | number | null;
   storageCapacity: string | number | null;
   inchargeUserId: number | null | undefined;
+  cameraIds: string[]; // Added
 }
 
 const num = Yup.number()
@@ -112,6 +113,8 @@ export const buildWarehouseSchema = () =>
       .max(100000, 'Storage Capacity cannot exceed 100,000'),
 
     inchargeUserId: Yup.number().optional(),
+
+    cameraIds: Yup.array().of(Yup.string()).default([]),
   });
 
 export const normalizeWarehouseToFormValues = (
@@ -137,6 +140,7 @@ export const normalizeWarehouseToFormValues = (
   currentCapacity: warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity ?? null,
   storageCapacity: warehouse?.storageCapacity ?? null,
   inchargeUserId: warehouse?.inchargeUserId ?? (warehouse as any)?.incharges?.id ?? null,
+  cameraIds: (warehouse as any)?.cameras?.map((c: any) => c.id || c.cameraId) ?? [],
 });
 
 export const buildWarehousePayload = (
@@ -166,5 +170,6 @@ export const buildWarehousePayload = (
     districtId: values.districtId || undefined,
     commissionaryId: values.commissionaryId ?? null,
     inchargeUserId: values.inchargeUserId ?? null,
-  };
+    cameraIds: values.cameraIds ?? [],
+  } as any;
 };

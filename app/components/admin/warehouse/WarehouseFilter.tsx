@@ -76,7 +76,6 @@ const WarehouseFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading
     run();
   }, []);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const stateId = formik.values.stateId;
     if (!stateId) {

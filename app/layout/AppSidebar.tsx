@@ -253,7 +253,8 @@ const AppSidebar: React.FC = () => {
 
     // If no submenu item matches, close the open submenu
     if (!submenuMatched) {
-      setOpenSubmenu(null);
+      // Defer to avoid synchronous setState inside effect
+      setTimeout(() => setOpenSubmenu(null), 0);
     }
   }, [pathname, isActive]);
 

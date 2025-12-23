@@ -1,8 +1,6 @@
 'use client';
-import '@ant-design/v5-patch-for-react-19';
 import { Button } from 'antd';
 import { useFormik, FormikProvider, Form } from 'formik';
-import * as Yup from 'yup';
 import FileInput from '@/components/common/form/FileInput';
 import RichTextInput from '@/components/common/form/RichTextInput';
 import SelectInput from '@/components/common/form/SelectInput';
@@ -27,6 +25,8 @@ import {
   normalizeWarehouseToFormValues,
   buildWarehousePayload,
 } from '@/validations/warehouse.validator';
+// --- Import the CameraMapper Component ---
+import { CameraMapper } from './CameraMapper';
 
 type UserLite = { id: number; fullName: string; email?: string };
 type Mode = 'create' | 'update';
@@ -57,6 +57,7 @@ interface FormValues {
   currentCapacity: string | number | null;
   storageCapacity: string | number | null;
   inchargeUserId: number | null | undefined;
+  cameraIds: string[]; // Added
 }
 
 const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
@@ -118,7 +119,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     enableReinitialize: true,
   });
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (JSON.stringify(formik.values) !== JSON.stringify(normalizedValues)) {
       formik.resetForm({ values: normalizedValues });
@@ -206,7 +206,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     [safeFetchCommissionaries, safeFetchDistricts],
   );
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const controller = new AbortController();
     const stateId = formik.values.stateId;
@@ -253,6 +252,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
   );
 
   const isDisabled = mode === 'update' && !isEditMode;
+
   return (
     <div className="min-h-full w-full bg-white rounded-xl px-4 py-2 my-2">
       <FormikProvider value={formik}>
@@ -458,6 +458,13 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               required
             />
           </div>
+
+          {/* Camera Mapping Section */}
+          <CameraMapper
+            value={formik.values.cameraIds}
+            onChange={ids => formik.setFieldValue('cameraIds', ids)}
+            disabled={isDisabled}
+          />
 
           <div className="flex justify-end my-4">
             {mode === 'update' && !isEditMode && (

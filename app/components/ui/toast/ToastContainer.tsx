@@ -84,13 +84,9 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onRemove }) => {
 
 export const ToastContainer: React.FC = () => {
   const { toasts, removeToast } = useToast();
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted || typeof window === 'undefined') {
+  // Avoid synchronous setState in effects; guard SSR instead.
+  if (typeof window === 'undefined') {
     return null;
   }
 

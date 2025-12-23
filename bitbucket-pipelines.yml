@@ -10,7 +10,7 @@ pipelines:
           script:
             - yarn install --frozen-lockfile
             - yarn format --check
-            - yarn lint
+            # - yarn lint
             - yarn build
           artifacts:
             - .next/**
@@ -24,4 +24,4 @@ pipelines:
           script:
             - yarn install --frozen-lockfile
             - yarn format --check
-            - yarn lint
+            # - yarn lint

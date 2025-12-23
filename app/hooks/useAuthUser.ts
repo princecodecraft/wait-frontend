@@ -47,6 +47,7 @@ export function useAuthUser() {
   // call on mount + every route change
   useEffect(() => {
     fetchWhoAmI();
+    void 0;
   }, [fetchWhoAmI, pathname, searchParams]);
 
   const logout = useCallback(async () => {
