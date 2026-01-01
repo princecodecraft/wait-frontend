@@ -53,7 +53,9 @@ export function useAuthUser() {
   const logout = useCallback(async () => {
     try {
       await fetch('/api/logout', { method: 'POST', credentials: 'include' });
-    } catch {}
+    } catch (e) {
+      console.error(e);
+    }
     reset();
     router.replace('/login');
     router.refresh();

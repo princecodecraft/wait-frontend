@@ -298,24 +298,16 @@ const AppSidebar: React.FC = () => {
           {isExpanded || isHovered || isMobileOpen ? (
             <>
               <div className="dark:hidden flex items-center gap-2">
-                <Image
-                  src="/images/logo/wb-logo.png"
-                  alt="Logo"
-                  width={60}
-                  height={20}
-                  // quality={100}
-                />
+                <img src="/images/logo/wb-logo.png" alt="Logo" className="h-5 w-auto" />
                 <div>
                   <p className="text-sm font-medium">West Bengal</p>
                   <p className="text-xs">State Warehousing Corporation</p>
                 </div>
               </div>
-              <Image
-                className="hidden dark:block"
+              <img
                 src="/images/logo/logo-dark.png"
                 alt="Logo"
-                width={60}
-                height={32}
+                className="hidden dark:block h-8 w-auto"
               />
             </>
           ) : (

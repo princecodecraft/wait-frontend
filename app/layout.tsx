@@ -2,15 +2,14 @@ import { JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { SidebarProvider } from '@/context/SidebarContext';
 import { ThemeProvider } from '@/context/ThemeContext';
-import '@ant-design/v5-patch-for-react-19';
 import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { ConfigProvider } from 'antd';
 import theme from '@theme/themeConfig';
 import { ToastProvider } from '@/providers/ToastProvider';
 import type { Viewport } from 'next';
-import React, { Suspense } from 'react';
+import React from 'react';
 // import dynamic from 'next/dynamic';
-import { Spin } from 'antd';
+// import { Spin } from 'antd';
 
 export const viewport: Viewport = {
   themeColor: 'red',
@@ -83,8 +82,8 @@ export const metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <html lang="en">
-        <body className={`${outfit.className} dark:bg-gray-900`}>
+      <html lang="en" suppressHydrationWarning>
+        <body className={`${outfit.className} dark:bg-gray-900`} suppressHydrationWarning>
           <AntdRegistry>
             <ToastProvider>
               <ConfigProvider theme={theme} prefixCls="wait">

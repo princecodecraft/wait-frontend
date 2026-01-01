@@ -1,12 +1,13 @@
 module.exports = {
-  // experimental: {
-  //   appDir: false,
-  // },
   async headers() {
-    const apiOrigins = [
-      // 'http://localhost:3005', // dev API
-      'https://wait-be.indicsoft.com', // prod API (enable when needed)
+    const apiOrigins = ['https://wait-be.indicsoft.com', 'http://localhost:3005'].join(' ');
+
+    const imgOrigins = [
+      'https://images.unsplash.com',
+      'https://i.ytimg.com',
+      'https://ytimg.com',
     ].join(' ');
+
     return [
       {
         source: '/(.*)',
@@ -25,7 +26,7 @@ module.exports = {
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob:",
+              `img-src 'self' data: blob: ${imgOrigins}`,
               "font-src 'self' data:",
               `connect-src 'self' ${apiOrigins}`,
               "frame-ancestors 'none'",

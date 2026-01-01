@@ -88,7 +88,7 @@ const CameraList = () => {
     const controller = new AbortController();
     fetchData(controller.signal);
     return () => controller.abort();
-  }, []);
+  }, [fetchData]);
 
   const handleApplyFilters = (v: CameraFilterValues) => {
     setFilters(v);
@@ -165,7 +165,7 @@ const CameraList = () => {
         ),
       },
     ],
-    [router, fetchData],
+    [router],
   );
 
   const safePage = Number(page) || 1;

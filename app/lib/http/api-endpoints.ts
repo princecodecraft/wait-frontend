@@ -21,4 +21,8 @@ export const API_ENDPOINTS = {
   VEHICLES: '/vehicles',
 
   CAMERAS: '/iot-devices',
+
+  // USER MANAGEMENT
+  ROLES: '/roles',
+  PERMISSIONS: '/permissions',
 };

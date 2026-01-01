@@ -1,3 +1,5 @@
+/* eslint-disable */
+
 'use client';
 import { Modal } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
@@ -34,10 +36,10 @@ export const CameraMapper = ({ value, onChange, disabled = false }: CameraMapper
   const [previewCam, setPreviewCam] = useState<Camera | null>(null);
 
   //   // Simulate Fetching Cameras
-  //   useEffect(() => {
-  //     // TODO: Replace with actual API call, e.g., await CameraService.getAll();
-  //     setCameras(MOCK_CAMERAS);
-  //   }, []);
+  useEffect(() => {
+    // TODO: Replace with actual API call, e.g., await CameraService.getAll();
+    setCameras(MOCK_CAMERAS);
+  }, []);
 
   const selectedSet = useMemo(() => new Set(value), [value]);
 

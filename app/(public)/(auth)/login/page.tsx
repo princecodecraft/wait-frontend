@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Form, Input, Button, Checkbox } from 'antd';
+import { Form, Input, Button } from 'antd';
 import { EyeInvisibleOutlined, EyeTwoTone, UserOutlined, LockOutlined } from '@ant-design/icons';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -41,12 +41,13 @@ export default function LoginPage() {
       <div className="absolute inset-0 bg-grid-pattern opacity-5" />
       <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-5 gap-8 items-center">
         <div className="hidden lg:block lg:col-span-3 relative">
-          <div className="bg-white rounded-2xl shadow-xl overflow-hidden h-96 lg:h-[600px]">
+          <div className="bg-white rounded-2xl shadow-xl overflow-hidden h-96 lg:h-[600px] relative">
             <div className="absolute inset-0" />
             <Image
               src="/images/banners/warehouse-b.webp"
               alt="Login Illustration"
               fill
+              sizes="(min-width: 1024px) 60vw, 100vw"
               className="object-fit object-center opacity-90 rounded-2xl"
             />
           </div>

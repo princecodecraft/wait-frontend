@@ -123,7 +123,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     if (JSON.stringify(formik.values) !== JSON.stringify(normalizedValues)) {
       formik.resetForm({ values: normalizedValues });
     }
-  }, [normalizedValues]);
+  }, [normalizedValues, formik]);
 
   const safeFetchStates = useCallback(async (signal?: AbortSignal) => {
     setStatesLoading(true);
@@ -186,7 +186,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     const controller = new AbortController();
     safeFetchStates(controller.signal);
     return () => controller.abort();
-  }, []);
+  }, [safeFetchStates]);
 
   useEffect(() => {
     safeFetchUsers();
@@ -232,7 +232,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
       controller.abort();
       debouncedFetchCommissionaries.cancel();
     };
-  }, [formik.values.stateId, debouncedFetchCommissionaries]);
+  }, [formik, formik.values.stateId, debouncedFetchCommissionaries]);
 
   const stateOptions = useMemo(
     () => (states ?? []).map(s => ({ label: s.stateName, value: s.id })),

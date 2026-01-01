@@ -41,7 +41,7 @@ const SelectInput = ({
         showSearch={searchEnabled}
         optionFilterProp="label"
         filterOption={(input, option) =>
-          (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
+          (option?.label ?? '').toString()?.toLowerCase()?.includes(input?.toLowerCase())
         }
       />
     </FormFieldWrapper>

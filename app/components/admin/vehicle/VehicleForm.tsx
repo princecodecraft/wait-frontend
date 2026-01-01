@@ -1,17 +1,13 @@
 'use client';
-import '@ant-design/v5-patch-for-react-19';
-import { Button, Switch } from 'antd';
+import { Button } from 'antd';
 import { useFormik, FormikProvider, Form } from 'formik';
-import * as Yup from 'yup';
 import { buildVehicleBasicSchema } from '@/validations/vehicle.validator';
 import TextInput from '@/components/common/form/TextInput';
 import TextAreaInput from '@/components/common/form/TextAreaInput';
-import SelectInput from '@/components/common/form/SelectInput';
 import FileInput from '@/components/common/form/FileInput';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toasts } from '@/hooks/useToast';
-import { VehicleUpdateType } from '@/types/vehicle.types';
 import { VehicleService } from '@/services/vehicles/vehicle.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 

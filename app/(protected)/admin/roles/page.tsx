@@ -1,162 +1,134 @@
 'use client';
-import React, { useState } from 'react';
-import { Formik, Form } from 'formik';
-import TextInput from '@/components/common/form/TextInput';
-import SelectInput from '@/components/common/form/SelectInput';
-import { Modal } from '@/components/ui/modal';
-import { Table, Tag, Button, Space } from 'antd';
-import { roleInitialValues, roleValidationSchema } from '@validators/roles.validator';
-import FilterBox from '@/components/ui/filter/FilterBox';
-import { EditOutlined } from '@ant-design/icons';
-// Mock data (replace with API call)
-const initialRoles = [
-  { id: 1, name: 'admin', displayName: 'Administrator', status: true },
-  { id: 2, name: 'user', displayName: 'User', status: true },
-  { id: 3, name: 'manager', displayName: 'Manager', status: false },
-];
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Button, Space, Table, Tag } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
+import { useRouter } from 'next/navigation';
+import { EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { axiosClient } from '@/lib/http/axiosClient';
+import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
+import { handleApiError } from '@/lib/http/handleApiError';
+import { toasts } from '@/hooks/useToast';
+
+type Role = {
+  id: number;
+  name: string;
+  displayName: string;
+  priority?: number | null;
+};
 
 const RolesPage = () => {
-  const [roles, setRoles] = useState(initialRoles);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingRole, setEditingRole] = useState<any | null>(null);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const router = useRouter();
 
-  const toggleFilter = () => {
-    setIsFilterOpen(prev => !prev);
-  };
-  const handleAddNew = () => {
-    setEditingRole(null);
-    setIsModalOpen(true);
-  };
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  const handleEdit = (role: any) => {
-    setEditingRole(role);
-    setIsModalOpen(true);
-  };
+  const abortRef = useRef<AbortController | null>(null);
 
-  const handleSubmit = (values: any) => {
-    if (editingRole) {
-      // Update existing
-      setRoles(prev =>
-        prev.map(r => (r.id === editingRole.id ? { ...editingRole, ...values } : r)),
-      );
-    } else {
-      // Add new
-      setRoles(prev => [...prev, { id: prev.length + 1, ...values }]);
+  const fetchRoles = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setLoading(true);
+    try {
+      const res = await axiosClient.get(API_ENDPOINTS.ROLES, {
+        signal: controller.signal,
+      });
+      const list: Role[] = (res?.data?.data ?? res?.data ?? []).map((r: any) => ({
+        id: Number(r.id),
+        name: String(r.name ?? ''),
+        displayName: String(r.displayName ?? ''),
+        priority: r.priority ?? null,
+      }));
+
+      list.sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0) || b.id - a.id);
+      setRoles(list);
+    } catch (e: any) {
+      if (e?.code !== 'ERR_CANCELED' || e?.message !== 'canceled')
+        handleApiError(e, toasts, { router });
+    } finally {
+      setLoading(false);
     }
-    setIsModalOpen(false);
-  };
+  }, [router]);
 
-  const columns: any = [
-    {
-      title: 'Role Key',
-      dataIndex: 'name',
-      key: 'name',
-      responsive: ['sm'],
-    },
-    {
-      title: 'Display Name',
-      dataIndex: 'displayName',
-      key: 'displayName',
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      render: (status: boolean) => (
-        <Tag color={status ? 'green' : 'red'} className="rounded-full px-3 py-1 text-sm">
-          {status ? 'Active' : 'Inactive'}
-        </Tag>
-      ),
-    },
-    {
-      title: 'Actions',
-      key: 'actions',
-      render: (_: any, record: any) => (
-        <Space>
-          <Button type="primary" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
-            Edit
-          </Button>
-        </Space>
-      ),
-    },
-  ];
+  useEffect(() => {
+    fetchRoles();
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, [fetchRoles]);
+
+  const columns: ColumnsType<Role> = useMemo(
+    () => [
+      {
+        title: 'Role Name',
+        dataIndex: 'name',
+        key: 'name',
+        render: (value: string) => <span className="font-medium">{value}</span>,
+        sorter: (a, b) => a.name.localeCompare(b.name),
+      },
+      {
+        title: 'Display Name',
+        dataIndex: 'displayName',
+        key: 'displayName',
+        sorter: (a, b) => a.displayName.localeCompare(b.displayName),
+      },
+      {
+        title: 'Priority',
+        dataIndex: 'priority',
+        key: 'priority',
+        width: 120,
+        render: (value: Role['priority']) => (
+          <Tag className="rounded-full px-3 py-1 text-sm">{value ?? 0}</Tag>
+        ),
+        sorter: (a, b) => (a.priority ?? 0) - (b.priority ?? 0),
+      },
+      {
+        title: 'Actions',
+        key: 'actions',
+        width: 140,
+        render: (_: unknown, record: Role) => (
+          <Space>
+            <Button
+              type="primary"
+              icon={<EditOutlined />}
+              onClick={() => router.push(`/admin/roles/form/${record.id}`)}
+            >
+              Edit
+            </Button>
+          </Space>
+        ),
+      },
+    ],
+    [router],
+  );
 
   return (
-    <>
-      <FilterBox
-        isFilterOpen={isFilterOpen}
-        toggleFilter={() => setIsFilterOpen(!isFilterOpen)}
-        title="Filter"
-        hint="Click to search"
-      >
-        <Formik initialValues={{ name: '' }} onSubmit={values => console.log('Submitted:', values)}>
-          <Form>
-            <TextInput name="name" label="Name" />
-            {/* Add more form fields here if needed */}
-          </Form>
-        </Formik>
-      </FilterBox>
-      <div className="p-6 space-y-6">
-        {/* Header */}
-        <div className="flex justify-end items-center">
-          <button onClick={handleAddNew} className="bg-primary text-white px-4 py-2 rounded">
-            + Add New
-          </button>
-        </div>
-        <Table
-          columns={columns}
-          dataSource={roles}
-          rowKey="id"
-          pagination={{ pageSize: 10 }}
-          className="mt-4"
-          scroll={{ x: true }}
-        />
-        {/* Modal for Add/Edit */}
-        <Modal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          className="max-w-lg mx-auto p-6"
+    <div className="p-6 space-y-4">
+      <div className="flex items-center justify-end gap-2">
+        <Button icon={<ReloadOutlined />} onClick={fetchRoles} loading={loading}>
+          Refresh
+        </Button>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={() => router.push('/admin/roles/form')}
         >
-          <Formik
-            initialValues={editingRole || roleInitialValues}
-            validationSchema={roleValidationSchema}
-            onSubmit={handleSubmit}
-          >
-            <Form className="space-y-4">
-              <TextInput name="name" label="Role Key" required placeholder="Enter Role Key" />
-              <TextInput
-                name="displayName"
-                label="Display Name"
-                required
-                placeholder="Enter Display Name"
-              />
-              <SelectInput
-                name="status"
-                label="Status"
-                required
-                options={[
-                  { label: 'Active', value: true },
-                  { label: 'Inactive', value: false },
-                ]}
-              />
-              <div className="flex justify-end gap-2 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 bg-gray-200 rounded"
-                >
-                  Cancel
-                </button>
-                <button type="submit" className="px-4 py-2 bg-secondary text-white rounded">
-                  {editingRole ? 'Update' : 'Create'}
-                </button>
-              </div>
-            </Form>
-          </Formik>
-        </Modal>
+          Add New
+        </Button>
       </div>
-    </>
+
+      <Table<Role>
+        columns={columns}
+        dataSource={roles}
+        rowKey="id"
+        loading={loading}
+        pagination={false}
+        className="mt-2"
+        scroll={{ x: true }}
+      />
+    </div>
   );
 };
 

@@ -22,7 +22,7 @@ const HomePage = () => {
             <img
               src="/images/logo/wb-logo.png"
               alt="West Bengal State Warehousing Corporation Logo"
-              className="h-12"
+              className="h-12 w-auto"
             />
             <span className="ml-2 text-xl font-bold text-secondary">
               West Bengal State Warehousing Corporation
