@@ -114,12 +114,7 @@ const RolesPage = () => {
 
   return (
     <>
-      <PageBreadCrumb
-        pageTitle="Roles"
-        breadcrumbs={[
-          { label: 'Admin', href: '/admin' }
-        ]}
-      />
+      <PageBreadCrumb pageTitle="Roles" breadcrumbs={[{ label: 'Admin', href: '/admin' }]} />
       <div className="w-full bg-gray-100 rounded-xl p-4">
         <div className="flex items-center justify-end gap-2">
           <Button icon={<ReloadOutlined />} onClick={fetchRoles} loading={loading}>

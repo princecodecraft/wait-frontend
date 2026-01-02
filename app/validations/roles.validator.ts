@@ -16,7 +16,7 @@ export const buildRoleSchema = () =>
       .max(50, 'Role name cannot be longer than 50 characters')
       .matches(
         /^[a-z0-9-]+$/,
-        'Role name can contain only lowercase letters, numbers, and hyphens (-)'
+        'Role name can contain only lowercase letters, numbers, and hyphens (-)',
       ),
 
     displayName: Yup.string()
@@ -33,12 +33,7 @@ export const buildRoleSchema = () =>
       .optional(),
 
     permissionIds: Yup.array()
-      .of(
-        Yup.number()
-          .integer()
-          .min(1, 'Invalid permission selected')
-          .required()
-      )
+      .of(Yup.number().integer().min(1, 'Invalid permission selected').required())
       .optional(),
   });
 

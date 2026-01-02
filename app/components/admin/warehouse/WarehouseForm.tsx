@@ -138,7 +138,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
       if (!isCanceledError(err)) {
         handleApiError(err, toasts);
       }
-
     } finally {
       setStatesLoading(false);
     }
@@ -154,7 +153,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
         if (!isCanceledError(err)) {
           handleApiError(err, toasts);
         }
-
       } finally {
         setCommissionariesLoading(false);
       }

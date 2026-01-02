@@ -272,9 +272,9 @@ const publicRoutes = new Set<string>([
  */
 const permissionRules: Record<string, string[]> = {
   // Warehouse
-  '/admin/warehouse': ['warehouse:list','warehouse:list:own','warehouse:list:all'],
+  '/admin/warehouse': ['warehouse:list', 'warehouse:list:own', 'warehouse:list:all'],
   '/admin/warehouse/form': ['warehouse:create'],
-  '/admin/warehouse/form/:id': ['warehouse:update','warehouse:view'],
+  '/admin/warehouse/form/:id': ['warehouse:update', 'warehouse:view'],
 
   // Cameras
   '/admin/cameras': ['camera:list'],

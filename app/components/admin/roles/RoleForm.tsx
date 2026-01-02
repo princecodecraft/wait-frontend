@@ -386,7 +386,6 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                   </p>
                 </div>
               </div>
-
             </div>
 
             <div className="rounded-xl border border-gray-100 p-4">
@@ -525,17 +524,19 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                         type="button"
                         key={p.id}
                         onClick={() => !isDisabled && togglePermission(p.id)}
-                        className={`w-full text-left px-4 py-3 transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${selected ? 'bg-green-50' : 'bg-white hover:bg-gray-50'
-                          } ${isDisabled ? 'opacity-70 cursor-not-allowed' : ''}`}
+                        className={`w-full text-left px-4 py-3 transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${
+                          selected ? 'bg-green-50' : 'bg-white hover:bg-gray-50'
+                        } ${isDisabled ? 'opacity-70 cursor-not-allowed' : ''}`}
                         disabled={isDisabled}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span
-                              className={`inline-flex items-center gap-2 rounded-lg px-2.5 py-1 border text-xs ${selected
-                                ? 'border-green-200 bg-green-100 text-green-800'
-                                : 'border-gray-200 bg-gray-50 text-gray-700'
-                                }`}
+                              className={`inline-flex items-center gap-2 rounded-lg px-2.5 py-1 border text-xs ${
+                                selected
+                                  ? 'border-green-200 bg-green-100 text-green-800'
+                                  : 'border-gray-200 bg-gray-50 text-gray-700'
+                              }`}
                             >
                               {iconForType(p.type)}
                               <span className="capitalize">
