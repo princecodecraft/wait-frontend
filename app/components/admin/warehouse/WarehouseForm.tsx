@@ -27,6 +27,7 @@ import {
 } from '@/validations/warehouse.validator';
 // --- Import the CameraMapper Component ---
 import { CameraMapper } from './CameraMapper';
+import { isCanceledError } from '@/lib/error-handler';
 
 type UserLite = { id: number; fullName: string; email?: string };
 type Mode = 'create' | 'update';
@@ -110,7 +111,10 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
           }
         }
       } catch (error) {
-        handleApiError(error, toasts);
+        if (!isCanceledError(error)) {
+          handleApiError(error, toasts);
+        }
+
         toasts.error(`Failed to ${mode} warehouse`);
       } finally {
         helpers.setSubmitting(false);
@@ -131,9 +135,10 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
       const res = await StateService.fetchStates(signal);
       setStates(res ?? []);
     } catch (err: any) {
-      if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+      if (!isCanceledError(err)) {
         handleApiError(err, toasts);
       }
+
     } finally {
       setStatesLoading(false);
     }
@@ -146,9 +151,10 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
         const res = await StateService.fetchCommissionariesOfState(stateId, signal);
         setCommissionaries(res ?? []);
       } catch (err: any) {
-        if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+        if (!isCanceledError(err)) {
           handleApiError(err, toasts);
         }
+
       } finally {
         setCommissionariesLoading(false);
       }
@@ -162,7 +168,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
       const res = await StateService.fetchDistrictsOfState(stateId, signal);
       setDistricts(res ?? []);
     } catch (err: any) {
-      if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+      if (!isCanceledError(err)) {
         handleApiError(err, toasts);
       }
     } finally {
@@ -176,7 +182,9 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
       const res = await UsersService.fetchUsers({ isActive: true, limit: 0, populate: '' });
       setUsers(res ?? []);
     } catch (err: any) {
-      handleApiError(err, toasts);
+      if (!isCanceledError(err)) {
+        handleApiError(err, toasts);
+      }
     } finally {
       setUsersLoading(false);
     }
@@ -250,6 +258,15 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     () => (users ?? []).map(u => ({ label: u.fullName, value: u.id })),
     [users],
   );
+
+  const didInitRef = useRef(false);
+
+  useEffect(() => {
+    if (!didInitRef.current) {
+      formik.resetForm({ values: normalizedValues });
+      didInitRef.current = true;
+    }
+  }, [normalizedValues]);
 
   const isDisabled = mode === 'update' && !isEditMode;
 

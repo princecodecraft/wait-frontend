@@ -7,7 +7,6 @@ import debounce from 'lodash/debounce';
 import { toasts } from '@/hooks/useToast';
 import { handleApiError } from '@/lib/http/handleApiError';
 import TextInput from '@/components/common/form/TextInput';
-import TextAreaInput from '@/components/common/form/TextAreaInput';
 import { useRouter, usePathname } from 'next/navigation';
 import { axiosClient } from '@/lib/http/axiosClient';
 import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
@@ -32,6 +31,7 @@ import {
   Trash2,
   Layers,
 } from 'lucide-react';
+import { isCanceledError } from '@/lib/error-handler';
 
 type Mode = 'create' | 'update';
 
@@ -152,8 +152,7 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
           setPermissions(list);
           setShowAddButton(q.trim().length > 0 && list.length === 0);
         } catch (e: any) {
-          if (e?.code !== 'ERR_CANCELED' || e?.message !== 'canceled')
-            handleApiError(e, toasts, { router });
+          if (!isCanceledError(e)) handleApiError(e, toasts, { router });
         } finally {
           setLoading(false);
         }
@@ -174,8 +173,7 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
         setPermissions(list);
         setShowAddButton(q.trim().length > 0 && list.length === 0);
       } catch (e: any) {
-        if (e?.code !== 'ERR_CANCELED' || e?.message !== 'canceled')
-          handleApiError(e, toasts, { router });
+        if (!isCanceledError(e)) handleApiError(e, toasts, { router });
       } finally {
         setLoading(false);
       }
@@ -230,19 +228,13 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
           }
         }
       } catch (e: any) {
-        handleApiError(e, toasts, { router });
+        if (!isCanceledError(e)) handleApiError(e, toasts, { router });
       } finally {
         helpers.setSubmitting(false);
       }
     },
     enableReinitialize: true,
   });
-
-  useEffect(() => {
-    if (JSON.stringify(formik.values) !== JSON.stringify(normalizedValues)) {
-      formik.resetForm({ values: normalizedValues });
-    }
-  }, [normalizedValues, formik]);
 
   useEffect(() => {
     fetchPermissions('', 'refresh');
@@ -345,22 +337,56 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <TextInput name="name" label="Role Name:" required disabled={isDisabled} />
-                <TextInput
-                  name="displayName"
-                  label="Display Name:"
-                  required
-                  disabled={isDisabled}
-                />
-                <div className="md:col-span-2">
-                  <TextAreaInput
+                <div className="space-y-1">
+                  <TextInput
+                    name="name"
+                    label="Role Name:"
+                    required
+                    disabled={isDisabled}
+                    placeholder="e.g. warehouse-admin"
+                    maxLength={50}
+                    pattern="^[a-z0-9-]*$"
+                    transform={(v: string) => v.toLowerCase().replace(/[^a-z0-9-]/g, '')}
+                  />
+                  <p className="text-xs text-gray-500 leading-relaxed">
+                    Unique identifier used internally (lowercase, numbers, hyphen). Example:{' '}
+                    <span className="font-medium text-gray-700">warehouse-admin</span>
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <TextInput
+                    name="displayName"
+                    label="Display Name:"
+                    required
+                    disabled={isDisabled}
+                    placeholder="e.g. Warehouse Admin"
+                    maxLength={255}
+                  />
+                  <p className="text-xs text-gray-500 leading-relaxed">
+                    UI label only (what users see in the app).
+                  </p>
+                </div>
+
+                <div className="md:col-span-2 space-y-1">
+                  <TextInput
                     name="priority"
                     label="Priority (Optional):"
                     required={false}
                     disabled={isDisabled}
+                    type="number"
+                    numberMode="integer"
+                    min={0}
+                    max={999999}
+                    placeholder="e.g. 10"
+                    maxLength={6}
                   />
+                  <p className="text-xs text-gray-500 leading-relaxed">
+                    Higher number = higher priority (e.g. 1, 2, 3… or 10, 20, 30…).
+                  </p>
                 </div>
               </div>
+
             </div>
 
             <div className="rounded-xl border border-gray-100 p-4">
@@ -499,19 +525,17 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                         type="button"
                         key={p.id}
                         onClick={() => !isDisabled && togglePermission(p.id)}
-                        className={`w-full text-left px-4 py-3 transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${
-                          selected ? 'bg-green-50' : 'bg-white hover:bg-gray-50'
-                        } ${isDisabled ? 'opacity-70 cursor-not-allowed' : ''}`}
+                        className={`w-full text-left px-4 py-3 transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${selected ? 'bg-green-50' : 'bg-white hover:bg-gray-50'
+                          } ${isDisabled ? 'opacity-70 cursor-not-allowed' : ''}`}
                         disabled={isDisabled}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span
-                              className={`inline-flex items-center gap-2 rounded-lg px-2.5 py-1 border text-xs ${
-                                selected
-                                  ? 'border-green-200 bg-green-100 text-green-800'
-                                  : 'border-gray-200 bg-gray-50 text-gray-700'
-                              }`}
+                              className={`inline-flex items-center gap-2 rounded-lg px-2.5 py-1 border text-xs ${selected
+                                ? 'border-green-200 bg-green-100 text-green-800'
+                                : 'border-gray-200 bg-gray-50 text-gray-700'
+                                }`}
                             >
                               {iconForType(p.type)}
                               <span className="capitalize">

@@ -9,6 +9,8 @@ import { axiosClient } from '@/lib/http/axiosClient';
 import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
+import PageBreadCrumb from '@/components/common/PageBreadCrumb';
+import { isCanceledError } from '@/lib/error-handler';
 
 type Role = {
   id: number;
@@ -24,17 +26,22 @@ const RolesPage = () => {
   const [loading, setLoading] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(false);
 
   const fetchRoles = useCallback(async () => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
 
-    setLoading(true);
+    if (mountedRef.current) setLoading(true);
+
     try {
       const res = await axiosClient.get(API_ENDPOINTS.ROLES, {
         signal: controller.signal,
       });
+
+      if (controller.signal.aborted || !mountedRef.current) return;
+
       const list: Role[] = (res?.data?.data ?? res?.data ?? []).map((r: any) => ({
         id: Number(r.id),
         name: String(r.name ?? ''),
@@ -45,16 +52,17 @@ const RolesPage = () => {
       list.sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0) || b.id - a.id);
       setRoles(list);
     } catch (e: any) {
-      if (e?.code !== 'ERR_CANCELED' || e?.message !== 'canceled')
-        handleApiError(e, toasts, { router });
+      if (!isCanceledError(e)) handleApiError(e, toasts, { router });
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted && mountedRef.current) setLoading(false);
     }
   }, [router]);
 
   useEffect(() => {
+    mountedRef.current = true;
     fetchRoles();
     return () => {
+      mountedRef.current = false;
       abortRef.current?.abort();
     };
   }, [fetchRoles]);
@@ -105,30 +113,38 @@ const RolesPage = () => {
   );
 
   return (
-    <div className="p-6 space-y-4">
-      <div className="flex items-center justify-end gap-2">
-        <Button icon={<ReloadOutlined />} onClick={fetchRoles} loading={loading}>
-          Refresh
-        </Button>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => router.push('/admin/roles/form')}
-        >
-          Add New
-        </Button>
-      </div>
-
-      <Table<Role>
-        columns={columns}
-        dataSource={roles}
-        rowKey="id"
-        loading={loading}
-        pagination={false}
-        className="mt-2"
-        scroll={{ x: true }}
+    <>
+      <PageBreadCrumb
+        pageTitle="Roles"
+        breadcrumbs={[
+          { label: 'Admin', href: '/admin' }
+        ]}
       />
-    </div>
+      <div className="w-full bg-gray-100 rounded-xl p-4">
+        <div className="flex items-center justify-end gap-2">
+          <Button icon={<ReloadOutlined />} onClick={fetchRoles} loading={loading}>
+            Refresh
+          </Button>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => router.push('/admin/roles/form')}
+          >
+            Add New
+          </Button>
+        </div>
+
+        <Table<Role>
+          columns={columns}
+          dataSource={roles}
+          rowKey="id"
+          loading={loading}
+          pagination={false}
+          className="mt-2"
+          scroll={{ x: true }}
+        />
+      </div>
+    </>
   );
 };
 

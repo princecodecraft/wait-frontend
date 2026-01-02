@@ -18,6 +18,8 @@ interface TextInputProps {
   pattern?: string;
   min?: number;
   max?: number;
+  transform?: (value: string) => string;
+  numberMode?: 'integer' | 'decimal';
 }
 
 const TextInput = ({
@@ -34,6 +36,8 @@ const TextInput = ({
   pattern,
   min,
   max,
+  transform,
+  numberMode = 'decimal',
 }: TextInputProps) => {
   const [field, meta, helpers] = useField(name);
 
@@ -41,29 +45,30 @@ const TextInput = ({
     (e: React.ChangeEvent<HTMLInputElement>) => {
       let value = e.target.value;
 
+      if (transform) value = transform(value);
+
       if (type === 'number') {
-        // Remove non-digit characters (allowing decimals)
-        value = value.replace(/[^0-9.-]/g, '');
-        // Enforce maxLength if provided
+        if (numberMode === 'integer') {
+          value = value.replace(/[^0-9]/g, '');
+        } else {
+          value = value.replace(/[^0-9.-]/g, '');
+        }
+
         if (maxLength && value.length > maxLength) {
           value = value.slice(0, maxLength);
         }
-        // Enforce min/max values
+
         if (value !== '') {
           const numericValue = Number(value);
-          if (min !== undefined && numericValue < min) {
-            value = String(min);
-          }
-          if (max !== undefined && numericValue > max) {
-            value = String(max);
+          if (!Number.isNaN(numericValue)) {
+            if (min !== undefined && numericValue < min) value = String(min);
+            if (max !== undefined && numericValue > max) value = String(max);
           }
         }
       } else {
-        // For text/email/password enforce maxLength
         if (maxLength && value.length > maxLength) {
           value = value.slice(0, maxLength);
         }
-        // Optional: pattern enforcement at input level
         if (pattern && value !== '' && !new RegExp(pattern).test(value)) {
           return;
         }
@@ -71,7 +76,7 @@ const TextInput = ({
 
       helpers.setValue(value);
     },
-    [helpers, maxLength, min, max, pattern, type],
+    [helpers, maxLength, min, max, pattern, type, transform, numberMode],
   );
 
   return (
@@ -89,11 +94,10 @@ const TextInput = ({
         onChange={handleChange}
         min={type === 'number' ? min : undefined}
         max={type === 'number' ? max : undefined}
-        className={`rounded-md ${
-          type === 'number'
+        className={`rounded-md ${type === 'number'
             ? '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none'
             : ''
-        }`}
+          }`}
         size="large"
       />
     </FormFieldWrapper>
