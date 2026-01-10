@@ -367,7 +367,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               type="text"
               pattern="^-?\d*(\.\d*)?$"
             />
-
           </div>
 
           <FileInput

@@ -31,6 +31,7 @@ This README documents the folder structure, environment variables, proxy, API la
 - Proxy: Dev proxy via Node/Next config or `proxy.ts`
 
 Core files and folders:
+
 - [.env](.env)
 - [.eslintrc.json](.eslintrc.json)
 - [eslint.config.mjs](eslint.config.mjs)
@@ -103,7 +104,7 @@ root
 
 Copy and paste the template below into [.env](.env) and adjust per environment. Use `NEXT_PUBLIC_` prefix for variables required in the browser.
 
-````env
+`````env
 # filepath: .env
 # ========================================
 # App
@@ -189,7 +190,7 @@ Production-ready Next.js application with a clean architecture, centralized API 
 
 ```bash
 NEXT_PUBLIC_
-````
+`````
 
 ---
 
@@ -223,9 +224,9 @@ yarn start
 
 Check `package.json` for additional scripts such as:
 
-* `lint`
-* `format`
-* `typecheck`
+- `lint`
+- `format`
+- `typecheck`
 
 ---
 
@@ -248,9 +249,9 @@ During local development, API requests are proxied to avoid **CORS issues** and 
 
 ### Common Patterns
 
-* Configure rewrites in `next.config.js`
-* Optionally run a standalone proxy referencing `PROXY_TARGET`
-* `proxy.ts` is used to forward API requests in development
+- Configure rewrites in `next.config.js`
+- Optionally run a standalone proxy referencing `PROXY_TARGET`
+- `proxy.ts` is used to forward API requests in development
 
 ---
 
@@ -258,10 +259,10 @@ During local development, API requests are proxied to avoid **CORS issues** and 
 
 A **centralized Axios instance** is used for:
 
-* Base URL management
-* Auth headers
-* Error handling
-* Timeout handling
+- Base URL management
+- Auth headers
+- Error handling
+- Timeout handling
 
 **Location:**
 
@@ -282,7 +283,7 @@ Each backend resource has its own service module to keep pages and components cl
 **`app/services/authService.ts`**
 
 ```ts
-import axiosClient from "../lib/axiosClient";
+import axiosClient from '../lib/axiosClient';
 
 export interface LoginPayload {
   email: string;
@@ -295,12 +296,12 @@ export interface AuthResponse {
 }
 
 export async function login(payload: LoginPayload): Promise<AuthResponse> {
-  const { data } = await axiosClient.post<AuthResponse>("/auth/login", payload);
+  const { data } = await axiosClient.post<AuthResponse>('/auth/login', payload);
   return data;
 }
 
 export async function logout(): Promise<void> {
-  await axiosClient.post("/auth/logout");
+  await axiosClient.post('/auth/logout');
 }
 ```
 
@@ -311,7 +312,7 @@ export async function logout(): Promise<void> {
 **`app/services/userService.ts`**
 
 ```ts
-import axiosClient from "../lib/axiosClient";
+import axiosClient from '../lib/axiosClient';
 
 export interface User {
   id: string;
@@ -321,12 +322,12 @@ export interface User {
 }
 
 export async function getMe(): Promise<User> {
-  const { data } = await axiosClient.get<User>("/users/me");
+  const { data } = await axiosClient.get<User>('/users/me');
   return data;
 }
 
 export async function listUsers(): Promise<User[]> {
-  const { data } = await axiosClient.get<User[]>("/users");
+  const { data } = await axiosClient.get<User[]>('/users');
   return data;
 }
 
@@ -345,22 +346,17 @@ export async function getUser(id: string): Promise<User> {
 **`app/components/Button.tsx`**
 
 ```tsx
-import React from "react";
+import React from 'react';
 
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "danger";
+  variant?: 'primary' | 'secondary' | 'danger';
 };
 
-export default function Button({
-  variant = "primary",
-  children,
-  ...rest
-}: Props) {
+export default function Button({ variant = 'primary', children, ...rest }: Props) {
   const className = {
-    primary: "px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700",
-    secondary:
-      "px-4 py-2 rounded bg-gray-200 text-gray-900 hover:bg-gray-300",
-    danger: "px-4 py-2 rounded bg-red-600 text-white hover:bg-red-700",
+    primary: 'px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700',
+    secondary: 'px-4 py-2 rounded bg-gray-200 text-gray-900 hover:bg-gray-300',
+    danger: 'px-4 py-2 rounded bg-red-600 text-white hover:bg-red-700',
   }[variant];
 
   return (
@@ -382,9 +378,9 @@ Used to conditionally render UI elements based on user roles.
 **`app/components/RequirePermission.tsx`**
 
 ```tsx
-"use client";
+'use client';
 
-import React from "react";
+import React from 'react';
 
 type Props = {
   required: string | string[];
@@ -392,20 +388,13 @@ type Props = {
   children: React.ReactNode;
 };
 
-function hasPermission(
-  userRole: string | undefined,
-  required: string | string[]
-) {
+function hasPermission(userRole: string | undefined, required: string | string[]) {
   if (!userRole) return false;
   const req = Array.isArray(required) ? required : [required];
   return req.includes(userRole);
 }
 
-export default function RequirePermission({
-  required,
-  role,
-  children,
-}: Props) {
+export default function RequirePermission({ required, role, children }: Props) {
   if (!hasPermission(role, required)) return null;
   return <>{children}</>;
 }
@@ -418,18 +407,18 @@ export default function RequirePermission({
 **`app/(dashboard)/page.tsx`**
 
 ```tsx
-import RequirePermission from "../components/RequirePermission";
-import Button from "../components/Button";
+import RequirePermission from '../components/RequirePermission';
+import Button from '../components/Button';
 
 export default async function DashboardPage() {
   // In real apps, read role from cookies/session/server
-  const role = "user";
+  const role = 'user';
 
   return (
     <div className="p-6">
       <h1 className="text-xl font-semibold">Dashboard</h1>
 
-      <RequirePermission required={["admin", "manager"]} role={role}>
+      <RequirePermission required={['admin', 'manager']} role={role}>
         <div className="mt-4">
           <Button variant="secondary">Team Settings</Button>
         </div>
@@ -445,15 +434,14 @@ export default async function DashboardPage() {
 
 ### Config Files
 
-* ESLint:
+- ESLint:
+  - `.eslintrc.json`
+  - `eslint.config.mjs`
 
-  * `.eslintrc.json`
-  * `eslint.config.mjs`
-* Prettier:
-
-  * `.prettierrc`
-  * `prettier.config.js`
-  * `.prettierignore`
+- Prettier:
+  - `.prettierrc`
+  - `prettier.config.js`
+  - `.prettierignore`
 
 ### Commands
 
@@ -468,8 +456,8 @@ npm run format
 
 Configured hooks:
 
-* **pre-commit**
-* **pre-push**
+- **pre-commit**
+- **pre-push**
 
 These ensure code quality checks before commits and pushes.
 
@@ -481,11 +469,11 @@ CI/CD is handled using **Bitbucket Pipelines**.
 
 **`bitbucket-pipelines.yml`** defines the pipeline stages:
 
-* Install dependencies
-* Lint / Typecheck
-* Build
-* Test
-* Deploy
+- Install dependencies
+- Lint / Typecheck
+- Build
+- Test
+- Deploy
 
 ---
 
@@ -493,12 +481,12 @@ CI/CD is handled using **Bitbucket Pipelines**.
 
 This project follows:
 
-* Clean separation of concerns
-* Centralized API handling
-* Scalable service architecture
-* Role-based UI rendering
-* Strong linting and formatting rules
-* Production-ready CI/CD setup
+- Clean separation of concerns
+- Centralized API handling
+- Scalable service architecture
+- Role-based UI rendering
+- Strong linting and formatting rules
+- Production-ready CI/CD setup
 
 ---
 

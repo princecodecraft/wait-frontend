@@ -10,7 +10,6 @@ module.exports = {
       'https://*.s3.ap-south-1.amazonaws.com',
     ].join(' ');
 
-
     return [
       {
         source: '/(.*)',

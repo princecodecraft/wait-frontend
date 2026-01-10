@@ -20,7 +20,7 @@ export interface CreateCameraDevicePayload {
   config?: { [key: string]: any };
 }
 
-export interface UpdateCameraDevicePayload extends Partial<CreateCameraDevicePayload> { }
+export interface UpdateCameraDevicePayload extends Partial<CreateCameraDevicePayload> {}
 export type CameraStreamResponse = {
   success: boolean;
   cameraId: number;
@@ -108,7 +108,14 @@ export class CameraDeviceService {
   }
 
   static async fetchAssignableCameras(
-    params: { limit?: number; page?: number; search?: string; warehouseId?: number; onlyActive?: boolean; onlyUnassigned?: boolean },
+    params: {
+      limit?: number;
+      page?: number;
+      search?: string;
+      warehouseId?: number;
+      onlyActive?: boolean;
+      onlyUnassigned?: boolean;
+    },
     signal?: AbortSignal,
   ): Promise<{ data: CameraAssignableListItem[]; total: number; limit: number; page: number }> {
     const response: AxiosResponse<any> = await axiosClient.get('/iot-devices/cameras', {
