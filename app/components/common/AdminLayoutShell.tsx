@@ -1,7 +1,6 @@
 'use client';
 
-import React, { Suspense } from 'react';
-import { Spin } from 'antd';
+import React from 'react';
 
 import { useSidebar } from '@/context/SidebarContext';
 import { useAuthUser } from '@/hooks/useAuthUser';

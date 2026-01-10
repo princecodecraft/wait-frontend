@@ -25,7 +25,6 @@ import {
   normalizeWarehouseToFormValues,
   buildWarehousePayload,
 } from '@/validations/warehouse.validator';
-// --- Import the CameraMapper Component ---
 import { CameraMapper } from './CameraMapper';
 import { isCanceledError } from '@/lib/error-handler';
 
@@ -58,7 +57,7 @@ interface FormValues {
   currentCapacity: string | number | null;
   storageCapacity: string | number | null;
   inchargeUserId: number | null | undefined;
-  cameraIds: string[]; // Added
+  cameraIds: string[];
 }
 
 const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
@@ -97,7 +96,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
         if (mode === 'create') {
           await WarehouseService.create(payload as CreateWarehousePayload);
           toasts.success('Warehouse created successfully');
-          // router.refresh();
           router.push('/admin/warehouse');
         } else {
           const id = warehouse?.id ?? (warehouse as any)?.warehouseId;
@@ -114,7 +112,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
         if (!isCanceledError(error)) {
           handleApiError(error, toasts);
         }
-
         toasts.error(`Failed to ${mode} warehouse`);
       } finally {
         helpers.setSubmitting(false);
@@ -123,11 +120,19 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     enableReinitialize: true,
   });
 
+  const formInitKey = useMemo(() => {
+    if (mode === 'create') return 'create';
+    return String(warehouse?.id ?? (warehouse as any)?.warehouseId ?? 'update');
+  }, [mode, warehouse]);
+
+  const lastInitKeyRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (JSON.stringify(formik.values) !== JSON.stringify(normalizedValues)) {
+    if (lastInitKeyRef.current !== formInitKey) {
+      lastInitKeyRef.current = formInitKey;
       formik.resetForm({ values: normalizedValues });
     }
-  }, [normalizedValues, formik]);
+  }, [formInitKey, normalizedValues]);
 
   const safeFetchStates = useCallback(async (signal?: AbortSignal) => {
     setStatesLoading(true);
@@ -212,9 +217,10 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     [safeFetchCommissionaries, safeFetchDistricts],
   );
 
+  const stateId = formik.values.stateId;
+
   useEffect(() => {
     const controller = new AbortController();
-    const stateId = formik.values.stateId;
 
     if (stateId && stateId !== prevStateId.current) {
       prevStateId.current = stateId;
@@ -238,7 +244,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
       controller.abort();
       debouncedFetchCommissionaries.cancel();
     };
-  }, [formik, formik.values.stateId, debouncedFetchCommissionaries]);
+  }, [stateId, debouncedFetchCommissionaries]);
 
   const stateOptions = useMemo(
     () => (states ?? []).map(s => ({ label: s.stateName, value: s.id })),
@@ -256,15 +262,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     () => (users ?? []).map(u => ({ label: u.fullName, value: u.id })),
     [users],
   );
-
-  const didInitRef = useRef(false);
-
-  useEffect(() => {
-    if (!didInitRef.current) {
-      formik.resetForm({ values: normalizedValues });
-      didInitRef.current = true;
-    }
-  }, [normalizedValues]);
 
   const isDisabled = mode === 'update' && !isEditMode;
 
@@ -298,6 +295,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               options={WAREHOUSE_TYPES}
               disabled={isDisabled}
               placeholder="Select warehouse type"
+              allowClear
             />
           </div>
 
@@ -309,6 +307,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               options={stateOptions as any}
               disabled={isDisabled || statesLoading}
               placeholder="Select state"
+              allowClear
             />
             <SelectInput
               name="commissionaryId"
@@ -316,6 +315,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               options={commissionaryOptions as any}
               disabled={isDisabled || !formik.values.stateId || commissionariesLoading}
               placeholder="Select commissionary (optional)"
+              allowClear
             />
             <SelectInput
               name="districtId"
@@ -324,6 +324,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               options={districtOptions as any}
               disabled={isDisabled || districtsLoading}
               placeholder="Select district"
+              allowClear
             />
           </div>
 
@@ -354,19 +355,19 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               label="Latitude:"
               disabled={isDisabled}
               placeholder="Enter latitude (e.g. 22.5726)"
-              type="number"
-              min={-90}
-              max={90}
+              type="text"
+              pattern="^-?\d*(\.\d*)?$"
             />
+
             <TextInput
               name="longitude"
               label="Longitude:"
               disabled={isDisabled}
               placeholder="Enter longitude (e.g. 88.3639)"
-              type="number"
-              min={-180}
-              max={180}
+              type="text"
+              pattern="^-?\d*(\.\d*)?$"
             />
+
           </div>
 
           <FileInput
@@ -471,10 +472,10 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               disabled={isDisabled || usersLoading}
               placeholder="Select incharge"
               required
+              allowClear
             />
           </div>
 
-          {/* Camera Mapping Section */}
           <CameraMapper
             value={formik.values.cameraIds}
             onChange={ids => formik.setFieldValue('cameraIds', ids)}

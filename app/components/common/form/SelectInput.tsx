@@ -13,6 +13,7 @@ interface SelectInputProps {
   defaultValue?: string | number | boolean;
   searchEnabled?: boolean;
   loading?: boolean;
+  allowClear?: boolean;
 }
 
 const SelectInput = ({
@@ -24,6 +25,7 @@ const SelectInput = ({
   placeholder,
   defaultValue,
   searchEnabled = true,
+  allowClear = false,
 }: SelectInputProps) => {
   const [field, meta] = useField(name);
   const { setFieldValue } = useFormikContext();
@@ -40,6 +42,7 @@ const SelectInput = ({
         size="large"
         showSearch={searchEnabled}
         optionFilterProp="label"
+        allowClear={allowClear}
         filterOption={(input, option) =>
           (option?.label ?? '').toString()?.toLowerCase()?.includes(input?.toLowerCase())
         }

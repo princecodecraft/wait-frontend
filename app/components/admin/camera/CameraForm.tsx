@@ -15,7 +15,7 @@ import { CameraDevice, DEVICE_TYPES } from '@/types/camera.types';
 import TextInput from '@/components/common/form/TextInput';
 import SelectInput from '@/components/common/form/SelectInput';
 import TextAreaInput from '@/components/common/form/TextAreaInput';
-import { Button, Switch } from 'antd';
+import { Button } from 'antd';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
 import { DEVICE_TYPE_CONFIG_FIELDS } from '@/types/camera.types';

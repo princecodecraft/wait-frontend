@@ -6,7 +6,10 @@ module.exports = {
       'https://images.unsplash.com',
       'https://i.ytimg.com',
       'https://ytimg.com',
+      'https://s3.ap-south-1.amazonaws.com',
+      'https://*.s3.ap-south-1.amazonaws.com',
     ].join(' ');
+
 
     return [
       {

@@ -51,20 +51,18 @@ const TextInput = ({
         if (numberMode === 'integer') {
           value = value.replace(/[^0-9]/g, '');
         } else {
-          value = value.replace(/[^0-9.-]/g, '');
+          value = value
+            .replace(/[^0-9.-]/g, '')
+            .replace(/(?!^)-/g, '')
+            .replace(/(\..*)\./g, '$1');
         }
 
         if (maxLength && value.length > maxLength) {
           value = value.slice(0, maxLength);
         }
 
-        if (value !== '') {
-          const numericValue = Number(value);
-          if (!Number.isNaN(numericValue)) {
-            if (min !== undefined && numericValue < min) value = String(min);
-            if (max !== undefined && numericValue > max) value = String(max);
-          }
-        }
+        helpers.setValue(value);
+        return;
       } else {
         if (maxLength && value.length > maxLength) {
           value = value.slice(0, maxLength);

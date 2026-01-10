@@ -23,11 +23,12 @@ export interface CameraDeviceQuery {
   limit?: number;
   search?: string;
   deviceType?: string;
-  warehouseId?: number;
   isActive?: boolean;
   sortBy?: string;
   sortOrder?: 'ASC' | 'DESC';
+  warehouseId?: number;
 }
+
 export const DEVICE_SORT_FIELDS = [
   'createdAt',
   'deviceName',

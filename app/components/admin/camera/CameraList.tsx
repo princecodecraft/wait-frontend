@@ -12,7 +12,7 @@ import { toasts } from '@/hooks/useToast';
 const defaultFilters: CameraFilterValues = {
   search: '',
   deviceType: '',
-  isActive: '',
+  isActive: undefined,
   sortBy: '',
   sortOrder: 'DESC',
   limit: 10,
@@ -33,7 +33,8 @@ const CameraList = () => {
     const f: CameraFilterValues = { ...defaultFilters };
     f.search = searchParams.get('search') || '';
     f.deviceType = searchParams.get('deviceType') || '';
-    f.isActive = searchParams.get('isActive') || '';
+    const isActiveParam = searchParams.get('isActive');
+    f.isActive = isActiveParam === 'true' ? true : isActiveParam === 'false' ? false : undefined;
     f.sortBy = searchParams.get('sortBy') || '';
     f.sortOrder = searchParams.get('sortOrder') || 'DESC';
     f.limit = Number(searchParams.get('limit')) || 10;
@@ -46,7 +47,7 @@ const CameraList = () => {
       const sp = new URLSearchParams();
       if (f.search) sp.set('search', f.search);
       if (f.deviceType) sp.set('deviceType', f.deviceType);
-      if (f.isActive) sp.set('isActive', f.isActive);
+      if (f.isActive !== undefined) sp.set('isActive', f.isActive === true ? 'true' : 'false');
       if (f.sortBy) sp.set('sortBy', f.sortBy);
       if (f.sortOrder) sp.set('sortOrder', f.sortOrder);
       if (f.limit !== defaultFilters.limit) sp.set('limit', String(f.limit));
@@ -66,7 +67,7 @@ const CameraList = () => {
           search: filters.search || undefined,
           deviceType: filters.deviceType || undefined,
           isActive:
-            filters.isActive === 'true' ? true : filters.isActive === 'false' ? false : undefined,
+            filters.isActive === true ? true : filters.isActive === false ? false : undefined,
           sortBy: filters.sortBy || undefined,
           sortOrder: filters.sortOrder as 'ASC' | 'DESC' | undefined,
         };

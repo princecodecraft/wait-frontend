@@ -1,8 +1,6 @@
 'use client';
-import React, { useMemo } from 'react';
 import { useFormik, FormikProvider, Form } from 'formik';
 import * as Yup from 'yup';
-import debounce from 'lodash/debounce';
 import FilterBox from '@/components/ui/filter/FilterBox';
 import TextInput from '@/components/common/form/TextInput';
 import SelectInput from '@/components/common/form/SelectInput';
@@ -12,7 +10,7 @@ import { Button } from 'antd';
 export interface CameraFilterValues {
   search: string;
   deviceType: string;
-  isActive: string;
+  isActive: boolean | undefined;
   sortBy: string;
   sortOrder: string;
   limit: number;
@@ -68,12 +66,12 @@ const CameraFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }:
             name="isActive"
             label="Status"
             options={[
-              { label: 'All', value: '' },
-              { label: 'Active', value: 'true' },
-              { label: 'Inactive', value: 'false' },
+              { label: 'All', value: undefined as any },
+              { label: 'Active', value: true },
+              { label: 'Inactive', value: false },
             ]}
-            disabled={loading}
           />
+
           <SelectInput
             name="sortBy"
             label="Sort By"
@@ -108,7 +106,7 @@ const CameraFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }:
                 onApply({
                   search: '',
                   deviceType: '',
-                  isActive: '',
+                  isActive: undefined,
                   sortBy: '',
                   sortOrder: 'DESC',
                   limit: 10,

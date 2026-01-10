@@ -20,7 +20,25 @@ export interface CreateCameraDevicePayload {
   config?: { [key: string]: any };
 }
 
-export interface UpdateCameraDevicePayload extends Partial<CreateCameraDevicePayload> {}
+export interface UpdateCameraDevicePayload extends Partial<CreateCameraDevicePayload> { }
+export type CameraStreamResponse = {
+  success: boolean;
+  cameraId: number;
+  type: 'hls';
+  url: string;
+};
+
+export type CameraAssignableListItem = {
+  id: number;
+  deviceCode: string;
+  deviceName: string;
+  location: string | null;
+  isActive: boolean;
+  deviceStatus: string;
+  warehouseId: number | null;
+  rtspUrl: string | null;
+  createdAt: string;
+};
 
 export class CameraDeviceService {
   static async fetchList(
@@ -87,5 +105,39 @@ export class CameraDeviceService {
       { signal },
     );
     return !!response.data?.success;
+  }
+
+  static async fetchAssignableCameras(
+    params: { limit?: number; page?: number; search?: string; warehouseId?: number; onlyActive?: boolean; onlyUnassigned?: boolean },
+    signal?: AbortSignal,
+  ): Promise<{ data: CameraAssignableListItem[]; total: number; limit: number; page: number }> {
+    const response: AxiosResponse<any> = await axiosClient.get('/iot-devices/cameras', {
+      params: {
+        limit: params.limit ?? 0,
+        page: params.page ?? 1,
+        // search: params.search ?? '',
+        warehouseId: params.warehouseId,
+        isActive: params.onlyActive,
+        // onlyActive: params.onlyActive ?? true,
+        // onlyUnassigned: params.onlyUnassigned ?? true,
+      },
+      signal,
+    });
+
+    const payload = response.data || {};
+    return {
+      data: Array.isArray(payload.data) ? payload.data : [],
+      total: Number(payload.total) || 0,
+      limit: Number(payload.limit) || 0,
+      page: Number(payload.page) || 1,
+    };
+  }
+
+  static async startStream(cameraId: number, signal?: AbortSignal): Promise<CameraStreamResponse> {
+    const response: AxiosResponse<CameraStreamResponse> = await axiosClient.get(
+      `/camera-streaming/${cameraId}/start`,
+      { signal },
+    );
+    return response.data as CameraStreamResponse;
   }
 }

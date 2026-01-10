@@ -277,8 +277,8 @@ const permissionRules: Record<string, string[]> = {
   '/admin/warehouse/form/:id': ['warehouse:update', 'warehouse:view'],
 
   // Cameras
-  '/admin/cameras': ['camera:list'],
-  '/admin/cameras/create': ['camera:create'],
+  '/admin/cameras': ['cameras:write', 'cameras:read'],
+  '/admin/cameras/create': ['cameras:write'],
 
   // Users
   '/admin/users': ['user:list'],
