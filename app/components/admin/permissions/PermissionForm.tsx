@@ -23,7 +23,7 @@ import { useRouter } from 'next/navigation';
 export default function PermissionForm({ onSuccess }: { onSuccess?: (created: any) => void }) {
   const validationSchema = useMemo(() => buildPermissionSchema(), []);
   const initialValues = useMemo(() => normalizePermissionToFormValues(), []);
-  const router = useRouter()
+  const router = useRouter();
 
   const formik = useFormik<PermissionFormValues>({
     initialValues,
