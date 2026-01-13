@@ -18,10 +18,12 @@ import {
   normalizePermissionToFormValues,
 } from '@/validations/permission.validator';
 import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
+import { useRouter } from 'next/navigation';
 
 export default function PermissionForm({ onSuccess }: { onSuccess?: (created: any) => void }) {
   const validationSchema = useMemo(() => buildPermissionSchema(), []);
   const initialValues = useMemo(() => normalizePermissionToFormValues(), []);
+  const router = useRouter()
 
   const formik = useFormik<PermissionFormValues>({
     initialValues,

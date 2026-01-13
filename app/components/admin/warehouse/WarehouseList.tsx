@@ -178,7 +178,7 @@ const WarehouseList = () => {
             <Button
               icon={<EyeOutlined />}
               size="small"
-              onClick={() => router.push(`/admin/warehouse/form/${record.id}`)}
+              onClick={() => router.push(`/admin/warehouse/${record.id}`)}
             />
             <Button
               icon={<EditOutlined />}

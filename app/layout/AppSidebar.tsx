@@ -86,6 +86,7 @@ const othersItems: NavItem[] = [
     name: 'System Settings',
     subItems: [
       { name: 'Roles', path: '/admin/roles', roles: [UserRole.SuperAdmin] },
+      { name: 'Permissions', path: '/admin/permissions', roles: [UserRole.SuperAdmin] },
       { name: 'Users', path: '/admin/users', roles: [UserRole.SuperAdmin] },
     ],
   },
