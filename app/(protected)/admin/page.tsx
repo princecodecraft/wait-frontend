@@ -201,9 +201,9 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="w-full bg-gray-100 rounded-lg p-4">
+    <div className="w-full bg-gray-100 dark:bg-gray-900 dark:text-white rounded-lg p-4">
       {/* Alert and Notifications */}
-      <div className="bg-red-100 p-3 rounded-md flex items-center justify-between">
+      <div className="bg-red-100 dark:text-gray-800 p-3 rounded-md flex items-center justify-between">
         <h2 className="text-sm">
           <WarningOutlined style={{ fontSize: '20px', color: '#FF0000' }} />{' '}
           <span className="font-bold">Warning 1 -</span> (Fire alert) - Camera 1 has observed fire
@@ -237,7 +237,7 @@ export default function AdminPage() {
         {/* Container -1 with chart */}
         <div className="grid w-full grid-cols-1 md:grid-cols-2 gap-4 my-2">
           {/* Left container */}
-          <div className="border bg-white border-gray-300 rounded-md p-4">
+          <div className="border bg-white dark:bg-gray-950 border-gray-300 rounded-md p-4">
             <h5 className="bg-[#D0DD8C] text-gray-800 text-center rounded-md py-2 font-bold">
               No. of Warehouses: 5
             </h5>
@@ -286,14 +286,14 @@ export default function AdminPage() {
           </div>
 
           {/* Right Container with Chart */}
-          <div className="border bg-white border-gray-300 rounded-md p-4">
+          <div className="border bg-white dark:bg-gray-950 dark:text-white border-gray-300 rounded-md p-4">
             <h4 className="my-4">ICT Devices</h4>
-            <canvas ref={chartRef} className="w-full" style={{ height: '80%' }} />
+            <canvas ref={chartRef} className="w-full " style={{ height: '80%' }} />
           </div>
         </div>
 
         {/* Container with Entry Exit and Operational Efficiency */}
-        <div className="border bg-white border-gray-300 rounded-md">
+        <div className="border bg-white dark:bg-gray-950 border-gray-300 rounded-md">
           {/* Today's Data Section */}
           <div className="border-b border-gray-300 p-4">
             <h5 className="py-2 font-bold">Vehicle Entry Exit and Operational Efficiency</h5>
@@ -317,10 +317,10 @@ export default function AdminPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 my-4">
               {/* Vehicles Section */}
               <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col items-start min-w-0 md:col-span-1 lg:col-span-1">
-                <h4 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+                <h4 className="text-sm font-semibold text-gray-700  dark:text-gray-900 mb-2 text-center w-full">
                   Vehicles
                 </h4>
-                <div className="flex justify-between items-center text-sm w-full">
+                <div className="flex justify-between items-center text-sm w-full dark:text-gray-900">
                   <div className="flex flex-col items-center">
                     <div className="flex items-center">
                       <span className="text-xl mr-1">↓</span>
@@ -339,45 +339,45 @@ export default function AdminPage() {
               </div>
 
               {/* Grains Section */}
-              <div className="bg-yellow-100 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
+              <div className="bg-yellow-100  rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
                 <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
                   Grains
                 </h5>
                 <div className="flex flex-col md:flex-row justify-center items-center gap-3 w-full">
                   <div className="bg-orange-200 rounded-md p-2 flex-1 text-center w-full">
-                    <span className="text-xs font-semibold text-gray-700 block">Unloading</span>
-                    <span className="font-bold text-sm block">50MT | 1000 Bora</span>
+                    <span className="text-xs font-semibold text-gray-700  block">Unloading</span>
+                    <span className="font-bold text-sm block dark:text-gray-900">50MT | 1000 Bora</span>
                   </div>
                   <div className="bg-green-200 rounded-md p-2 flex-1 text-center w-full">
                     <span className="text-xs font-semibold text-gray-700 block">Loading</span>
-                    <span className="font-bold text-sm block">50 MT | 1000 Bora</span>
+                    <span className="font-bold text-sm block dark:text-gray-900">50 MT | 1000 Bora</span>
                   </div>
                 </div>
               </div>
 
               {/* Operational Efficiency Section */}
-              <div className="bg-gray-100 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
-                <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+              <div className="bg-gray-100 dark:bg-gray-400 dark:text-gray-900 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
+                <h5 className="text-sm font-semibold text-gray-700  mb-2 text-center w-full">
                   Operational Efficiency
                 </h5>
                 <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
-                  <div className="flex flex-1 items-center justify-center bg-white border border-gray-200 rounded-md p-3 text-center">
+                  <div className="flex flex-1 items-center justify-center bg-white dark:bg-gray-900 border border-gray-200 rounded-md p-3 text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <h6 className="text-xs font-semibold text-gray-700">Average Entry/Exit</h6>
-                      <span className="font-bold text-lg">2.5 Hrs</span>
+                      <h6 className="text-xs font-semibold text-gray-700 dark:text-white">Average Entry/Exit</h6>
+                      <span className="font-bold text-lg dark:text-white">2.5 Hrs</span>
                     </div>
                   </div>
-                  <div className="bg-white border border-gray-200 rounded-md p-3 flex flex-1 flex-col">
-                    <h6 className="text-xs font-semibold text-gray-700 text-center mb-1">
+                  <div className="bg-white dark:bg-gray-900 dark:text-white border border-gray-200 rounded-md p-3 flex flex-1 flex-col">
+                    <h6 className="text-xs font-semibold text-gray-700 text-center mb-1 dark:text-white">
                       Vehicles
                     </h6>
                     <div className="flex justify-around items-center h-full">
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1">Loading</span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">Loading</span>
                         <span className="font-bold text-sm">1.5 Hrs</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1">Unloading</span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">Unloading</span>
                         <span className="font-bold text-sm">2 Hrs</span>
                       </div>
                     </div>
@@ -408,68 +408,68 @@ export default function AdminPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 my-4">
               {/* Vehicles Section */}
-              <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col items-start min-w-0 md:col-span-1 lg:col-span-1">
-                <h4 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+               <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col items-start min-w-0 md:col-span-1 lg:col-span-1">
+                <h4 className="text-sm font-semibold text-gray-700  dark:text-gray-900 mb-2 text-center w-full">
                   Vehicles
                 </h4>
-                <div className="flex justify-between items-center text-sm w-full">
+                <div className="flex justify-between items-center text-sm w-full dark:text-gray-900">
                   <div className="flex flex-col items-center">
                     <div className="flex items-center">
                       <span className="text-xl mr-1">↓</span>
                       <span className="font-semibold">Entry</span>
                     </div>
-                    <span className="text-xl font-bold">40</span>
+                    <span className="text-xl font-bold">2</span>
                   </div>
                   <div className="flex flex-col items-center">
                     <div className="flex items-center">
                       <span className="text-xl mr-1">↑</span>
                       <span className="font-semibold">Exit</span>
                     </div>
-                    <span className="text-xl font-bold">38</span>
+                    <span className="text-xl font-bold">1</span>
                   </div>
                 </div>
               </div>
 
               {/* Grains Section */}
-              <div className="bg-yellow-100 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
+              <div className="bg-yellow-100  rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
                 <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
                   Grains
                 </h5>
                 <div className="flex flex-col md:flex-row justify-center items-center gap-3 w-full">
                   <div className="bg-orange-200 rounded-md p-2 flex-1 text-center w-full">
-                    <span className="text-xs font-semibold text-gray-700 block">Unloading</span>
-                    <span className="font-bold text-sm block">50MT | 1000 Bora</span>
+                    <span className="text-xs font-semibold text-gray-700  block">Unloading</span>
+                    <span className="font-bold text-sm block dark:text-gray-900">50MT | 1000 Bora</span>
                   </div>
                   <div className="bg-green-200 rounded-md p-2 flex-1 text-center w-full">
                     <span className="text-xs font-semibold text-gray-700 block">Loading</span>
-                    <span className="font-bold text-sm block">50 MT | 1000 Bora</span>
+                    <span className="font-bold text-sm block dark:text-gray-900">50 MT | 1000 Bora</span>
                   </div>
                 </div>
               </div>
 
               {/* Operational Efficiency Section */}
-              <div className="bg-gray-100 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
-                <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+              <div className="bg-gray-100 dark:bg-gray-400 dark:text-gray-900 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
+                <h5 className="text-sm font-semibold text-gray-700  mb-2 text-center w-full">
                   Operational Efficiency
                 </h5>
                 <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
-                  <div className="flex flex-1 items-center justify-center bg-white border border-gray-200 rounded-md p-3 text-center">
+                  <div className="flex flex-1 items-center justify-center bg-white dark:bg-gray-900 border border-gray-200 rounded-md p-3 text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <h6 className="text-xs font-semibold text-gray-700">Average Entry/Exit</h6>
-                      <span className="font-bold text-lg">2.5 Hrs</span>
+                      <h6 className="text-xs font-semibold text-gray-700 dark:text-white">Average Entry/Exit</h6>
+                      <span className="font-bold text-lg dark:text-white">2.5 Hrs</span>
                     </div>
                   </div>
-                  <div className="bg-white border border-gray-200 rounded-md p-3 flex flex-1 flex-col">
-                    <h6 className="text-xs font-semibold text-gray-700 text-center mb-1">
+                  <div className="bg-white dark:bg-gray-900 dark:text-white border border-gray-200 rounded-md p-3 flex flex-1 flex-col">
+                    <h6 className="text-xs font-semibold text-gray-700 text-center mb-1 dark:text-white">
                       Vehicles
                     </h6>
                     <div className="flex justify-around items-center h-full">
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1">Loading</span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">Loading</span>
                         <span className="font-bold text-sm">1.5 Hrs</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1">Unloading</span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">Unloading</span>
                         <span className="font-bold text-sm">2 Hrs</span>
                       </div>
                     </div>
@@ -501,67 +501,67 @@ export default function AdminPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 my-4">
               {/* Vehicles Section */}
               <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col items-start min-w-0 md:col-span-1 lg:col-span-1">
-                <h4 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+                <h4 className="text-sm font-semibold text-gray-700  dark:text-gray-900 mb-2 text-center w-full">
                   Vehicles
                 </h4>
-                <div className="flex justify-between items-center text-sm w-full">
+                <div className="flex justify-between items-center text-sm w-full dark:text-gray-900">
                   <div className="flex flex-col items-center">
                     <div className="flex items-center">
                       <span className="text-xl mr-1">↓</span>
                       <span className="font-semibold">Entry</span>
                     </div>
-                    <span className="text-xl font-bold">400</span>
+                    <span className="text-xl font-bold">2</span>
                   </div>
                   <div className="flex flex-col items-center">
                     <div className="flex items-center">
                       <span className="text-xl mr-1">↑</span>
                       <span className="font-semibold">Exit</span>
                     </div>
-                    <span className="text-xl font-bold">379</span>
+                    <span className="text-xl font-bold">1</span>
                   </div>
                 </div>
               </div>
 
               {/* Grains Section */}
-              <div className="bg-yellow-100 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
+              <div className="bg-yellow-100  rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
                 <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
                   Grains
                 </h5>
                 <div className="flex flex-col md:flex-row justify-center items-center gap-3 w-full">
                   <div className="bg-orange-200 rounded-md p-2 flex-1 text-center w-full">
-                    <span className="text-xs font-semibold text-gray-700 block">Unloading</span>
-                    <span className="font-bold text-sm block">500MT | 10000 Bora</span>
+                    <span className="text-xs font-semibold text-gray-700  block">Unloading</span>
+                    <span className="font-bold text-sm block dark:text-gray-900">50MT | 1000 Bora</span>
                   </div>
                   <div className="bg-green-200 rounded-md p-2 flex-1 text-center w-full">
                     <span className="text-xs font-semibold text-gray-700 block">Loading</span>
-                    <span className="font-bold text-sm block">500 MT | 10000 Bora</span>
+                    <span className="font-bold text-sm block dark:text-gray-900">50 MT | 1000 Bora</span>
                   </div>
                 </div>
               </div>
 
               {/* Operational Efficiency Section */}
-              <div className="bg-gray-100 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
-                <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
+              <div className="bg-gray-100 dark:bg-gray-400 dark:text-gray-900 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
+                <h5 className="text-sm font-semibold text-gray-700  mb-2 text-center w-full">
                   Operational Efficiency
                 </h5>
                 <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
-                  <div className="flex flex-1 items-center justify-center bg-white border border-gray-200 rounded-md p-3 text-center">
+                  <div className="flex flex-1 items-center justify-center bg-white dark:bg-gray-900 border border-gray-200 rounded-md p-3 text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <h6 className="text-xs font-semibold text-gray-700">Average Entry/Exit</h6>
-                      <span className="font-bold text-lg">2.5 Hrs</span>
+                      <h6 className="text-xs font-semibold text-gray-700 dark:text-white">Average Entry/Exit</h6>
+                      <span className="font-bold text-lg dark:text-white">2.5 Hrs</span>
                     </div>
                   </div>
-                  <div className="bg-white border border-gray-200 rounded-md p-3 flex flex-1 flex-col">
-                    <h6 className="text-xs font-semibold text-gray-700 text-center mb-1">
+                  <div className="bg-white dark:bg-gray-900 dark:text-white border border-gray-200 rounded-md p-3 flex flex-1 flex-col">
+                    <h6 className="text-xs font-semibold text-gray-700 text-center mb-1 dark:text-white">
                       Vehicles
                     </h6>
                     <div className="flex justify-around items-center h-full">
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1">Loading</span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">Loading</span>
                         <span className="font-bold text-sm">1.5 Hrs</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1">Unloading</span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">Unloading</span>
                         <span className="font-bold text-sm">2 Hrs</span>
                       </div>
                     </div>
@@ -573,35 +573,35 @@ export default function AdminPage() {
         </div>
 
         {/* Alert Container */}
-        <div className="w-full border bg-white border-gray-300 rounded-md p-4 my-2">
+        <div className="w-full border bg-white dark:bg-gray-900 dark:text-white border-gray-300 rounded-md p-4 my-2">
           {/* Header */}
-          <div className="flex items-center justify-between mb-4">
-            <h4 className="text-lg font-semibold text-gray-800">Recent Alerts (2)</h4>
+          <div className="flex items-center justify-between mb-4 ">
+            <h4 className="text-lg font-semibold text-gray-800 dark:text-white">Recent Alerts (2)</h4>
 
             {/* Priority Legend */}
             <div className="flex items-center gap-4">
-              <span className="text-sm font-medium text-gray-600">Priority</span>
+              <span className="text-sm font-medium text-gray-600 dark:text-white">Priority</span>
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 bg-red-300 rounded"></div>
-                <span className="text-xs text-gray-600">High</span>
+                <span className="text-xs text-gray-600 dark:text-white">High</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 bg-red-100 rounded"></div>
-                <span className="text-xs text-gray-600">Medium</span>
+                <span className="text-xs text-gray-600 dark:text-white">Medium</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 bg-gray-100 rounded"></div>
-                <span className="text-xs text-gray-600">Normal</span>
+                <span className="text-xs text-gray-600 dark:text-white">Normal</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 bg-yellow-100 rounded"></div>
-                <span className="text-xs text-gray-600">Low</span>
+                <span className="text-xs text-gray-600 dark:text-white">Low</span>
               </div>
             </div>
           </div>
 
           {/* Table Container */}
-          <div className="bg-white">
+          <div className="bg-white dark:bg-gray-900">
             {/* Table Header */}
             <div className="bg-gray-200 my-2 border border-gray-300 rounded-md">
               <div className="grid grid-cols-7 gap-4 p-4">
@@ -638,14 +638,14 @@ export default function AdminPage() {
         </div>
 
         {/* Live Camera Feeds Container */}
-        <div className="w-full border bg-white border-gray-300 rounded-md p-4 my-2">
+        <div className="w-full border bg-white dark:bg-gray-900 border-gray-300 rounded-md p-4 my-2">
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
             <div>
-              <h4 className="text-lg font-semibold text-gray-800">
+              <h4 className="text-lg font-semibold text-gray-800 dark:text-white">
                 Live Camera Feeds from different warehouses with Recent Events
               </h4>
-              <p className="text-sm text-gray-600">Last 15 Mins Records found</p>
+              <p className="text-sm text-gray-600 dark:text-white">Last 15 Mins Records found</p>
             </div>
 
             {/* Duration Selector */}
@@ -685,8 +685,8 @@ export default function AdminPage() {
                 </div>
 
                 {/* Camera Label */}
-                <div className="p-3">
-                  <h6 className="text-sm font-semibold text-gray-800">
+                <div className="p-3 dark:bg-gray-900 ">
+                  <h6 className="text-sm font-semibold text-gray-800 dark:text-white">
                     {camera.warehouse} - {camera.camera}
                   </h6>
                 </div>
@@ -708,14 +708,14 @@ export default function AdminPage() {
             centered
           >
             {selectedCamera && (
-              <div className="p-4">
-                <video controls className="w-full rounded-md mb-4" key={selectedCamera.id}>
+              <div className="p-4  ">
+                <video controls className="w-full rounded-md mb-4 " key={selectedCamera.id}>
                   <source src={selectedCamera.videoURL} type="video/mp4" />
                   Your browser does not support the video tag.
                 </video>
-                <div className="flex justify-between">
+                <div className="flex justify-between ">
                   <p>
-                    <span className="font-semibold">Warehouse:</span> {selectedCamera.warehouse}
+                    <span className="font-semibold ">Warehouse:</span> {selectedCamera.warehouse}
                   </p>
                   <p>
                     <span className="font-semibold">Camera:</span> {selectedCamera.camera}
