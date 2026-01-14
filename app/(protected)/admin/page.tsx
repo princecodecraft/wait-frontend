@@ -156,7 +156,7 @@ export default function AdminPage() {
       thumbnail:
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam3&mp4=flac',
-    }
+    },
   ];
 
   return (
@@ -308,11 +308,15 @@ export default function AdminPage() {
                 <div className="flex flex-col md:flex-row justify-center items-center gap-3 w-full">
                   <div className="bg-orange-200 rounded-md p-2 flex-1 text-center w-full">
                     <span className="text-xs font-semibold text-gray-700  block">Unloading</span>
-                    <span className="font-bold text-sm block dark:text-gray-900">50MT | 1000 Bora</span>
+                    <span className="font-bold text-sm block dark:text-gray-900">
+                      50MT | 1000 Bora
+                    </span>
                   </div>
                   <div className="bg-green-200 rounded-md p-2 flex-1 text-center w-full">
                     <span className="text-xs font-semibold text-gray-700 block">Loading</span>
-                    <span className="font-bold text-sm block dark:text-gray-900">50 MT | 1000 Bora</span>
+                    <span className="font-bold text-sm block dark:text-gray-900">
+                      50 MT | 1000 Bora
+                    </span>
                   </div>
                 </div>
               </div>
@@ -325,7 +329,9 @@ export default function AdminPage() {
                 <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
                   <div className="flex flex-1 items-center justify-center bg-white dark:bg-gray-900 border border-gray-200 rounded-md p-3 text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <h6 className="text-xs font-semibold text-gray-700 dark:text-white">Average Entry/Exit</h6>
+                      <h6 className="text-xs font-semibold text-gray-700 dark:text-white">
+                        Average Entry/Exit
+                      </h6>
                       <span className="font-bold text-lg dark:text-white">2.5 Hrs</span>
                     </div>
                   </div>
@@ -335,11 +341,15 @@ export default function AdminPage() {
                     </h6>
                     <div className="flex justify-around items-center h-full">
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">Loading</span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">
+                          Loading
+                        </span>
                         <span className="font-bold text-sm">1.5 Hrs</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">Unloading</span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">
+                          Unloading
+                        </span>
                         <span className="font-bold text-sm">2 Hrs</span>
                       </div>
                     </div>
@@ -370,7 +380,7 @@ export default function AdminPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 my-4">
               {/* Vehicles Section */}
-               <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col items-start min-w-0 md:col-span-1 lg:col-span-1">
+              <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col items-start min-w-0 md:col-span-1 lg:col-span-1">
                 <h4 className="text-sm font-semibold text-gray-700  dark:text-gray-900 mb-2 text-center w-full">
                   Vehicles
                 </h4>
@@ -400,11 +410,15 @@ export default function AdminPage() {
                 <div className="flex flex-col md:flex-row justify-center items-center gap-3 w-full">
                   <div className="bg-orange-200 rounded-md p-2 flex-1 text-center w-full">
                     <span className="text-xs font-semibold text-gray-700  block">Unloading</span>
-                    <span className="font-bold text-sm block dark:text-gray-900">50MT | 1000 Bora</span>
+                    <span className="font-bold text-sm block dark:text-gray-900">
+                      50MT | 1000 Bora
+                    </span>
                   </div>
                   <div className="bg-green-200 rounded-md p-2 flex-1 text-center w-full">
                     <span className="text-xs font-semibold text-gray-700 block">Loading</span>
-                    <span className="font-bold text-sm block dark:text-gray-900">50 MT | 1000 Bora</span>
+                    <span className="font-bold text-sm block dark:text-gray-900">
+                      50 MT | 1000 Bora
+                    </span>
                   </div>
                 </div>
               </div>
@@ -417,7 +431,9 @@ export default function AdminPage() {
                 <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
                   <div className="flex flex-1 items-center justify-center bg-white dark:bg-gray-900 border border-gray-200 rounded-md p-3 text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <h6 className="text-xs font-semibold text-gray-700 dark:text-white">Average Entry/Exit</h6>
+                      <h6 className="text-xs font-semibold text-gray-700 dark:text-white">
+                        Average Entry/Exit
+                      </h6>
                       <span className="font-bold text-lg dark:text-white">2.5 Hrs</span>
                     </div>
                   </div>
@@ -427,11 +443,15 @@ export default function AdminPage() {
                     </h6>
                     <div className="flex justify-around items-center h-full">
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">Loading</span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">
+                          Loading
+                        </span>
                         <span className="font-bold text-sm">1.5 Hrs</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">Unloading</span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">
+                          Unloading
+                        </span>
                         <span className="font-bold text-sm">2 Hrs</span>
                       </div>
                     </div>
@@ -492,11 +512,15 @@ export default function AdminPage() {
                 <div className="flex flex-col md:flex-row justify-center items-center gap-3 w-full">
                   <div className="bg-orange-200 rounded-md p-2 flex-1 text-center w-full">
                     <span className="text-xs font-semibold text-gray-700  block">Unloading</span>
-                    <span className="font-bold text-sm block dark:text-gray-900">50MT | 1000 Bora</span>
+                    <span className="font-bold text-sm block dark:text-gray-900">
+                      50MT | 1000 Bora
+                    </span>
                   </div>
                   <div className="bg-green-200 rounded-md p-2 flex-1 text-center w-full">
                     <span className="text-xs font-semibold text-gray-700 block">Loading</span>
-                    <span className="font-bold text-sm block dark:text-gray-900">50 MT | 1000 Bora</span>
+                    <span className="font-bold text-sm block dark:text-gray-900">
+                      50 MT | 1000 Bora
+                    </span>
                   </div>
                 </div>
               </div>
@@ -509,7 +533,9 @@ export default function AdminPage() {
                 <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
                   <div className="flex flex-1 items-center justify-center bg-white dark:bg-gray-900 border border-gray-200 rounded-md p-3 text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <h6 className="text-xs font-semibold text-gray-700 dark:text-white">Average Entry/Exit</h6>
+                      <h6 className="text-xs font-semibold text-gray-700 dark:text-white">
+                        Average Entry/Exit
+                      </h6>
                       <span className="font-bold text-lg dark:text-white">2.5 Hrs</span>
                     </div>
                   </div>
@@ -519,11 +545,15 @@ export default function AdminPage() {
                     </h6>
                     <div className="flex justify-around items-center h-full">
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">Loading</span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">
+                          Loading
+                        </span>
                         <span className="font-bold text-sm">1.5 Hrs</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">Unloading</span>
+                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">
+                          Unloading
+                        </span>
                         <span className="font-bold text-sm">2 Hrs</span>
                       </div>
                     </div>
@@ -538,7 +568,9 @@ export default function AdminPage() {
         <div className="w-full border bg-white dark:bg-gray-900 dark:text-white border-gray-300 rounded-md p-4 my-2">
           {/* Header */}
           <div className="flex items-center justify-between mb-4 ">
-            <h4 className="text-lg font-semibold text-gray-800 dark:text-white">Recent Alerts (2)</h4>
+            <h4 className="text-lg font-semibold text-gray-800 dark:text-white">
+              Recent Alerts (2)
+            </h4>
 
             {/* Priority Legend */}
             <div className="flex items-center gap-4">

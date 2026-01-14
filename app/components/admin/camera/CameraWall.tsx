@@ -47,8 +47,8 @@ export default function CameraWall({ cameras }: CameraWallProps) {
     setSelectedCamera(null);
   };
   const totalSlots = gridView * gridView;
-const dummyCount = Math.max(0, totalSlots - visibleCameras.length);
-const dummyCameras = Array.from({ length: dummyCount });
+  const dummyCount = Math.max(0, totalSlots - visibleCameras.length);
+  const dummyCameras = Array.from({ length: dummyCount });
 
   return (
     <div className="w-full border bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 rounded-xl p-4">
@@ -199,10 +199,10 @@ const dummyCameras = Array.from({ length: dummyCount });
             </div>
           );
         })}
-       {dummyCameras.map((_, idx) => (
-  <div
-    key={`dummy-${idx}`}
-    className="
+        {dummyCameras.map((_, idx) => (
+          <div
+            key={`dummy-${idx}`}
+            className="
       group relative rounded-2xl overflow-hidden
       border border-dashed border-gray-300 dark:border-gray-700
       bg-gradient-to-br from-gray-50 to-gray-100
@@ -210,49 +210,43 @@ const dummyCameras = Array.from({ length: dummyCount });
       hover:border-blue-500 hover:shadow-md
       transition
     "
-  >
-    {/* BODY */}
-    <div className="aspect-video flex flex-col items-center justify-center gap-2">
-      <div
-        className="
+          >
+            {/* BODY */}
+            <div className="aspect-video flex flex-col items-center justify-center gap-2">
+              <div
+                className="
           h-12 w-12 rounded-full
           flex items-center justify-center
           bg-blue-50 text-blue-600
           dark:bg-blue-900/30 dark:text-blue-400
         "
-      >
-        <VideoCameraOutlined className="text-xl" />
-      </div>
+              >
+                <VideoCameraOutlined className="text-xl" />
+              </div>
 
-      <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
-        No Camera Connected
-      </span>
+              <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                No Camera Connected
+              </span>
 
-      <span className="text-xs text-gray-400">
-        Slot Available
-      </span>
-    </div>
+              <span className="text-xs text-gray-400">Slot Available</span>
+            </div>
 
-    {/* FOOTER */}
-    <div
-      className="
+            {/* FOOTER */}
+            <div
+              className="
         px-3 py-2 text-xs
         flex items-center justify-between
         bg-white/60 dark:bg-black/30
         backdrop-blur
       "
-    >
-      <span className="italic text-gray-400">
-        Empty Slot
-      </span>
+            >
+              <span className="italic text-gray-400">Empty Slot</span>
 
-      {/* CTA (future ready) */}
-    
-    </div>
-  </div>
-))}
+              {/* CTA (future ready) */}
+            </div>
+          </div>
+        ))}
       </div>
-      
 
       {/* MODAL */}
       {isModalOpen && selectedCamera && (

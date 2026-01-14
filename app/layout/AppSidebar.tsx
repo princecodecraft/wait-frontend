@@ -305,11 +305,7 @@ const AppSidebar: React.FC = () => {
                   <p className="text-xs">State Warehousing Corporation</p>
                 </div>
               </div>
-              <img
-                src="/images/logo/logo-dark.png"
-                alt="Logo"
-                className="hidden  h-8 w-auto"
-              />
+              <img src="/images/logo/logo-dark.png" alt="Logo" className="hidden  h-8 w-auto" />
             </>
           ) : (
             <Image src="/images/logo/wb-logo.png" alt="Logo" width={32} height={32} />

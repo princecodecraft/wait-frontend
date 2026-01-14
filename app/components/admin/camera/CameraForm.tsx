@@ -20,7 +20,7 @@ import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
 import { DEVICE_TYPE_CONFIG_FIELDS } from '@/types/camera.types';
 import NvrConnectModal from './NvrConnectModal';
-import dataCamera from "@/../dataCamera.json"
+import dataCamera from '@/../dataCamera.json';
 
 type Mode = 'create' | 'update';
 
@@ -238,18 +238,18 @@ const CameraForm = ({ mode, device }: Props) => {
             placeholder="Select device type"
           />
           {formik.values.deviceType === 'camera' && (
-  <div className="md:col-span-2 flex justify-end">
-    <Button
-      type="dashed"
-      onClick={() => {
-        setCameraMode('nvr');
-        setIsNvrModalOpen(true);
-      }}
-    >
-      Fetch Cameras from NVR
-    </Button>
-  </div>
-)}
+            <div className="md:col-span-2 flex justify-end">
+              <Button
+                type="dashed"
+                onClick={() => {
+                  setCameraMode('nvr');
+                  setIsNvrModalOpen(true);
+                }}
+              >
+                Fetch Cameras from NVR
+              </Button>
+            </div>
+          )}
 
           {/* OTHER FIELDS gated */}
           <TextInput
@@ -342,10 +342,9 @@ const CameraForm = ({ mode, device }: Props) => {
               {mode === 'create' ? 'Create Device' : 'Save Changes'}
             </Button>
           </div>
-  
         </Form>
       </FormikProvider>
-        <NvrConnectModal
+      <NvrConnectModal
         open={isNvrModalOpen}
         onClose={() => setIsNvrModalOpen(false)}
         onBulkAdd={payload => {

@@ -32,17 +32,12 @@ interface NvrCamera {
   firmware: string;
 }
 
-const NvrConnectModal = ({
-  open,
-  onClose,
-  onBulkAdd,
-}: NvrConnectModalProps) => {
+const NvrConnectModal = ({ open, onClose, onBulkAdd }: NvrConnectModalProps) => {
   const [nvrCameras, setNvrCameras] = useState<NvrCamera[]>([]);
   const [selected, setSelected] = useState<NvrCamera[]>([]);
 
   const validationSchema = useMemo(() => {
-    const ipv4Regex =
-      /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.|$)){4}$/;
+    const ipv4Regex = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.|$)){4}$/;
 
     return Yup.object({
       nvr_ip: Yup.string().required().matches(ipv4Regex),
@@ -66,18 +61,9 @@ const NvrConnectModal = ({
   });
 
   return (
-    <Modal
-      open={open}
-      onCancel={onClose}
-      footer={null}
-      centered
-      width={900}
-      title="Connect NVR"
-    >
+    <Modal open={open} onCancel={onClose} footer={null} centered width={900} title="Connect NVR">
       <div
-        className={`grid gap-6 ${
-          nvrCameras.length > 0 ? 'grid-cols-2' : 'grid-cols-1'
-        }`}
+        className={`grid gap-6 ${nvrCameras.length > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}
         style={{ height: '420px' }}
       >
         <FormikProvider value={formik}>
@@ -92,21 +78,12 @@ const NvrConnectModal = ({
               <TextInput name="nvr_ip" label="IP Address" required />
               <TextInput name="port" label="Port" type="number" required />
               <TextInput name="username" label="Username" required />
-              <TextInput
-                name="password"
-                label="Password"
-                type="password"
-                required
-              />
+              <TextInput name="password" label="Password" type="password" required />
             </div>
 
             <div className="flex justify-end gap-3">
               <Button onClick={onClose}>Cancel</Button>
-              <Button
-                type="primary"
-                htmlType="submit"
-                disabled={!formik.isValid}
-              >
+              <Button type="primary" htmlType="submit" disabled={!formik.isValid}>
                 Fetch Cameras
               </Button>
             </div>
@@ -114,15 +91,11 @@ const NvrConnectModal = ({
         </FormikProvider>
         {nvrCameras.length > 0 && (
           <div className="border rounded-lg p-4 bg-gray-50 flex flex-col">
-            <h3 className="font-semibold mb-3">
-              Available Cameras
-            </h3>
+            <h3 className="font-semibold mb-3">Available Cameras</h3>
 
             <div className="space-y-2 overflow-y-auto pr-1" style={{ maxHeight: '320px' }}>
               {nvrCameras.map(cam => {
-                const isSelected = selected.some(
-                  s => s.token === cam.token
-                );
+                const isSelected = selected.some(s => s.token === cam.token);
 
                 return (
                   <div
@@ -130,9 +103,7 @@ const NvrConnectModal = ({
                     className="flex items-center justify-between border rounded p-2 bg-white"
                   >
                     <div>
-                      <div className="text-sm font-medium">
-                        {cam.camera_name}
-                      </div>
+                      <div className="text-sm font-medium">{cam.camera_name}</div>
                       <div className="text-xs text-gray-500">
                         Channel {cam.channel} · {cam.manufacturer}
                       </div>
@@ -143,9 +114,7 @@ const NvrConnectModal = ({
                       type={isSelected ? 'primary' : 'default'}
                       onClick={() =>
                         setSelected(prev =>
-                          isSelected
-                            ? prev.filter(x => x.token !== cam.token)
-                            : [...prev, cam]
+                          isSelected ? prev.filter(x => x.token !== cam.token) : [...prev, cam],
                         )
                       }
                     >
