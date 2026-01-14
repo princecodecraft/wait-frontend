@@ -127,7 +127,7 @@ export default function HlsPlayer({ src, onLive, onError, onLatency }: Props) {
       hlsRef.current?.destroy();
       hlsRef.current = null;
     };
-  }, [src, visible, restartKey]);
+  }, [src, visible, restartKey, onLive, onError, onLatency]);
 
   const healthMap = {
     live: { color: 'green', label: 'LIVE' },

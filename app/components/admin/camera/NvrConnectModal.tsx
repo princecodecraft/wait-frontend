@@ -10,6 +10,9 @@ import { StreamingService } from '@/services/streaming/streaming.service';
 import { CameraDeviceService } from '@/services/cameras/camera.service';
 import { useRouter } from 'next/navigation';
 import NvrCameraCard from './NvrCameraCard';
+import { handleApiError } from '@/lib/http/handleApiError';
+import { toasts } from '@/hooks/useToast';
+import { isCanceledError } from '@/lib/error-handler';
 
 const MAX_CAMERAS = 50;
 
@@ -51,33 +54,42 @@ export default function NvrConnectModal({
       password: Yup.string().required(),
     }),
     onSubmit: async values => {
-      if (step === 1) {
-        const res = await NvrService.fetchCameras(values);
-        setCameras(res.cameras || []);
-        setStep(2);
-        return;
+      try {
+        if (step === 1) {
+          const res = await NvrService.fetchCameras(values);
+          setCameras(res.cameras || []);
+          setStep(2);
+          toasts.success('Cameras fetched successfully');
+          return;
+        }
+
+        const payload = cameras
+          .filter(c => selected[c.token])
+          .map(c => ({
+            deviceType: 'camera',
+            deviceName: c.camera_name,
+            deviceCode: `CAM_${warehouseId}_CH${c.channel}`,
+            warehouseId,
+            location: values.meta[c.token].location,
+            description: values.meta[c.token].description,
+            manufacturer: c.manufacturer,
+            model: c.model,
+            firmware: c.firmware,
+            channel: c.channel,
+            token: c.token,
+            isActive: true,
+          }));
+
+        await CameraDeviceService.create(payload);
+        toasts.success('Cameras added successfully');
+        resetAndClose();
+        router.push('/admin/cameras');
+      } catch (error) {
+        if (!isCanceledError(error)) {
+          handleApiError(error, toasts);
+        }
+        toasts.error(step === 1 ? 'Failed to fetch cameras' : 'Failed to add cameras');
       }
-
-      const payload = cameras
-        .filter(c => selected[c.token])
-        .map(c => ({
-          deviceType: 'camera',
-          deviceName: c.camera_name,
-          deviceCode: `CAM_${warehouseId}_CH${c.channel}`,
-          warehouseId,
-          location: values.meta[c.token].location,
-          description: values.meta[c.token].description,
-          manufacturer: c.manufacturer,
-          model: c.model,
-          firmware: c.firmware,
-          channel: c.channel,
-          token: c.token,
-          isActive: true,
-        }));
-
-      await CameraDeviceService.create(payload);
-      resetAndClose();
-      router.push('/admin/cameras');
     },
   });
 
