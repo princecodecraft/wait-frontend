@@ -123,13 +123,13 @@ export default function AdminPage() {
   };
 
   /**
-   * 
+   *
    * https://live.indicsoft.com/cameras/add?name=cameraDemoTwo&rtsp=rtsp%3A%2F%2Fadmin%3AIstpl.25%40115.246.131.14%3A554%2Fcam%2Frealmonitor%3Fchannel%3D1%26subtype%3D0
-   * 
+   *
    * rtsp://admin:Istpl.25@115.246.131.14:554/cam/realmonitor?channel=1&subtype=0
-   * 
+   *
    * https://live.indicsoft.com/cameras/remove/cameraDemo
-   * 
+   *
    */
 
   const cameraData: CameraData[] = [
@@ -141,7 +141,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
     },
-     {
+    {
       id: 2,
       warehouse: 'Warehouse2',
       camera: 'Cam 2',
@@ -149,7 +149,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam2&mp4=flac',
     },
-     {
+    {
       id: 3,
       warehouse: 'Warehouse3',
       camera: 'Cam 3',
@@ -157,7 +157,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam3&mp4=flac',
     },
-     {
+    {
       id: 4,
       warehouse: 'Warehouse4',
       camera: 'Cam 4',
@@ -165,7 +165,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
     },
-     {
+    {
       id: 5,
       warehouse: 'Warehouse5',
       camera: 'Cam 5',
@@ -173,7 +173,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
     },
-     {
+    {
       id: 6,
       warehouse: 'Warehouse6',
       camera: 'Cam 6',
@@ -181,7 +181,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam2&mp4=flac',
     },
-     {
+    {
       id: 7,
       warehouse: 'Warehouse7',
       camera: 'Cam 7',
@@ -189,7 +189,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam3&mp4=flac',
     },
-     {
+    {
       id: 8,
       warehouse: 'Warehouse8',
       camera: 'Cam 8',
@@ -197,7 +197,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
     },
-     {
+    {
       id: 9,
       warehouse: 'Warehouse9',
       camera: 'Cam 9',
@@ -205,7 +205,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
     },
-     {
+    {
       id: 10,
       warehouse: 'Warehouse10',
       camera: 'Cam 10',
@@ -213,7 +213,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam2&mp4=flac',
     },
-     {
+    {
       id: 11,
       warehouse: 'Warehouse11',
       camera: 'Cam 11',
@@ -221,7 +221,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam3&mp4=flac',
     },
-     {
+    {
       id: 12,
       warehouse: 'Warehouse12',
       camera: 'Cam 12',
@@ -229,7 +229,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
     },
-     {
+    {
       id: 13,
       warehouse: 'Warehouse13',
       camera: 'Cam 13',
@@ -237,7 +237,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
     },
-     {
+    {
       id: 14,
       warehouse: 'Warehouse14',
       camera: 'Cam 14',
@@ -245,7 +245,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam2&mp4=flac',
     },
-     {
+    {
       id: 15,
       warehouse: 'Warehouse15',
       camera: 'Cam 15',
@@ -253,7 +253,7 @@ export default function AdminPage() {
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
       videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam3&mp4=flac',
     },
-     {
+    {
       id: 16,
       warehouse: 'Warehouse16',
       camera: 'Cam 16',
@@ -263,16 +263,12 @@ export default function AdminPage() {
     },
   ];
 
-
-
   return (
     <div className="w-full bg-gray-100 rounded-lg p-4">
-      <h2 className="text-center text-xl font-bold my-4">
-        Video.js HLS Test
-      </h2>
-   
+      <h2 className="text-center text-xl font-bold my-4">Video.js HLS Test</h2>
+
       {/* Alert and Notifications */}
-    
+
       <div className="bg-red-100 p-3 rounded-md flex items-center justify-between">
         <h2 className="text-sm">
           <WarningOutlined style={{ fontSize: '20px', color: '#FF0000' }} />{' '}
@@ -708,7 +704,7 @@ export default function AdminPage() {
         </div>
 
         {/* Live Camera Feeds Container */}
-       <CameraWall cameras={cameraData} />
+        <CameraWall cameras={cameraData} />
       </div>
     </div>
   );

@@ -10,12 +10,7 @@ interface Props {
   onLatency?: (ms: number) => void;
 }
 
-export default function HlsPlayer({
-  src,
-  onLive,
-  onError,
-  onLatency,
-}: Props) {
+export default function HlsPlayer({ src, onLive, onError, onLatency }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
 
@@ -29,7 +24,7 @@ export default function HlsPlayer({
       hlsRef.current = null;
     }
 
-    video.muted = true;           // autoplay allow
+    video.muted = true; // autoplay allow
     video.playsInline = true;
     video.autoplay = true;
     video.controls = true;

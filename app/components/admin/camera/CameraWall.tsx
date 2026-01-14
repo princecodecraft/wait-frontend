@@ -49,54 +49,58 @@ export default function CameraWall({ cameras }: CameraWallProps) {
   return (
     <div className="w-full border bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 rounded-xl p-4">
       {/* HEADER */}
-        <div className="
+      <div
+        className="
     mb-6 rounded-2xl border border-gray-200 dark:border-gray-800
     bg-white dark:bg-gray-900 shadow-sm
-  ">
-    <div
-      className="
+  "
+      >
+        <div
+          className="
         flex flex-col gap-4 p-4
         md:flex-row md:items-center md:justify-between
       "
-    >
-      {/* LEFT : TITLE */}
-      <div className="flex flex-col">
-        <h3 className="text-lg md:text-xl font-semibold text-gray-800 dark:text-gray-100">
-          Live Camera Monitoring
-        </h3>
-        <p className="text-xs md:text-sm text-gray-500 dark:text-gray-400">
-          Real-time feeds from warehouses
-        </p>
-      </div>
+        >
+          {/* LEFT : TITLE */}
+          <div className="flex flex-col">
+            <h3 className="text-lg md:text-xl font-semibold text-gray-800 dark:text-gray-100">
+              Live Camera Monitoring
+            </h3>
+            <p className="text-xs md:text-sm text-gray-500 dark:text-gray-400">
+              Real-time feeds from warehouses
+            </p>
+          </div>
 
-      {/* CENTER : COUNT */}
-      <div
-        className="
+          {/* CENTER : COUNT */}
+          <div
+            className="
           self-start md:self-center
           text-xs font-medium
           text-gray-700 dark:text-gray-300
           bg-gray-100 dark:bg-gray-800
           px-3 py-1.5 rounded-full
         "
-      >
-        Showing <span className="font-semibold">{visibleCameras.length}</span> cameras
-      </div>
+          >
+            Showing <span className="font-semibold">{visibleCameras.length}</span> cameras
+          </div>
 
-      {/* RIGHT : CONTROLS */}
-      <div
-        className="
+          {/* RIGHT : CONTROLS */}
+          <div
+            className="
           flex flex-col gap-3 w-full
           sm:flex-row sm:items-center sm:w-auto
         "
-      >
-        {/* GRID SWITCH */}
-        <div className="flex w-full sm:w-auto rounded-lg border overflow-hidden
-          bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-          {[2, 3, 4].map(size => (
-            <button
-              key={size}
-              onClick={() => setGridView(size as 2 | 3 | 4)}
-              className={`
+          >
+            {/* GRID SWITCH */}
+            <div
+              className="flex w-full sm:w-auto rounded-lg border overflow-hidden
+          bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+            >
+              {[2, 3, 4].map(size => (
+                <button
+                  key={size}
+                  onClick={() => setGridView(size as 2 | 3 | 4)}
+                  className={`
                 flex-1 sm:flex-none
                 px-4 py-2 text-sm font-medium transition
                 ${
@@ -105,32 +109,32 @@ export default function CameraWall({ cameras }: CameraWallProps) {
                     : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                 }
               `}
-            >
-              {size}×{size}
-            </button>
-          ))}
-        </div>
+                >
+                  {size}×{size}
+                </button>
+              ))}
+            </div>
 
-        {/* FILTER */}
-        <div className="w-full sm:w-[180px]">
-          <Formik initialValues={{ duration: '' }} onSubmit={() => {}}>
-            <Form>
-              <SelectInput
-                name="duration"
-                label=""
-                options={[
-                  { label: 'Last 15 minutes', value: '15min' },
-                  { label: 'Last 30 minutes', value: '30min' },
-                  { label: 'Last 1 hour', value: '1hour' },
-                  { label: 'Last 2 hours', value: '2hour' },
-                ]}
-              />
-            </Form>
-          </Formik>
+            {/* FILTER */}
+            <div className="w-full sm:w-[180px]">
+              <Formik initialValues={{ duration: '' }} onSubmit={() => {}}>
+                <Form>
+                  <SelectInput
+                    name="duration"
+                    label=""
+                    options={[
+                      { label: 'Last 15 minutes', value: '15min' },
+                      { label: 'Last 30 minutes', value: '30min' },
+                      { label: 'Last 1 hour', value: '1hour' },
+                      { label: 'Last 2 hours', value: '2hour' },
+                    ]}
+                  />
+                </Form>
+              </Formik>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-        </div>
 
       {/* ================= GRID ================= */}
       <div
@@ -194,97 +198,87 @@ export default function CameraWall({ cameras }: CameraWallProps) {
       </div>
 
       {/* MODAL */}
-     {isModalOpen && selectedCamera && (
-  <div className="fixed inset-0 z-50 flex items-center justify-center">
+      {isModalOpen && selectedCamera && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          {/* BACKDROP */}
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={closeModal} />
 
-    {/* BACKDROP */}
-    <div
-      className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-      onClick={closeModal}
-    />
+          {/* MODAL */}
+          <div className="relative z-10 w-full max-w-6xl mx-4 bg-white dark:bg-gray-900 rounded-2xl shadow-xl overflow-hidden">
+            {/* HEADER */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-800">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                  {selectedCamera.camera}
+                </h3>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  {selectedCamera.warehouse}
+                </p>
+              </div>
 
-    {/* MODAL */}
-    <div className="relative z-10 w-full max-w-6xl mx-4 bg-white dark:bg-gray-900 rounded-2xl shadow-xl overflow-hidden">
+              {/* CLOSE */}
+              <button
+                onClick={closeModal}
+                className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+              >
+                ✕
+              </button>
+            </div>
 
-      {/* HEADER */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-800">
-        <div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-            {selectedCamera.camera}
-          </h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {selectedCamera.warehouse}
-          </p>
-        </div>
+            {/* VIDEO BODY */}
+            <div className="p-4">
+              <div className="relative aspect-video bg-black rounded-xl overflow-hidden">
+                {/* LIVE VIDEO */}
+                {isOnline && selectedCamera.videoURL && !streamError && (
+                  <HlsPlayer
+                    key={selectedCamera.id}
+                    src={selectedCamera.videoURL}
+                    onLive={() => setStreamError(false)}
+                    onError={() => setStreamError(true)}
+                    onLatency={ms => setLatency(ms)}
+                  />
+                )}
 
-        {/* CLOSE */}
-        <button
-          onClick={closeModal}
-          className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-        >
-          ✕
-        </button>
-      </div>
+                {/* 🔴 LIVE / OFFLINE BADGE */}
+                <div
+                  className="absolute top-3 left-3 z-10 flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-medium backdrop-blur
+            bg-black/60 text-white"
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      isOnline && !streamError ? 'bg-red-500 animate-pulse' : 'bg-gray-400'
+                    }`}
+                  />
+                  {isOnline && !streamError ? 'LIVE' : 'OFFLINE'}
+                </div>
 
-      {/* VIDEO BODY */}
-      <div className="p-4">
-        <div className="relative aspect-video bg-black rounded-xl overflow-hidden">
+                {/* 📶 LATENCY */}
+                {isOnline && !streamError && latency !== null && (
+                  <div className="absolute top-3 left-[90px] z-10 px-2 py-1 rounded bg-black/60 text-[11px] text-white">
+                    Latency ~ {latency} ms
+                  </div>
+                )}
 
-          {/* LIVE VIDEO */}
-          {isOnline && selectedCamera.videoURL && !streamError && (
-            <HlsPlayer
-              key={selectedCamera.id}
-              src={selectedCamera.videoURL}
-              onLive={() => setStreamError(false)}
-              onError={() => setStreamError(true)}
-              onLatency={ms => setLatency(ms)}
-            />
-          )}
+                {/* 🌐 INTERNET OFF */}
+                {!isOnline && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-white text-sm">
+                    <span>No Internet Connection</span>
+                    <span className="text-xs opacity-70">Please check your network</span>
+                  </div>
+                )}
 
-          {/* 🔴 LIVE / OFFLINE BADGE */}
-          <div className="absolute top-3 left-3 z-10 flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-medium backdrop-blur
-            bg-black/60 text-white">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                isOnline && !streamError
-                  ? 'bg-red-500 animate-pulse'
-                  : 'bg-gray-400'
-              }`}
-            />
-            {isOnline && !streamError ? 'LIVE' : 'OFFLINE'}
+                {/* ❌ STREAM ERROR */}
+                {isOnline && streamError && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-white text-sm">
+                    <span>Stream Disconnected</span>
+                    <span className="text-xs opacity-70">Waiting for camera feed…</span>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-
-          {/* 📶 LATENCY */}
-          {isOnline && !streamError && latency !== null && (
-            <div className="absolute top-3 left-[90px] z-10 px-2 py-1 rounded bg-black/60 text-[11px] text-white">
-              Latency ~ {latency} ms
-            </div>
-          )}
-
-          {/* 🌐 INTERNET OFF */}
-          {!isOnline && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-white text-sm">
-              <span>No Internet Connection</span>
-              <span className="text-xs opacity-70">
-                Please check your network
-              </span>
-            </div>
-          )}
-
-          {/* ❌ STREAM ERROR */}
-          {isOnline && streamError && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-white text-sm">
-              <span>Stream Disconnected</span>
-              <span className="text-xs opacity-70">
-                Waiting for camera feed…
-              </span>
-            </div>
-          )}
         </div>
-      </div>
-    </div>
-  </div>
-)}
+      )}
     </div>
   );
 }

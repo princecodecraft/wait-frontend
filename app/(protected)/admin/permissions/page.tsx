@@ -25,7 +25,6 @@ const PermissionsPage = () => {
   const abortRef = useRef<AbortController | null>(null);
   const mountedRef = useRef(false);
 
-
   const fetchPermissions = useCallback(
     async (pageNo = page, pageSize = limit) => {
       abortRef.current?.abort();
@@ -87,15 +86,7 @@ const PermissionsPage = () => {
         dataIndex: 'action',
         key: 'action',
         render: (v: string) => (
-          <Tag
-            color={
-              v === 'delete'
-                ? 'red'
-                : v === 'write' || v === 'create'
-                ? 'blue'
-                : 'green'
-            }
-          >
+          <Tag color={v === 'delete' ? 'red' : v === 'write' || v === 'create' ? 'blue' : 'green'}>
             {v}
           </Tag>
         ),
@@ -105,9 +96,7 @@ const PermissionsPage = () => {
         dataIndex: 'scope',
         key: 'scope',
         render: (v: string | null) => (
-          <Tag color={v === 'all' ? 'green' : 'orange'}>
-            {v ?? 'all'}
-          </Tag>
+          <Tag color={v === 'all' ? 'green' : 'orange'}>{v ?? 'all'}</Tag>
         ),
       },
       {
@@ -121,12 +110,7 @@ const PermissionsPage = () => {
         key: 'actions',
         width: 120,
         render: (_, record) => (
-          <Button
-            type="primary"
-            onClick={() =>
-              router.push(`/admin/permissions/${record.id}`)
-            }
-          >
+          <Button type="primary" onClick={() => router.push(`/admin/permissions/${record.id}`)}>
             View
           </Button>
         ),
@@ -137,10 +121,7 @@ const PermissionsPage = () => {
 
   return (
     <>
-      <PageBreadCrumb
-        pageTitle="Permissions"
-        breadcrumbs={[{ label: 'Admin', href: '/admin' }]}
-      />
+      <PageBreadCrumb pageTitle="Permissions" breadcrumbs={[{ label: 'Admin', href: '/admin' }]} />
 
       <div className="w-full bg-gray-100 rounded-xl p-4">
         <div className="flex items-center justify-end gap-2 mb-2">
@@ -155,9 +136,7 @@ const PermissionsPage = () => {
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            onClick={() =>
-              router.push('/admin/permissions/form')
-            }
+            onClick={() => router.push('/admin/permissions/form')}
           >
             Add New
           </Button>
