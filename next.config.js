@@ -1,6 +1,6 @@
 module.exports = {
   async headers() {
-    const apiOrigins = ['https://wait-be.indicsoft.com', 'http://localhost:3005'].join(' ');
+    const apiOrigins = ['https://wait-be.indicsoft.com', 'http://localhost:3005','https://stream.indicsoft.com'].join(' ');
 
     const imgOrigins = [
       'https://images.unsplash.com',
@@ -34,6 +34,7 @@ module.exports = {
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",
+              "media-src 'self' blob: https://stream.indicsoft.com",
             ].join('; '),
           },
         ],

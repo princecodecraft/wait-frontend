@@ -5,74 +5,75 @@ import { Button, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useRouter } from 'next/navigation';
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
-import { axiosClient } from '@/lib/http/axiosClient';
-import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
+
+import PageBreadCrumb from '@/components/common/PageBreadCrumb';
+import { Permission, PermissionService } from '@/services/permissions/permission.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
-import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 import { isCanceledError } from '@/lib/error-handler';
 
-type Permission = {
-  id: number;
-  type: string;
-  subject: string;
-  action: string;
-  scope: string | null;
-  permissionKey?: string;
-};
-
-const RolesPage = () => {
+const PermissionsPage = () => {
   const router = useRouter();
 
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [loading, setLoading] = useState(false);
 
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [total, setTotal] = useState(0);
+
   const abortRef = useRef<AbortController | null>(null);
   const mountedRef = useRef(false);
 
-  const fetchPermissions = useCallback(async () => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
 
-    if (mountedRef.current) setLoading(true);
+  const fetchPermissions = useCallback(
+    async (pageNo = page, pageSize = limit) => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
 
-    try {
-      const res = await axiosClient.get(API_ENDPOINTS.PERMISSIONS, {
-        signal: controller.signal,
-        params: {
-          sortBy: 'id',
-          sortDir: 'DESC',
-        },
-      });
+      if (mountedRef.current) setLoading(true);
 
-      if (controller.signal.aborted || !mountedRef.current) return;
+      try {
+        const res = await PermissionService.fetchList(
+          {
+            page: pageNo,
+            limit: pageSize,
+            sortBy: 'id',
+            sortDir: 'DESC',
+          },
+          controller.signal,
+        );
 
-      const list: Permission[] = (res?.data?.data ?? []).map((permission: any) => ({
-        id: Number(permission.id),
-        type: permission.type,
-        subject: permission.subject,
-        action: permission.action,
-        scope: permission.scope,
-        permissionKey: permission.permissionKey,
-      }));
+        if (controller.signal.aborted || !mountedRef.current) return;
 
-      setPermissions(list);
-    } catch (e: any) {
-      if (!isCanceledError(e)) handleApiError(e, toasts, { router });
-    } finally {
-      if (!controller.signal.aborted && mountedRef.current) setLoading(false);
-    }
-  }, [router]);
+        setPermissions(res.data);
+        setTotal(res.total);
+        setPage(pageNo);
+        setLimit(pageSize);
+      } catch (e: any) {
+        if (!isCanceledError(e)) {
+          handleApiError(e, toasts, { router });
+        }
+      } finally {
+        if (!controller.signal.aborted && mountedRef.current) {
+          setLoading(false);
+        }
+      }
+    },
+    [page, limit, router],
+  );
 
   useEffect(() => {
     mountedRef.current = true;
-    fetchPermissions();
+    fetchPermissions(1, limit);
+
     return () => {
       mountedRef.current = false;
       abortRef.current?.abort();
     };
-  }, [fetchPermissions]);
+  }, []);
+
   const columns: ColumnsType<Permission> = useMemo(
     () => [
       {
@@ -80,25 +81,33 @@ const RolesPage = () => {
         dataIndex: 'subject',
         key: 'subject',
         render: (v: string) => <span className="font-medium">{v}</span>,
-        sorter: (a, b) => a.subject.localeCompare(b.subject),
       },
       {
         title: 'Action',
         dataIndex: 'action',
         key: 'action',
         render: (v: string) => (
-          <Tag color={v === 'delete' ? 'red' : v === 'write' || v === 'create' ? 'blue' : 'green'}>
+          <Tag
+            color={
+              v === 'delete'
+                ? 'red'
+                : v === 'write' || v === 'create'
+                ? 'blue'
+                : 'green'
+            }
+          >
             {v}
           </Tag>
         ),
-        sorter: (a, b) => a.action.localeCompare(b.action),
       },
       {
         title: 'Scope',
         dataIndex: 'scope',
         key: 'scope',
         render: (v: string | null) => (
-          <Tag color={v === 'all' ? 'green' : 'orange'}>{v ?? 'all'}</Tag>
+          <Tag color={v === 'all' ? 'green' : 'orange'}>
+            {v ?? 'all'}
+          </Tag>
         ),
       },
       {
@@ -112,8 +121,13 @@ const RolesPage = () => {
         key: 'actions',
         width: 120,
         render: (_, record) => (
-          <Button type="primary" onClick={() => router.push(`/admin/permissions/${record.id}`)}>
-            Edit
+          <Button
+            type="primary"
+            onClick={() =>
+              router.push(`/admin/permissions/${record.id}`)
+            }
+          >
+            View
           </Button>
         ),
       },
@@ -123,16 +137,27 @@ const RolesPage = () => {
 
   return (
     <>
-      <PageBreadCrumb pageTitle="Permissions" breadcrumbs={[{ label: 'Admin', href: '/admin' }]} />
+      <PageBreadCrumb
+        pageTitle="Permissions"
+        breadcrumbs={[{ label: 'Admin', href: '/admin' }]}
+      />
+
       <div className="w-full bg-gray-100 rounded-xl p-4">
-        <div className="flex items-center justify-end gap-2">
-          <Button icon={<ReloadOutlined />} onClick={fetchPermissions} loading={loading}>
+        <div className="flex items-center justify-end gap-2 mb-2">
+          <Button
+            icon={<ReloadOutlined />}
+            onClick={() => fetchPermissions(page, limit)}
+            loading={loading}
+          >
             Refresh
           </Button>
+
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            onClick={() => router.push('/admin/permissions/form')}
+            onClick={() =>
+              router.push('/admin/permissions/form')
+            }
           >
             Add New
           </Button>
@@ -143,13 +168,19 @@ const RolesPage = () => {
           dataSource={permissions}
           rowKey="id"
           loading={loading}
-          pagination={false}
-          className="mt-2"
           scroll={{ x: true }}
+          pagination={{
+            current: page,
+            pageSize: limit,
+            total,
+            showSizeChanger: true,
+            pageSizeOptions: [10, 20, 50, 100],
+            onChange: (p, ps) => fetchPermissions(p, ps),
+          }}
         />
       </div>
     </>
   );
 };
 
-export default RolesPage;
+export default PermissionsPage;

@@ -1,10 +1,9 @@
 'use client';
 
-import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 import { WarningOutlined, CloseOutlined, LinkOutlined } from '@ant-design/icons';
 import { Formik, Form } from 'formik';
 import SelectInput from '@/components/common/form/SelectInput';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   Chart,
   BarController,
@@ -14,11 +13,13 @@ import {
   Legend,
   Tooltip,
 } from 'chart.js';
-import { DatePicker, Modal } from 'antd';
+import { DatePicker } from 'antd';
+import CameraWall from '@/components/admin/camera/CameraWall';
 
 export default function AdminPage() {
   Chart.register(BarController, BarElement, CategoryScale, LinearScale, Legend, Tooltip);
   const chartRef = useRef<HTMLCanvasElement>(null);
+
   useEffect(() => {
     const ctx = chartRef.current?.getContext('2d');
     if (!ctx) return;
@@ -121,6 +122,16 @@ export default function AdminPage() {
     }
   };
 
+  /**
+   * 
+   * https://live.indicsoft.com/cameras/add?name=cameraDemoTwo&rtsp=rtsp%3A%2F%2Fadmin%3AIstpl.25%40115.246.131.14%3A554%2Fcam%2Frealmonitor%3Fchannel%3D1%26subtype%3D0
+   * 
+   * rtsp://admin:Istpl.25@115.246.131.14:554/cam/realmonitor?channel=1&subtype=0
+   * 
+   * https://live.indicsoft.com/cameras/remove/cameraDemo
+   * 
+   */
+
   const cameraData: CameraData[] = [
     {
       id: 1,
@@ -128,81 +139,140 @@ export default function AdminPage() {
       camera: 'Cam 1',
       thumbnail:
         'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
-      videoURL: 'https://youtu.be/cNPrGBh7CI8',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
     },
-    {
+     {
       id: 2,
-      warehouse: 'Warehouse4',
-      camera: 'Cam 4',
-      thumbnail:
-        'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?w=400&h=250&fit=crop',
-      videoURL: 'https://youtu.be/cNPrGBh7CI8',
-    },
-    {
-      id: 3,
-      warehouse: 'Warehouse4',
-      camera: 'Cam 5',
-      thumbnail:
-        'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=250&fit=crop',
-      videoURL: 'https://youtu.be/cNPrGBh7CI8',
-    },
-    {
-      id: 4,
-      warehouse: 'Warehouse2',
-      camera: 'Cam 1',
-      thumbnail:
-        'https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=400&h=250&fit=crop',
-      videoURL: 'https://youtu.be/cNPrGBh7CI8',
-    },
-    {
-      id: 5,
-      warehouse: 'Warehouse2',
-      camera: 'Cam 1',
-      thumbnail:
-        'https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=400&h=250&fit=crop',
-      videoURL: 'https://youtu.be/cNPrGBh7CI8',
-    },
-    {
-      id: 6,
-      warehouse: 'Warehouse2',
-      camera: 'Cam 6',
-      thumbnail:
-        'https://images.unsplash.com/photo-1591768793355-74d04bb6608f?w=400&h=250&fit=crop',
-      videoURL: 'https://youtu.be/cNPrGBh7CI8',
-    },
-    {
-      id: 7,
       warehouse: 'Warehouse2',
       camera: 'Cam 2',
-      thumbnail: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=250&fit=crop',
-      videoURL: 'https://youtu.be/cNPrGBh7CI8',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam2&mp4=flac',
     },
-    {
-      id: 8,
-      warehouse: 'Warehouse2',
+     {
+      id: 3,
+      warehouse: 'Warehouse3',
+      camera: 'Cam 3',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam3&mp4=flac',
+    },
+     {
+      id: 4,
+      warehouse: 'Warehouse4',
       camera: 'Cam 4',
       thumbnail:
-        'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=400&h=250&fit=crop',
-      videoURL: 'https://youtu.be/cNPrGBh7CI8',
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
+    },
+     {
+      id: 5,
+      warehouse: 'Warehouse5',
+      camera: 'Cam 5',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
+    },
+     {
+      id: 6,
+      warehouse: 'Warehouse6',
+      camera: 'Cam 6',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam2&mp4=flac',
+    },
+     {
+      id: 7,
+      warehouse: 'Warehouse7',
+      camera: 'Cam 7',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam3&mp4=flac',
+    },
+     {
+      id: 8,
+      warehouse: 'Warehouse8',
+      camera: 'Cam 8',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
+    },
+     {
+      id: 9,
+      warehouse: 'Warehouse9',
+      camera: 'Cam 9',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
+    },
+     {
+      id: 10,
+      warehouse: 'Warehouse10',
+      camera: 'Cam 10',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam2&mp4=flac',
+    },
+     {
+      id: 11,
+      warehouse: 'Warehouse11',
+      camera: 'Cam 11',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam3&mp4=flac',
+    },
+     {
+      id: 12,
+      warehouse: 'Warehouse12',
+      camera: 'Cam 12',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
+    },
+     {
+      id: 13,
+      warehouse: 'Warehouse13',
+      camera: 'Cam 13',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
+    },
+     {
+      id: 14,
+      warehouse: 'Warehouse14',
+      camera: 'Cam 14',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam2&mp4=flac',
+    },
+     {
+      id: 15,
+      warehouse: 'Warehouse15',
+      camera: 'Cam 15',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam3&mp4=flac',
+    },
+     {
+      id: 16,
+      warehouse: 'Warehouse16',
+      camera: 'Cam 16',
+      thumbnail:
+        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
     },
   ];
 
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [selectedCamera, setSelectedCamera] = useState<CameraData | null>(null);
 
-  const showCameraModal = (camera: CameraData) => {
-    setSelectedCamera(camera);
-    setIsModalOpen(true);
-  };
-
-  const handleModalClose = () => {
-    setIsModalOpen(false);
-    setSelectedCamera(null);
-  };
 
   return (
     <div className="w-full bg-gray-100 rounded-lg p-4">
+      <h2 className="text-center text-xl font-bold my-4">
+        Video.js HLS Test
+      </h2>
+   
       {/* Alert and Notifications */}
+    
       <div className="bg-red-100 p-3 rounded-md flex items-center justify-between">
         <h2 className="text-sm">
           <WarningOutlined style={{ fontSize: '20px', color: '#FF0000' }} />{' '}
@@ -638,93 +708,7 @@ export default function AdminPage() {
         </div>
 
         {/* Live Camera Feeds Container */}
-        <div className="w-full border bg-white border-gray-300 rounded-md p-4 my-2">
-          {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
-            <div>
-              <h4 className="text-lg font-semibold text-gray-800">
-                Live Camera Feeds from different warehouses with Recent Events
-              </h4>
-              <p className="text-sm text-gray-600">Last 15 Mins Records found</p>
-            </div>
-
-            {/* Duration Selector */}
-            <div className="min-w-[200px]">
-              <Formik initialValues={{ duration: '' }} onSubmit={values => console.log(values)}>
-                <Form>
-                  <SelectInput
-                    name="duration"
-                    label=""
-                    options={[
-                      { label: 'Last 15 minutes', value: '15min' },
-                      { label: 'Last 30 minutes', value: '30min' },
-                      { label: 'Last 1 hour', value: '1hour' },
-                      { label: 'Last 2 hours', value: '2hour' },
-                    ]}
-                  />
-                </Form>
-              </Formik>
-            </div>
-          </div>
-
-          {/* Camera Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {cameraData.map((camera: CameraData) => (
-              <div
-                key={camera.id}
-                className="overflow-hidden bg-white hover:shadow-md transition-shadow duration-200 cursor-pointer"
-                onClick={() => showCameraModal(camera)} // Add onClick handler
-              >
-                {/* Camera Image */}
-                <div className="relative">
-                  <img
-                    src={camera.thumbnail}
-                    alt={`${camera.warehouse} ${camera.camera}`}
-                    className="w-full h-48 object-cover"
-                  />
-                </div>
-
-                {/* Camera Label */}
-                <div className="p-3">
-                  <h6 className="text-sm font-semibold text-gray-800">
-                    {camera.warehouse} - {camera.camera}
-                  </h6>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Ant Design Modal */}
-          <Modal
-            title={
-              selectedCamera
-                ? `${selectedCamera.warehouse} - ${selectedCamera.camera}`
-                : 'Camera Details'
-            }
-            open={isModalOpen}
-            onCancel={handleModalClose}
-            footer={null}
-            width={800}
-            centered
-          >
-            {selectedCamera && (
-              <div className="p-4">
-                <video controls className="w-full rounded-md mb-4" key={selectedCamera.id}>
-                  <source src={selectedCamera.videoURL} type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
-                <div className="flex justify-between">
-                  <p>
-                    <span className="font-semibold">Warehouse:</span> {selectedCamera.warehouse}
-                  </p>
-                  <p>
-                    <span className="font-semibold">Camera:</span> {selectedCamera.camera}
-                  </p>
-                </div>
-              </div>
-            )}
-          </Modal>
-        </div>
+       <CameraWall cameras={cameraData} />
       </div>
     </div>
   );

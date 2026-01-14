@@ -1,157 +1,140 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { Button, Input, Select, Card, message } from 'antd';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button, message, Card, Divider, Typography, Tag } from 'antd';
 import { useParams, useRouter } from 'next/navigation';
-import { axiosClient } from '@/lib/http/axiosClient';
-import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
+
+import { PermissionService, Permission } from '@/services/permissions/permission.service';
 import {
   buildPermissionKeyPreview,
   PermissionFormValues,
 } from '@/validations/permission.validator';
 
-const { Option } = Select;
+const { Title, Text } = Typography;
 
 const PermissionDetailsPage = () => {
   const { permissionId } = useParams() as { permissionId: string };
+
   const router = useRouter();
 
-  const [isEdit, setIsEdit] = useState(false);
   const [loading, setLoading] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const [permission, setPermission] = useState({
-    subject: '',
-    action: '',
-    scope: 'all',
-    type: '',
-    permissionKey: '',
-  });
-
-  const [initialPermission, setInitialPermission] = useState<any>(null);
+  const [permission, setPermission] = useState<Permission | null>(null);
 
   useEffect(() => {
     if (!permissionId) return;
 
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     const fetchPermission = async () => {
       try {
         setLoading(true);
-        const res = await axiosClient.get(`${API_ENDPOINTS.PERMISSIONS}/${permissionId}`);
-        const data = res?.data?.data ?? res?.data;
+        const data = await PermissionService.fetchById(permissionId, controller.signal);
         setPermission(data);
-        setInitialPermission(data);
-      } catch {
-        message.error('Failed to load permission');
-        router.back();
+      } catch (e) {
+        if (!controller.signal.aborted) {
+          message.error('Failed to load permission');
+          router.back();
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchPermission();
+
+    return () => controller.abort();
   }, [permissionId, router]);
 
   const permissionKeyPreview = useMemo(() => {
+    if (!permission) return '';
+
     return buildPermissionKeyPreview({
       subject: permission.subject,
       action: permission.action,
-      scope: permission.scope,
+      scope: permission.scope ?? 'all',
     } as PermissionFormValues);
-  }, [permission.subject, permission.action, permission.scope]);
-
-  const handleSave = async () => {
-    try {
-      setLoading(true);
-      await axiosClient.patch(`${API_ENDPOINTS.PERMISSIONS}/${permissionId}`, {
-        subject: permission.subject,
-        action: permission.action,
-        scope: permission.scope ?? 'all',
-      });
-      message.success('Permission updated successfully');
-      setIsEdit(false);
-      router.push('/admin/permissions');
-    } catch {
-      message.error('Update failed');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCancel = () => {
-    setPermission(initialPermission);
-    setIsEdit(false);
-  };
+  }, [permission]);
 
   return (
-    <Card title="Permission Details" loading={loading}>
-      <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium">Permission Type</label>
-            <Input value={permission.type} disabled size="large" />
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium">Scope</label>
-            <Select
-              value={permission.scope ?? 'all'}
-              disabled={!isEdit}
-              size="large"
-              onChange={value => setPermission({ ...permission, scope: value })}
-            >
-              <Option value="all">All</Option>
-              <Option value="own">Own</Option>
-            </Select>
-          </div>
+    <Card
+      loading={loading}
+      className="w-full"
+      styles={{
+        body: {
+          padding: 24,
+        },
+      }}
+    >
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <Title level={4} className="!mb-0">
+            Permission Details
+          </Title>
+          <Text type="secondary">Read-only view of permission configuration</Text>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium">Subject</label>
-            <Input
-              value={permission.subject}
-              disabled={!isEdit}
-              size="large"
-              placeholder="e.g. warehouse | user | route:dashboard"
-              onChange={e => setPermission({ ...permission, subject: e.target.value })}
-            />
-          </div>
+        <Button onClick={() => router.back()}>Back</Button>
+      </div>
 
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium">Action</label>
-            <Input
-              value={permission.action}
-              disabled={!isEdit}
-              size="large"
-              placeholder="e.g. read | write | delete | export"
-              onChange={e => setPermission({ ...permission, action: e.target.value })}
-            />
-          </div>
+      <Divider className="!my-4" />
+
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-x-8 gap-y-6">
+        <div>
+          <Text type="secondary" className="text-xs block mb-1">
+            Permission Type
+          </Text>
+          <Text strong>{permission?.type || '—'}</Text>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium">Permission Key</label>
-          <div className="rounded-md border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-sm break-all">
-            {permissionKeyPreview || '—'}
-          </div>
+        <div>
+          <Text type="secondary" className="text-xs block mb-1">
+            Action
+          </Text>
+          <Tag
+            color={
+              permission?.action === 'delete'
+                ? 'red'
+                : permission?.action === 'write' || permission?.action === 'create'
+                  ? 'blue'
+                  : 'green'
+            }
+          >
+            {permission?.action || '—'}
+          </Tag>
         </div>
 
-        <div className="flex justify-end gap-2 pt-4">
-          {!isEdit && (
-            <Button type="primary" onClick={() => setIsEdit(true)}>
-              Edit
-            </Button>
-          )}
+        <div>
+          <Text type="secondary" className="text-xs block mb-1">
+            Scope
+          </Text>
+          <Tag color={permission?.scope === 'own' ? 'orange' : 'green'}>
+            {permission?.scope ?? 'all'}
+          </Tag>
+        </div>
 
-          {isEdit && (
-            <>
-              <Button type="primary" loading={loading} onClick={handleSave}>
-                Save
-              </Button>
-              <Button onClick={handleCancel}>Cancel</Button>
-            </>
-          )}
+        <div>
+          <Text type="secondary" className="text-xs block mb-1">
+            Subject
+          </Text>
+          <Text>{permission?.subject || '—'}</Text>
+        </div>
+      </div>
 
-          <Button onClick={() => router.back()}>Back</Button>
+      <Divider className="!my-6" />
+
+      <div>
+        <Text type="secondary" className="text-xs block mb-2">
+          Permission Key
+        </Text>
+
+        <div className="bg-gray-100 border border-gray-200 rounded-md px-4 py-3 font-mono text-sm break-all">
+          {permissionKeyPreview || '—'}
         </div>
       </div>
     </Card>
