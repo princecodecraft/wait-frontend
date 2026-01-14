@@ -6,6 +6,7 @@ import { Formik, Form } from 'formik';
 import SelectInput from '@/components/common/form/SelectInput';
 import HlsPlayer from '@/components/admin/camera/HlsPlayer';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { VideoCameraOutlined, PlusOutlined } from '@ant-design/icons';
 
 export interface CameraData {
   id: number;
@@ -29,7 +30,8 @@ export default function CameraWall({ cameras }: CameraWallProps) {
   const isOnline = useOnlineStatus();
 
   useEffect(() => {
-    setMounted(true);
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
   }, []);
 
   const visibleCameras = cameras.slice(0, gridView * gridView);
@@ -45,6 +47,9 @@ export default function CameraWall({ cameras }: CameraWallProps) {
     setIsModalOpen(false);
     setSelectedCamera(null);
   };
+  const totalSlots = gridView * gridView;
+  const dummyCount = Math.max(0, totalSlots - visibleCameras.length);
+  const dummyCameras = Array.from({ length: dummyCount });
 
   return (
     <div className="w-full border bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 rounded-xl p-4">
@@ -154,7 +159,7 @@ export default function CameraWall({ cameras }: CameraWallProps) {
             <div
               key={camera.id}
               onClick={() => isLive && openModal(camera)}
-              className="group relative rounded-2xl overflow-hidden bg-black shadow hover:shadow-xl transition cursor-pointer"
+              className="group relative rounded-2xl overflow-hidden shadow hover:shadow-xl transition cursor-pointer"
             >
               {/* VIDEO */}
               <div className="relative aspect-video bg-black">
@@ -195,6 +200,53 @@ export default function CameraWall({ cameras }: CameraWallProps) {
             </div>
           );
         })}
+        {dummyCameras.map((_, idx) => (
+          <div
+            key={`dummy-${idx}`}
+            className="
+      group relative rounded-2xl overflow-hidden
+      border border-dashed border-gray-300 dark:border-gray-700
+      bg-gradient-to-br from-gray-50 to-gray-100
+      dark:from-gray-800 dark:to-gray-900
+      hover:border-blue-500 hover:shadow-md
+      transition
+    "
+          >
+            {/* BODY */}
+            <div className="aspect-video flex flex-col items-center justify-center gap-2">
+              <div
+                className="
+          h-12 w-12 rounded-full
+          flex items-center justify-center
+          bg-blue-50 text-blue-600
+          dark:bg-blue-900/30 dark:text-blue-400
+        "
+              >
+                <VideoCameraOutlined className="text-xl" />
+              </div>
+
+              <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                No Camera Connected
+              </span>
+
+              <span className="text-xs text-gray-400">Slot Available</span>
+            </div>
+
+            {/* FOOTER */}
+            <div
+              className="
+        px-3 py-2 text-xs
+        flex items-center justify-between
+        bg-white/60 dark:bg-black/30
+        backdrop-blur
+      "
+            >
+              <span className="italic text-gray-400">Empty Slot</span>
+
+              {/* CTA (future ready) */}
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* MODAL */}

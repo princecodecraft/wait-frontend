@@ -67,7 +67,8 @@ export function handleApiError(
 
   const router = opts?.router;
   if (router) {
-    if ((apiErr.status === 401 || apiErr.status === 403) && opts?.redirectOnAuth !== false) {
+    if (apiErr.status === 403 && opts?.redirectOnAuth !== false) {
+      // if ((apiErr.status === 401 || apiErr.status === 403) && opts?.redirectOnAuth !== false) {
       router.push('/unauthorized');
     }
     if (apiErr.status === 0 || apiErr.status === 503 || apiErr.code === 'SERVICE_UNAVAILABLE') {

@@ -8,6 +8,7 @@ import { CameraDeviceService } from '@/services/cameras/camera.service';
 import { CameraDevice, CameraDeviceQuery } from '@/types/camera.types';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
+import { isCanceledError } from '@/lib/error-handler';
 
 const defaultFilters: CameraFilterValues = {
   search: '',
@@ -75,7 +76,7 @@ const CameraList = () => {
         setData(res.data);
         setTotal(res.total);
       } catch (e: any) {
-        if (e?.name !== 'CanceledError' && e?.code !== 'ERR_CANCELED') {
+        if (!isCanceledError(e)) {
           handleApiError(e, toasts);
         }
       } finally {

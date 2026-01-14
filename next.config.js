@@ -4,6 +4,7 @@ module.exports = {
       'https://wait-be.indicsoft.com',
       'http://localhost:3005',
       'https://stream.indicsoft.com',
+      'http://192.168.1.175:3005',
     ].join(' ');
 
     const imgOrigins = [

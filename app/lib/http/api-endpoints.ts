@@ -8,7 +8,7 @@ export const API_ENDPOINTS = {
   //AUTH
   LOGIN: '/auth/login',
   WHO_AM_I: '/auth/whoami',
-  REFRESH: '/auth/refresh',
+  REFRESH: '/auth/refresh-token',
   VERIFY_OTP: '/auth/verify-otp',
 
   // S3 File Upload

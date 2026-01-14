@@ -1,0 +1,160 @@
+{
+  "nvr_ip": "11.125.122.343",
+  "camera_count": 15,
+  "cameras": [
+    {
+      "camera_name": "MediaProfile_Channel1_MainStream",
+      "token": "MediaProfile00000",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554/cam/realmonitor?channel=1&subtype=0&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "1",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+    {
+      "camera_name": "MediaProfile_Channel1_SubStream1",
+      "token": "MediaProfile00001",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554/cam/realmonitor?channel=1&subtype=1&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "1",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+    {
+      "camera_name": "MediaProfile_Channel1_SubStream2",
+      "token": "MediaProfile00002",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554/cam/realmonitor?channel=1&subtype=2&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "1",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+
+    {
+      "camera_name": "MediaProfile_Channel2_MainStream",
+      "token": "MediaProfile00100",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554cam/realmonitor?channel=2&subtype=0&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "2",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+    {
+      "camera_name": "MediaProfile_Channel2_SubStream1",
+      "token": "MediaProfile00101",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554/cam/realmonitor?channel=2&subtype=1&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "2",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+    {
+      "camera_name": "MediaProfile_Channel2_SubStream2",
+      "token": "MediaProfile00102",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554/cam/realmonitor?channel=2&subtype=2&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "2",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+
+    {
+      "camera_name": "MediaProfile_Channel3_MainStream",
+      "token": "MediaProfile00200",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554/cam/realmonitor?channel=3&subtype=0&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "3",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+    {
+      "camera_name": "MediaProfile_Channel3_SubStream1",
+      "token": "MediaProfile00201",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554cam/realmonitor?channel=3&subtype=1&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "3",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+    {
+      "camera_name": "MediaProfile_Channel3_SubStream2",
+      "token": "MediaProfile00202",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554cam/realmonitor?channel=3&subtype=2&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "3",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+
+    {
+      "camera_name": "MediaProfile_Channel4_MainStream",
+      "token": "MediaProfile00300",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554/cam/realmonitor?channel=4&subtype=0&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "4",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+    {
+      "camera_name": "MediaProfile_Channel4_SubStream1",
+      "token": "MediaProfile00301",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554cam/realmonitor?channel=4&subtype=1&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "4",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+    {
+      "camera_name": "MediaProfile_Channel4_SubStream2",
+      "token": "MediaProfile00302",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554/cam/realmonitor?channel=4&subtype=2&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "4",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+
+    {
+      "camera_name": "MediaProfile_Channel5_MainStream",
+      "token": "MediaProfile00400",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554/cam/realmonitor?channel=5&subtype=0&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "5",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+    {
+      "camera_name": "MediaProfile_Channel5_SubStream1",
+      "token": "MediaProfile00401",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554/cam/realmonitor?channel=5&subtype=1&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "5",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    },
+    {
+      "camera_name": "MediaProfile_Channel5_SubStream2",
+      "token": "MediaProfile00402",
+      "rtsp": "rtsp://admin:admin%40123@11.125.122.343:554cam/realmonitor?channel=5&subtype=2&unicast=true&proto=Onvif",
+      "port": "554",
+      "channel": "5",
+      "manufacturer": "CPPLUS",
+      "model": "CP-UNR-4K2162-V2",
+      "firmware": "4.000.00AT002.0, Build Date 2021-09-10"
+    }
+  ]
+}
