@@ -19,6 +19,8 @@ import { Button } from 'antd';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
 import { DEVICE_TYPE_CONFIG_FIELDS } from '@/types/camera.types';
+import NvrConnectModal from './NvrConnectModal';
+import dataCamera from "@/../dataCamera.json"
 
 type Mode = 'create' | 'update';
 
@@ -26,6 +28,8 @@ interface Props {
   mode: Mode;
   device?: CameraDevice | null;
 }
+
+type CameraCreateMode = 'manual' | 'nvr';
 
 interface FormValues {
   deviceName: string | null;
@@ -39,11 +43,24 @@ interface FormValues {
   config: { [key: string]: any };
 } // REMOVED isActive
 
+interface NvrCamera {
+  camera_name: string;
+  token: string;
+  rtsp: string;
+  port: string;
+  channel: string;
+  manufacturer: string;
+  model: string;
+  firmware: string;
+}
+
 const CameraForm = ({ mode, device }: Props) => {
   const router = useRouter();
   const [isEditMode, setIsEditMode] = useState(mode === 'create');
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]); // NEW
   const [warehousesLoading, setWarehousesLoading] = useState(false); // NEW
+  const [cameraMode, setCameraMode] = useState<CameraCreateMode>('manual');
+  const [isNvrModalOpen, setIsNvrModalOpen] = useState(false);
 
   const initialValues: FormValues = useMemo(
     () => ({
@@ -220,6 +237,19 @@ const CameraForm = ({ mode, device }: Props) => {
             searchEnabled
             placeholder="Select device type"
           />
+          {formik.values.deviceType === 'camera' && (
+  <div className="md:col-span-2 flex justify-end">
+    <Button
+      type="dashed"
+      onClick={() => {
+        setCameraMode('nvr');
+        setIsNvrModalOpen(true);
+      }}
+    >
+      Fetch Cameras from NVR
+    </Button>
+  </div>
+)}
 
           {/* OTHER FIELDS gated */}
           <TextInput
@@ -236,7 +266,7 @@ const CameraForm = ({ mode, device }: Props) => {
           />
 
           <div className="md:col-span-2">
-            {isPrereqMet ? (
+            {isPrereqMet && cameraMode === 'manual' ? (
               <div className="space-y-4 mt-6 p-4 border border-gray-300 rounded-lg bg-gray-50">
                 <h3 className="font-semibold text-lg">
                   Configuration for {formik.values.deviceType?.toUpperCase()}
@@ -312,8 +342,17 @@ const CameraForm = ({ mode, device }: Props) => {
               {mode === 'create' ? 'Create Device' : 'Save Changes'}
             </Button>
           </div>
+  
         </Form>
       </FormikProvider>
+        <NvrConnectModal
+        open={isNvrModalOpen}
+        onClose={() => setIsNvrModalOpen(false)}
+        onBulkAdd={payload => {
+          console.log('FINAL BULK PAYLOAD 👉', payload);
+          // 🔜 backend bulk API yahan call hogi
+        }}
+      />
     </div>
   );
 };
