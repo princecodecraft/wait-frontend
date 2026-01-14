@@ -1,5 +1,11 @@
 import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
-import { getAccessToken, getRefreshToken, setAccessToken } from '@/lib/auth-cookies';
+import {
+  clearAuthCookies,
+  getAccessToken,
+  getRefreshToken,
+  setAccessToken,
+  setAuthCookies,
+} from '@/lib/auth-cookies';
 import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
 import { ApiError } from '@/lib/http/response.types';
 import { ENV } from '@/lib/env';
@@ -46,26 +52,39 @@ axiosClient.interceptors.response.use(
     if (!original) return Promise.reject(error);
     const status = error.response?.status;
     const data = error.response?.data as any;
-
+    console.log('Axios response error:', { status, data });
     if (status === 401 && !original._retry) {
       original._retry = true;
       if (!isRefreshing) {
         isRefreshing = true;
         try {
           const rt = getRefreshToken();
+          console.log('Attempting token refresh with refresh token:', rt);
           if (rt) {
             const refreshResp = await axios.post(
               `${baseURL}${API_ENDPOINTS.REFRESH}`,
-              {},
-              { headers: { Authorization: `Bearer ${rt}` } },
+              {
+                refreshToken: rt,
+              },
+              // { headers: { Authorization: `Bearer ${rt}` } },
             );
             const newAccess = refreshResp.data?.data?.accessToken;
+            const newRefresh = refreshResp.data?.data?.refreshToken;
             if (newAccess) {
-              setAccessToken(newAccess);
+              // setAccessToken(newAccess);
+              if (newRefresh) {
+                setAuthCookies(newAccess, newRefresh, true);
+              } else {
+                setAccessToken(newAccess);
+              }
               axiosClient.defaults.headers.common['Authorization'] = `Bearer ${newAccess}`;
               processQueue(null, newAccess);
               return axiosClient(original);
             }
+          } else {
+            clearAuthCookies();
+            // window.location.href = '/login';
+            return Promise.reject(error);
           }
           processQueue(null, null);
         } catch (e) {

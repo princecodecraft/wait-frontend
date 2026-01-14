@@ -53,7 +53,7 @@ export const CameraMapper = ({
           page: 1,
           search: q ?? '',
           warehouseId: warehouseId ?? undefined,
-          isActive: true,
+          onlyActive: true,
         },
         controller.signal,
       );

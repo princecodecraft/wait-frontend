@@ -74,7 +74,7 @@ const TextInput = ({
 
       helpers.setValue(value);
     },
-    [helpers, maxLength, min, max, pattern, type, transform, numberMode],
+    [helpers, maxLength, pattern, type, transform, numberMode],
   );
 
   return (

@@ -20,12 +20,18 @@ export function useAuthUser() {
     setLoading(true);
     try {
       const token = await getAccessToken();
+      if (!token) {
+        console.log('No access token found');
+        reset();
+        return null;
+      }
+      console.log('Fetching WHO_AM_I with token:', token);
       const response = await axiosClient.get(`${API_ENDPOINTS.WHO_AM_I}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-
+      console.log('WHO_AM_I response', response);
       if (response.status === 401) {
         // not logged in or expired and refresh failed
         reset();

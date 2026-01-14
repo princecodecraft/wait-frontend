@@ -30,7 +30,8 @@ export default function CameraWall({ cameras }: CameraWallProps) {
   const isOnline = useOnlineStatus();
 
   useEffect(() => {
-    setMounted(true);
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
   }, []);
 
   const visibleCameras = cameras.slice(0, gridView * gridView);

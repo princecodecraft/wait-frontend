@@ -71,7 +71,7 @@ const PermissionsPage = () => {
       mountedRef.current = false;
       abortRef.current?.abort();
     };
-  }, []);
+  }, [page, fetchPermissions, limit]);
 
   const columns: ColumnsType<Permission> = useMemo(
     () => [

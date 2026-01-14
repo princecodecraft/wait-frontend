@@ -1,159 +1,216 @@
 'use client';
 
-import { Modal, Button } from 'antd';
+import { Modal, Button, Alert, Select, Input } from 'antd';
 import { FormikProvider, Form, useFormik } from 'formik';
 import * as Yup from 'yup';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import TextInput from '@/components/common/form/TextInput';
-import dataCamera from '@/../dataCamera.json';
+import { NvrService } from '@/services/nvr/nvr.service';
+import { StreamingService } from '@/services/streaming/streaming.service';
+import { CameraDeviceService } from '@/services/cameras/camera.service';
+import { useRouter } from 'next/navigation';
+import NvrCameraCard from './NvrCameraCard';
 
-/* ================= TYPES ================= */
+const MAX_CAMERAS = 50;
 
-interface NvrConnectModalProps {
+interface Props {
   open: boolean;
   onClose: () => void;
-  onBulkAdd: (payload: any[]) => void;
+  warehouseId: number;
+  existingCameraCount: number;
 }
 
-interface NvrFormValues {
-  nvr_ip: string;
-  port: number;
-  username: string;
-  password: string;
-}
+export default function NvrConnectModal({
+  open,
+  onClose,
+  warehouseId,
+  existingCameraCount,
+}: Props) {
+  const router = useRouter();
 
-interface NvrCamera {
-  camera_name: string;
-  token: string;
-  rtsp: string;
-  channel: string;
-  manufacturer: string;
-  model: string;
-  firmware: string;
-}
+  const [step, setStep] = useState<1 | 2>(1);
+  const [cameras, setCameras] = useState<any[]>([]);
+  const [selected, setSelected] = useState<Record<string, boolean>>({});
+  const [channelFilter, setChannelFilter] = useState<string | 'all'>('all');
+  const [search, setSearch] = useState('');
 
-const NvrConnectModal = ({ open, onClose, onBulkAdd }: NvrConnectModalProps) => {
-  const [nvrCameras, setNvrCameras] = useState<NvrCamera[]>([]);
-  const [selected, setSelected] = useState<NvrCamera[]>([]);
+  const remaining = MAX_CAMERAS - existingCameraCount;
 
-  const validationSchema = useMemo(() => {
-    const ipv4Regex = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.|$)){4}$/;
-
-    return Yup.object({
-      nvr_ip: Yup.string().required().matches(ipv4Regex),
-      port: Yup.number().required().min(1).max(65535),
-      username: Yup.string().required(),
-      password: Yup.string().required(),
-    });
-  }, []);
-
-  const formik = useFormik<NvrFormValues>({
+  const formik = useFormik({
     initialValues: {
       nvr_ip: '',
       port: 554,
       username: '',
       password: '',
+      meta: {},
     },
-    validationSchema,
-    onSubmit: () => {
-      setNvrCameras(dataCamera.cameras || []);
+    validationSchema: Yup.object({
+      nvr_ip: Yup.string().required(),
+      port: Yup.number().required(),
+      username: Yup.string().required(),
+      password: Yup.string().required(),
+    }),
+    onSubmit: async values => {
+      if (step === 1) {
+        const res = await NvrService.fetchCameras(values);
+        setCameras(res.cameras || []);
+        setStep(2);
+        return;
+      }
+
+      const payload = cameras
+        .filter(c => selected[c.token])
+        .map(c => ({
+          deviceType: 'camera',
+          deviceName: c.camera_name,
+          deviceCode: `CAM_${warehouseId}_CH${c.channel}`,
+          warehouseId,
+          location: values.meta[c.token].location,
+          description: values.meta[c.token].description,
+          manufacturer: c.manufacturer,
+          model: c.model,
+          firmware: c.firmware,
+          channel: c.channel,
+          token: c.token,
+          isActive: true,
+        }));
+
+      await CameraDeviceService.create(payload);
+      resetAndClose();
+      router.push('/admin/cameras');
     },
   });
 
+  const resetAndClose = () => {
+    formik.resetForm();
+    setStep(1);
+    setCameras([]);
+    setSelected({});
+    setChannelFilter('all');
+    setSearch('');
+    onClose();
+  };
+
+  const filteredCameras = cameras.filter(c => {
+    if (channelFilter !== 'all' && c.channel !== channelFilter) return false;
+    if (search && !c.camera_name.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+
+  const channels = Array.from(new Set(cameras.map(c => c.channel)));
+
   return (
-    <Modal open={open} onCancel={onClose} footer={null} centered width={900} title="Connect NVR">
-      <div
-        className={`grid gap-6 ${nvrCameras.length > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}
-        style={{ height: '420px' }}
-      >
-        <FormikProvider value={formik}>
-          <Form
-            onSubmit={e => {
-              e.preventDefault();
-              formik.handleSubmit();
-            }}
-            className="space-y-4"
-          >
-            <div className="rounded-lg border bg-gray-50 p-4 space-y-4">
+    <Modal open={open} onCancel={resetAndClose} footer={null} width={1300} centered>
+      <FormikProvider value={formik}>
+        <Form className="space-y-6">
+          {/* STEP INDICATOR */}
+          <div className="flex gap-6 font-medium text-sm">
+            <span className={step === 1 ? 'text-blue-600' : 'text-gray-400'}>1. Connect NVR</span>
+            <span className={step === 2 ? 'text-blue-600' : 'text-gray-400'}>
+              2. Select Cameras
+            </span>
+          </div>
+
+          {/* STEP 1 */}
+          {step === 1 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <TextInput name="nvr_ip" label="IP Address" required />
               <TextInput name="port" label="Port" type="number" required />
               <TextInput name="username" label="Username" required />
               <TextInput name="password" label="Password" type="password" required />
-            </div>
 
-            <div className="flex justify-end gap-3">
-              <Button onClick={onClose}>Cancel</Button>
-              <Button type="primary" htmlType="submit" disabled={!formik.isValid}>
-                Fetch Cameras
-              </Button>
-            </div>
-          </Form>
-        </FormikProvider>
-        {nvrCameras.length > 0 && (
-          <div className="border rounded-lg p-4 bg-gray-50 flex flex-col">
-            <h3 className="font-semibold mb-3">Available Cameras</h3>
-
-            <div className="space-y-2 overflow-y-auto pr-1" style={{ maxHeight: '320px' }}>
-              {nvrCameras.map(cam => {
-                const isSelected = selected.some(s => s.token === cam.token);
-
-                return (
-                  <div
-                    key={cam.token}
-                    className="flex items-center justify-between border rounded p-2 bg-white"
-                  >
-                    <div>
-                      <div className="text-sm font-medium">{cam.camera_name}</div>
-                      <div className="text-xs text-gray-500">
-                        Channel {cam.channel} · {cam.manufacturer}
-                      </div>
-                    </div>
-
-                    <Button
-                      size="small"
-                      type={isSelected ? 'primary' : 'default'}
-                      onClick={() =>
-                        setSelected(prev =>
-                          isSelected ? prev.filter(x => x.token !== cam.token) : [...prev, cam],
-                        )
-                      }
-                    >
-                      {isSelected ? 'Selected' : 'Select'}
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
-
-            {selected.length > 0 && (
-              <div className="pt-4 flex justify-end">
-                <Button
-                  type="primary"
-                  onClick={() => {
-                    const payload = selected.map(cam => ({
-                      deviceType: 'camera',
-                      deviceName: cam.camera_name,
-                      deviceCode: cam.token,
-                      rtsp: cam.rtsp,
-                      channel: cam.channel,
-                      manufacturer: cam.manufacturer,
-                      model: cam.model,
-                      firmware: cam.firmware,
-                    }));
-
-                    onBulkAdd(payload);
-                    onClose();
-                  }}
-                >
-                  Add {selected.length} Cameras
+              <div className="md:col-span-2 flex justify-end">
+                <Button type="primary" htmlType="submit">
+                  Fetch Cameras
                 </Button>
               </div>
-            )}
-          </div>
-        )}
-      </div>
+            </div>
+          )}
+
+          {/* STEP 2 */}
+          {step === 2 && (
+            <>
+              <Alert
+                type="success"
+                title={`Connected to NVR ${formik.values.nvr_ip}:${formik.values.port}`}
+                action={
+                  <Button
+                    type="link"
+                    onClick={() => {
+                      setStep(1);
+                      setCameras([]);
+                      setSelected({});
+                    }}
+                  >
+                    Edit NVR
+                  </Button>
+                }
+              />
+
+              {/* FILTER BAR */}
+              <div className="flex flex-wrap gap-4 items-center py-2">
+                <Select
+                  value={channelFilter}
+                  onChange={setChannelFilter}
+                  style={{ width: 160 }}
+                  options={[
+                    { label: 'All Channels', value: 'all' },
+                    ...channels.map(c => ({
+                      label: `Channel ${c}`,
+                      value: c,
+                    })),
+                  ]}
+                />
+
+                <Input.Search
+                  placeholder="Search camera"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  style={{ width: 260 }}
+                />
+              </div>
+
+              {/* CAMERA GRID */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto">
+                {filteredCameras.map(cam => (
+                  <NvrCameraCard
+                    key={cam.token}
+                    camera={cam}
+                    streamUrl={StreamingService.getHlsUrl({
+                      cameraName: cam.camera_name,
+                      rtsp: cam.rtsp,
+                    })}
+                    previewActive={true}
+                    selected={!!selected[cam.token]}
+                    disabled={
+                      !selected[cam.token] &&
+                      Object.values(selected).filter(Boolean).length >= remaining
+                    }
+                    onSelect={checked => setSelected(prev => ({ ...prev, [cam.token]: checked }))}
+                  />
+                ))}
+              </div>
+
+              {/* FOOTER */}
+              <div className="flex justify-between items-center border-t pt-4">
+                <span>
+                  Selected {Object.values(selected).filter(Boolean).length} / {remaining}
+                </span>
+                <div className="flex gap-3">
+                  <Button onClick={resetAndClose}>Cancel</Button>
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    disabled={!Object.values(selected).some(Boolean)}
+                  >
+                    Add Cameras
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </Form>
+      </FormikProvider>
     </Modal>
   );
-};
-
-export default NvrConnectModal;
+}
