@@ -298,7 +298,7 @@ const AppSidebar: React.FC = () => {
         <Link href="/">
           {isExpanded || isHovered || isMobileOpen ? (
             <>
-              <div className="dark:hidden flex items-center gap-2">
+              <div className=" dark:text-gray-300 flex items-center gap-2">
                 <img src="/images/logo/wb-logo.png" alt="Logo" className="h-5 w-auto" />
                 <div>
                   <p className="text-sm font-medium">West Bengal</p>
@@ -308,7 +308,7 @@ const AppSidebar: React.FC = () => {
               <img
                 src="/images/logo/logo-dark.png"
                 alt="Logo"
-                className="hidden dark:block h-8 w-auto"
+                className="hidden  h-8 w-auto"
               />
             </>
           ) : (
