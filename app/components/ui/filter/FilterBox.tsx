@@ -19,7 +19,7 @@ const FilterBox = ({
 }: FilterBoxProps) => {
   return (
     <div
-      className="rounded-xl shadow-md bg-white"
+      className="rounded-xl shadow-md bg-white dark:bg-gray-700"
       style={{
         transition: 'all 0.3s ease-in-out',
       }}

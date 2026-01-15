@@ -78,48 +78,51 @@ const VehicleFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
       hint="Click to search"
     >
       <FormikProvider value={formik}>
-        <Form className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <TextInput
-            name="search"
-            label="Search"
-            placeholder="Truck / Desc / Model"
-            disabled={loading}
-          />
-          <TextInput
-            name="model"
-            label="Model"
-            placeholder="Model contains..."
-            disabled={loading}
-          />
-          <SelectInput
-            name="updateType"
-            label="Added Type"
-            options={updateTypeOptions as any}
-            disabled={loading}
-          />
-          <SelectInput
-            name="sortBy"
-            label="Sort By"
-            options={sortByOptions as any}
-            disabled={loading}
-          />
-          <SelectInput
-            name="sortOrder"
-            label="Order"
-            options={
-              [
-                { label: 'ASC', value: 'ASC' },
-                { label: 'DESC', value: 'DESC' },
-              ] as any
-            }
-            disabled={loading || !formik.values.sortBy}
-          />
-          <SelectInput
-            name="limit"
-            label="Limit"
-            options={limitOptions as any}
-            disabled={loading}
-          />
+        <Form>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 dark:bg-gray-800 p-4 rounded-lg">
+            <TextInput
+              name="search"
+              label="Search"
+              placeholder="Truck / Desc / Model"
+              disabled={loading}
+            />
+            <TextInput
+              name="model"
+              label="Model"
+              placeholder="Model contains..."
+              disabled={loading}
+            />
+            <SelectInput
+              name="updateType"
+              label="Added Type"
+              options={updateTypeOptions as any}
+              disabled={loading}
+            />
+            <SelectInput
+              name="sortBy"
+              label="Sort By"
+              options={sortByOptions as any}
+              disabled={loading}
+            />
+            <SelectInput
+              name="sortOrder"
+              label="Order"
+              options={
+                [
+                  { label: 'ASC', value: 'ASC' },
+                  { label: 'DESC', value: 'DESC' },
+                ] as any
+              }
+              disabled={loading || !formik.values.sortBy}
+            />
+            <SelectInput
+              name="limit"
+              label="Limit"
+              options={limitOptions as any}
+              disabled={loading}
+            />
+          </div>
+
           <div className="flex items-end gap-2">
             <Button
               type="primary"

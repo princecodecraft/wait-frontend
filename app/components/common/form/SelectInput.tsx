@@ -14,6 +14,7 @@ interface SelectInputProps {
   searchEnabled?: boolean;
   loading?: boolean;
   allowClear?: boolean;
+  isMulti?: boolean;
 }
 
 const SelectInput = ({
@@ -25,6 +26,7 @@ const SelectInput = ({
   placeholder,
   defaultValue,
   searchEnabled = true,
+  isMulti = false,
   allowClear = false,
 }: SelectInputProps) => {
   const [field, meta] = useField(name);
@@ -41,6 +43,7 @@ const SelectInput = ({
         className="w-full"
         size="large"
         showSearch={searchEnabled}
+        mode={isMulti ? 'multiple' : undefined}
         optionFilterProp="label"
         allowClear={allowClear}
         filterOption={(input, option) =>

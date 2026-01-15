@@ -31,4 +31,17 @@ export class UsersService {
     if (payload?.data?.data && Array.isArray(payload.data.data)) return payload.data.data;
     return [];
   }
+  static async fetchById(userId: number | string, populate = 'roles.permissions') {
+    const res = await axiosClient.get(`${API_ENDPOINTS.USERS}/${userId}`, {
+      params: { populate },
+    });
+
+    const raw = res.data?.data?.data ?? res.data?.data ?? res.data;
+
+    return Array.isArray(raw) ? raw[0] : raw;
+  }
+  static async deleteById(id: number | string): Promise<boolean> {
+    const res = await axiosClient.delete(`${API_ENDPOINTS.USERS}/${id}`);
+    return !!res.data?.success;
+  }
 }
