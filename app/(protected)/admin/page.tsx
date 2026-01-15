@@ -160,7 +160,7 @@ export default function AdminPage() {
   ];
 
   return (
-    <div className="w-full bg-gray-100 rounded-lg p-4">
+    <div className="w-full bg-gray-100 dark:bg-gray-900 dark:text-white rounded-lg p-4">
       <h2 className="text-center text-xl font-bold my-4">Video.js HLS Test</h2>
 
       {/* Alert and Notifications */}
@@ -168,8 +168,8 @@ export default function AdminPage() {
       <div className="bg-red-100 p-3 rounded-md flex items-center justify-between">
         <h2 className="text-sm">
           <WarningOutlined style={{ fontSize: '20px', color: '#FF0000' }} />{' '}
-          <span className="font-bold">Warning 1 -</span> (Fire alert) - Camera 1 has observed fire
-          in the premises. <span className="text-red-600">Immediate attention required!</span>
+          <span className="font-bold dark:text-gray-700">Warning 1 -</span> <span className='dark:text-gray-700'>(Fire alert) - Camera 1 has observed fire
+          in the premises.</span> <span className="text-red-600">Immediate attention required!</span>
         </h2>
         <button>
           <CloseOutlined className="text-xl text-gray-500" />

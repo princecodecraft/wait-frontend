@@ -281,9 +281,9 @@ const permissionRules: Record<string, string[]> = {
   '/admin/cameras/create': ['cameras:write'],
 
   // Users
-  '/admin/users': ['user:list'],
-  '/admin/users/create': ['user:create'],
-  '/admin/users/:id/update': ['user:update'],
+  '/admin/users': ['users:list', 'users:list:own', 'users:list:all'],
+  '/admin/users/create': ['users:create'],
+  '/admin/users/:id/update': ['users:update', 'users:view'],
 };
 
 /**

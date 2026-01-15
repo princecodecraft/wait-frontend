@@ -51,6 +51,7 @@ export default function UserDropdown() {
   //     setSigningOut(false);
   //   }
   // };
+  
   return (
     <div className="relative">
       <button
@@ -61,7 +62,7 @@ export default function UserDropdown() {
           <Image width={44} height={44} src="/images/user/owner.webp" alt="User" />
         </span>
 
-        <span className="block mr-1 font-medium text-theme-sm">Kasif Raza</span>
+        <span className="block mr-1 font-medium text-theme-sm">{user?.name}</span>
 
         <svg
           className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${

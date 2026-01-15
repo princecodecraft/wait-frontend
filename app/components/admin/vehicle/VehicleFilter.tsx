@@ -78,8 +78,9 @@ const VehicleFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
       hint="Click to search"
     >
       <FormikProvider value={formik}>
-        <Form className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <TextInput
+        <Form>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 dark:bg-gray-800 p-4 rounded-lg">
+              <TextInput
             name="search"
             label="Search"
             placeholder="Truck / Desc / Model"
@@ -97,7 +98,7 @@ const VehicleFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
             options={updateTypeOptions as any}
             disabled={loading}
           />
-          <SelectInput
+           <SelectInput
             name="sortBy"
             label="Sort By"
             options={sortByOptions as any}
@@ -120,6 +121,9 @@ const VehicleFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
             options={limitOptions as any}
             disabled={loading}
           />
+            </div>
+          
+         
           <div className="flex items-end gap-2">
             <Button
               type="primary"
