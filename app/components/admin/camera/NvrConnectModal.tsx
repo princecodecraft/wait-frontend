@@ -144,7 +144,7 @@ export default function NvrConnectModal({
             <>
               <Alert
                 type="success"
-                title={`Connected to NVR ${formik.values.nvr_ip}:${formik.values.port}`}
+                message={`Connected to NVR ${formik.values.nvr_ip}:${formik.values.port}`}
                 action={
                   <Button
                     type="link"

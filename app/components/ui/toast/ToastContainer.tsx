@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
 import { Toast, useToast } from '@/hooks/useToast';
