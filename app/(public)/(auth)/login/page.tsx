@@ -72,7 +72,7 @@ export default function LoginPage() {
             >
               <Form.Item
                 name="email"
-                label={<span className="text-gray-700 font-medium">Username</span>}
+                label={<span className="text-gray-700 font-medium">Email</span>}
                 rules={[
                   { required: true, message: 'Please enter your email' },
                   { type: 'email', message: 'Please enter a valid email' },
