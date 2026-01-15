@@ -5,9 +5,11 @@ import Hls from 'hls.js';
 import { CameraDeviceService } from '@/services/cameras/camera.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
+import { useParams } from 'next/navigation';
 
-export default function CameraPreviewPage({ params }: { params: { cameraId: string } }) {
-  const id = Number(params.cameraId);
+export default function CameraPreviewPage() {
+  const { cameraId } = useParams() as { cameraId: string };
+  const id = Number(cameraId);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [loading, setLoading] = useState(true);
 
