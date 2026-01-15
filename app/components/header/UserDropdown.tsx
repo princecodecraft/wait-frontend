@@ -51,7 +51,7 @@ export default function UserDropdown() {
   //     setSigningOut(false);
   //   }
   // };
-  
+
   return (
     <div className="relative">
       <button

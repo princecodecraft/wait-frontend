@@ -21,7 +21,7 @@ const UserDetailsPage = () => {
 
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  
+
   useEffect(() => {
     if (!userId) return;
     fetchUser(userId);

@@ -128,9 +128,7 @@ const UsersPage = () => {
         dataIndex: 'isActive',
         key: 'isActive',
         render: (isActive: boolean) => (
-          <Tag color={isActive ? 'green' : 'red'}>
-            {isActive ? 'Active' : 'Inactive'}
-          </Tag>
+          <Tag color={isActive ? 'green' : 'red'}>{isActive ? 'Active' : 'Inactive'}</Tag>
         ),
       },
       {

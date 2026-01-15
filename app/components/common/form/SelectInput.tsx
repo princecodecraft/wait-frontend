@@ -43,7 +43,7 @@ const SelectInput = ({
         className="w-full"
         size="large"
         showSearch={searchEnabled}
-        mode={isMulti ? 'multiple' : undefined} 
+        mode={isMulti ? 'multiple' : undefined}
         optionFilterProp="label"
         allowClear={allowClear}
         filterOption={(input, option) =>

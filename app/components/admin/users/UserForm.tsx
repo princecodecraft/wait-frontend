@@ -160,7 +160,6 @@ const UserForm = ({ mode, user }: Props) => {
       formik.setFieldValue('permissionIds', validPermissions);
     }
   }, [allowedPermissionIds]);
-  
 
   return (
     <div className="bg-white rounded-xl p-6 border border-gray-200">
@@ -204,11 +203,7 @@ const UserForm = ({ mode, user }: Props) => {
 
           {mode !== 'view' && (
             <div className="md:col-span-2 flex justify-end pt-4">
-              <Button
-                type="primary"
-                htmlType="submit"
-                loading={formik.isSubmitting}
-              >
+              <Button type="primary" htmlType="submit" loading={formik.isSubmitting}>
                 {mode === 'create' ? 'Create User' : 'Update User'}
               </Button>
             </div>
