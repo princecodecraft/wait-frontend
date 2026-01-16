@@ -16,7 +16,7 @@ type NavItem = {
   path?: string;
   subItems?: { name: string; path: string; pro?: boolean; new?: boolean; roles?: string[] }[];
   roles?: string[];
-  permission?:string;
+  permission?: string;
 };
 
 // const navItems: NavItem[] = [
@@ -98,21 +98,17 @@ const AppSidebar: React.FC = () => {
   const userPermissions = user?.permissions ?? [];
 
   const canAccess = (roles?: string[], permission?: string) => {
-  // SuperAdmin = full access
-  if (userRoles.includes(UserRole.SuperAdmin)) return true;
-  // role check
-  if (roles && !roles.some(r => userRoles.includes(r as any))) {
-    return false;
-  }
-  // permission MUST exist & match
-  if (!permission) return false;
-  return userPermissions.includes(permission);
-};
-const showOthers = othersItems.some(item =>
-  item.subItems?.some(sub =>
-    canAccess(sub.roles),
-  ),
-);
+    // SuperAdmin = full access
+    if (userRoles.includes(UserRole.SuperAdmin)) return true;
+    // role check
+    if (roles && !roles.some(r => userRoles.includes(r as any))) {
+      return false;
+    }
+    // permission MUST exist & match
+    if (!permission) return false;
+    return userPermissions.includes(permission);
+  };
+  const showOthers = othersItems.some(item => item.subItems?.some(sub => canAccess(sub.roles)));
   const renderMenuItems = (navItems: NavItem[], menuType: 'main' | 'others') => (
     <ul className="flex flex-col gap-4">
       {navItems
@@ -346,18 +342,18 @@ const showOthers = othersItems.some(item =>
             </div>
 
             {showOthers && (
-  <div>
-    <h2
-      className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${
-        !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start'
-      }`}
-    >
-      {isExpanded || isHovered || isMobileOpen ? 'Others' : <HorizontaLDots />}
-    </h2>
+              <div>
+                <h2
+                  className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 ${
+                    !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start'
+                  }`}
+                >
+                  {isExpanded || isHovered || isMobileOpen ? 'Others' : <HorizontaLDots />}
+                </h2>
 
-    {renderMenuItems(othersItems, 'others')}
-  </div>
-)}
+                {renderMenuItems(othersItems, 'others')}
+              </div>
+            )}
           </div>
         </nav>
         {/* {isExpanded || isHovered || isMobileOpen ? <SidebarWidget /> : null} */}
