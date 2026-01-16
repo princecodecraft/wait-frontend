@@ -175,11 +175,11 @@ const WarehouseList = () => {
         fixed: 'right',
         render: (_: any, record: Warehouse) => (
           <Space>
-            <Button
+            {/* <Button
               icon={<EyeOutlined />}
               size="small"
               onClick={() => router.push(`/admin/warehouse/${record.id}`)}
-            />
+            /> */}
             <Button
               icon={<EditOutlined />}
               size="small"

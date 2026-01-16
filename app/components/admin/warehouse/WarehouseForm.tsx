@@ -197,7 +197,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     const controller = new AbortController();
     safeFetchStates(controller.signal);
     return () => controller.abort();
-  }, [safeFetchStates, formik]);
+  }, [safeFetchStates]);
 
   useEffect(() => {
     safeFetchUsers();

@@ -1,13 +1,14 @@
 export enum UserRole {
   SuperAdmin = 'superadmin',
   Admin = 'admin',
-  WhInCharge = 'wh_in_charge',
+  WhInCharge = 'warehouse-incharge',
 }
 export type AuthUser = {
   id: number;
   email: string;
   name?: string;
   roles: UserRole[];
+  permissions: string[];
 };
 
 export type WhoAmIResponse = {
