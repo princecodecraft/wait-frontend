@@ -271,7 +271,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     <div className="min-h-full w-full bg-white rounded-xl px-4 py-2 my-2">
       <FormikProvider value={formik}>
         <Form>
-           {/* DB Connection Here */}
+          {/* DB Connection Here */}
           <div className="flex justify-end mb-4">
             <Button type="default" onClick={() => setOpenDbModal(true)}>
               Connect Database

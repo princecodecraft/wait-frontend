@@ -9,19 +9,17 @@ import { toasts } from '@/hooks/useToast';
 interface Props {
   open: boolean;
   onClose: () => void;
-   warehouseId: number | null;
+  warehouseId: number | null;
 }
 
-const DB_TYPE_OPTIONS = [
-  { label: 'PostgreSQL', value: 'postgres' },
-];
+const DB_TYPE_OPTIONS = [{ label: 'PostgreSQL', value: 'postgres' }];
 
 const WarehouseDbConnectModal = ({ open, onClose, warehouseId }: Props) => {
   const { values } = useFormikContext<any>();
 
   const handleTestConnection = () => {
     const payload = {
-    warehouseId,
+      warehouseId,
       type: values.dbType,
       host: values.dbHost,
       port: values.dbPort,
@@ -51,27 +49,11 @@ const WarehouseDbConnectModal = ({ open, onClose, warehouseId }: Props) => {
           required
         />
 
-        <TextInput
-          name="dbHost"
-          label="DB Host"
-          placeholder="e.g. 64.227.158.232"
-          required
-        />
+        <TextInput name="dbHost" label="DB Host" placeholder="e.g. 64.227.158.232" required />
 
-        <TextInput
-          name="dbPort"
-          label="DB Port"
-          type="number"
-          placeholder="e.g. 5432"
-          required
-        />
+        <TextInput name="dbPort" label="DB Port" type="number" placeholder="e.g. 5432" required />
 
-        <TextInput
-          name="dbUsername"
-          label="DB Username"
-          placeholder="e.g. noco_user"
-          required
-        />
+        <TextInput name="dbUsername" label="DB Username" placeholder="e.g. noco_user" required />
 
         <TextInput
           name="dbPassword"
