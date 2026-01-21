@@ -5,6 +5,7 @@ module.exports = {
       'http://localhost:3005',
       'https://stream.indicsoft.com',
       'http://192.168.1.175:3005',
+      'https://onvif.indicsoft.com',
     ].join(' ');
 
     const imgOrigins = [

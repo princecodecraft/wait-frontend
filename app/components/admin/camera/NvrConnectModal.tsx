@@ -63,22 +63,40 @@ export default function NvrConnectModal({
           return;
         }
 
-        const payload = cameras
-          .filter(c => selected[c.token])
-          .map(c => ({
-            deviceType: 'camera',
-            deviceName: c.camera_name,
-            deviceCode: `CAM_${warehouseId}_CH${c.channel}`,
-            warehouseId,
-            location: values.meta[c.token].location,
-            description: values.meta[c.token].description,
-            manufacturer: c.manufacturer,
-            model: c.model,
-            firmware: c.firmware,
-            channel: c.channel,
-            token: c.token,
-            isActive: true,
-          }));
+        // const payload = cameras
+        //   .filter(c => selected[c.token])
+        //   .map(c => ({
+        //     deviceType: 'camera',
+        //     deviceName: c.camera_name,
+        //     deviceCode: `CAM_${warehouseId}_CH${c.channel}`,
+        //     warehouseId,
+        //     location: values.meta[c.token].location,
+        //     description: values.meta[c.token].description,
+        //     manufacturer: c.manufacturer,
+        //     model: c.model,
+        //     firmware: c.firmware,
+        //     channel: c.channel,
+        //     token: c.token,
+        //     isActive: true,
+        //   }));
+      const payload = cameras
+        .filter(c => selected[c.token])
+        .map(c => ({
+          deviceType: 'camera',
+          deviceName: c.camera_name,
+          deviceCode: `CAM_${warehouseId}_CH${c.channel}`,
+          warehouseId,
+          firmwareVersion: c.firmware,
+          ipAddress: formik.values.nvr_ip,
+          rtsp: c.rtsp,
+          location: values.meta[c.token].location,
+          description: values.meta[c.token].description,
+          manufacturer: c.manufacturer,
+          model: c.model,
+          channel: c.channel,
+          token: c.token,
+          isActive: true,
+        }));
 
         await CameraDeviceService.create(payload);
         toasts.success('Cameras added successfully');

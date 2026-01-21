@@ -27,6 +27,7 @@ import {
 } from '@/validations/warehouse.validator';
 import { CameraMapper } from './CameraMapper';
 import { isCanceledError } from '@/lib/error-handler';
+import WarehouseDbConnectModal from './WarehouseDbConfig';
 
 type UserLite = { id: number; fullName: string; email?: string };
 type Mode = 'create' | 'update';
@@ -71,6 +72,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
   const [commissionariesLoading, setCommissionariesLoading] = useState(false);
   const [districtsLoading, setDistrictsLoading] = useState(false);
   const [usersLoading, setUsersLoading] = useState(false);
+  const [openDbModal, setOpenDbModal] = useState(false);
 
   const validationSchema = useMemo(() => buildWarehouseSchema(), []);
 
@@ -269,6 +271,17 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     <div className="min-h-full w-full bg-white rounded-xl px-4 py-2 my-2">
       <FormikProvider value={formik}>
         <Form>
+           {/* DB Connection Here */}
+          <div className="flex justify-end mb-4">
+            <Button type="default" onClick={() => setOpenDbModal(true)}>
+              Connect Database
+            </Button>
+          </div>
+          <WarehouseDbConnectModal
+            open={openDbModal}
+            onClose={() => setOpenDbModal(false)}
+            warehouseId={123456}
+          />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <TextInput
               name="name"
