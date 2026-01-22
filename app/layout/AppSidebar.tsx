@@ -57,7 +57,7 @@ const navItems: NavItem[] = [
     roles: [UserRole.SuperAdmin, UserRole.Admin, UserRole.WhInCharge],
     permission: 'warehouse:list',
   },
-    {
+  {
     name: 'Device Location',
     icon: <MapPin />,
     path: '/admin/device-location',

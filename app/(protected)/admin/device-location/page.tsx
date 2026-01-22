@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 
-
 type DeviceLocation = {
   id: number;
   cameraName: string;
@@ -73,13 +72,13 @@ const DeviceLocationListPage = () => {
         title: 'Camera',
         dataIndex: 'cameraName',
         key: 'cameraName',
-        render: (v) => <span className="font-medium">{v}</span>,
+        render: v => <span className="font-medium">{v}</span>,
       },
       {
         title: 'Type',
         dataIndex: 'deviceType',
         key: 'deviceType',
-        render: (v) => <Tag color="blue">{v}</Tag>,
+        render: v => <Tag color="blue">{v}</Tag>,
       },
       {
         title: 'Warehouse',
@@ -100,7 +99,7 @@ const DeviceLocationListPage = () => {
         title: 'Mount',
         dataIndex: 'mountingType',
         key: 'mountingType',
-        render: (v) => <Tag>{v}</Tag>,
+        render: v => <Tag>{v}</Tag>,
       },
       {
         title: 'Height (m)',
@@ -116,12 +115,8 @@ const DeviceLocationListPage = () => {
         title: 'Status',
         dataIndex: 'status',
         key: 'status',
-        render: (v) =>
-          v === 'ACTIVE' ? (
-            <Tag color="green">Active</Tag>
-          ) : (
-            <Tag color="red">Inactive</Tag>
-          ),
+        render: v =>
+          v === 'ACTIVE' ? <Tag color="green">Active</Tag> : <Tag color="red">Inactive</Tag>,
       },
       {
         title: 'Actions',
@@ -132,9 +127,7 @@ const DeviceLocationListPage = () => {
             <Button
               type="primary"
               icon={<EditOutlined />}
-              onClick={() =>
-                router.push(`/admin/device-location/form/${record.id}`)
-              }
+              onClick={() => router.push(`/admin/device-location/form/${record.id}`)}
             >
               Edit
             </Button>

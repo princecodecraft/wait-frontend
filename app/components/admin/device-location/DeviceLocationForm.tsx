@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import TextInput from '@/components/common/form/TextInput';
 
-
 export type Mode = 'create' | 'update';
 
 export type DeviceLocation = {
@@ -37,7 +36,6 @@ const schema = Yup.object({
   height: Yup.number().typeError('Height required').min(1).required(),
   direction: Yup.string().required('Direction required'),
 });
-
 
 const DeviceLocationForm = ({ mode, data }: Props) => {
   const router = useRouter();
