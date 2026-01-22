@@ -195,15 +195,22 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     }
   }, []);
 
+  // useEffect(() => {
+  //   const controller = new AbortController();
+  //   safeFetchStates(controller.signal);
+  //   return () => controller.abort();
+
+  // }, [safeFetchStates]);
+
+  // useEffect(() => {
+  //   safeFetchUsers();
+  // }, [safeFetchUsers,formik]);
   useEffect(() => {
     const controller = new AbortController();
     safeFetchStates(controller.signal);
-    return () => controller.abort();
-  }, [safeFetchStates]);
-
-  useEffect(() => {
     safeFetchUsers();
-  }, [safeFetchUsers]);
+    return () => controller.abort();
+  }, []);
 
   const prevStateId = useRef<number | null>(null);
   const initialLoadRef = useRef(true);
@@ -221,32 +228,57 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
 
   const stateId = formik.values.stateId;
 
+  // useEffect(() => {
+  //   const controller = new AbortController();
+
+  //   if (stateId && stateId !== prevStateId.current) {
+  //     prevStateId.current = stateId;
+  //     debouncedFetchCommissionaries(stateId, controller.signal);
+  //     if (!initialLoadRef.current) {
+  //       formik.setFieldValue('commissionaryId', null, false);
+  //       formik.setFieldValue('districtId', null, false);
+  //     }
+  //   } else if (!stateId && prevStateId.current !== null) {
+  //     prevStateId.current = null;
+  //     setCommissionaries([]);
+  //     setDistricts([]);
+  //     formik.setFieldValue('commissionaryId', null, false);
+  //     formik.setFieldValue('districtId', null, false);
+  //   }
+  //   if (initialLoadRef.current) {
+  //     initialLoadRef.current = false;
+  //   }
+
+  //   return () => {
+  //     controller.abort();
+  //     debouncedFetchCommissionaries.cancel();
+  //   };
+  // }, [stateId, debouncedFetchCommissionaries, formik]);
+
   useEffect(() => {
     const controller = new AbortController();
 
-    if (stateId && stateId !== prevStateId.current) {
-      prevStateId.current = stateId;
+    if (stateId) {
       debouncedFetchCommissionaries(stateId, controller.signal);
-      if (!initialLoadRef.current) {
+      if (!initialLoadRef.current && prevStateId.current !== stateId) {
         formik.setFieldValue('commissionaryId', null, false);
         formik.setFieldValue('districtId', null, false);
       }
-    } else if (!stateId && prevStateId.current !== null) {
+      prevStateId.current = stateId;
+    } else {
       prevStateId.current = null;
       setCommissionaries([]);
       setDistricts([]);
       formik.setFieldValue('commissionaryId', null, false);
       formik.setFieldValue('districtId', null, false);
     }
-    if (initialLoadRef.current) {
-      initialLoadRef.current = false;
-    }
+    initialLoadRef.current = false;
 
     return () => {
       controller.abort();
       debouncedFetchCommissionaries.cancel();
     };
-  }, [stateId, debouncedFetchCommissionaries, formik]);
+  }, [stateId, debouncedFetchCommissionaries]);
 
   const stateOptions = useMemo(
     () => (states ?? []).map(s => ({ label: s.stateName, value: s.id })),
@@ -260,10 +292,20 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     () => (districts ?? []).map(d => ({ label: d.districtName, value: d.id })),
     [districts],
   );
-  const userOptions = useMemo(
-    () => (users ?? []).map(u => ({ label: u.fullName, value: u.id })),
-    [users],
-  );
+  // const userOptions = useMemo(
+  //   () => (users ?? []).map(u => {
+  //     return ({ label: u.fullName, value: u.id })
+  //   }),
+  //   [users],
+  // );
+  const userOptions = useMemo(() => {
+    return (users ?? [])
+      .filter(u => (u as any)?.roles?.some((role: any) => role.name === 'warehouse-incharge'))
+      .map(u => ({
+        label: u.fullName,
+        value: u.id,
+      }));
+  }, [users]);
 
   const isDisabled = mode === 'update' && !isEditMode;
 

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useSidebar } from '@/context/SidebarContext';
 import { ChevronDownIcon, GridIcon, HorizontaLDots, PieChartIcon } from '@/icons/index';
 import { UserRole } from '@/types/roles.enum';
-import { BaggageClaim, BellIcon, Cctv, Settings, Truck, Warehouse } from 'lucide-react';
+import { BaggageClaim, BellIcon, Cctv, MapPin, Settings, Truck, Warehouse } from 'lucide-react';
 import { useAuthStore } from '@/stores/auth.store';
 // import SidebarWidget from "./SidebarWidget";
 
@@ -56,6 +56,12 @@ const navItems: NavItem[] = [
     path: '/admin/warehouse',
     roles: [UserRole.SuperAdmin, UserRole.Admin, UserRole.WhInCharge],
     permission: 'warehouse:list',
+  },
+    {
+    name: 'Device Location',
+    icon: <MapPin />,
+    path: '/admin/device-location',
+    roles: [UserRole.SuperAdmin, UserRole.Admin, UserRole.WhInCharge],
   },
   {
     name: 'Vehicles',
