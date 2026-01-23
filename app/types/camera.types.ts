@@ -46,10 +46,7 @@ export const DEVICE_TYPES: { label: string; value: string }[] = [
   { label: 'Actuator', value: 'actuator' },
   { label: 'Other', value: 'other' },
 ];
-export const DEVICE_SUB_TYPES: Record<
-  string,
-  { label: string; value: string }[]
-> = {
+export const DEVICE_SUB_TYPES: Record<string, { label: string; value: string }[]> = {
   camera: [
     { label: 'IP Camera', value: 'ip_camera' },
     { label: 'PTZ Camera', value: 'ptz_camera' },

@@ -21,8 +21,8 @@ export const API_ENDPOINTS = {
   VEHICLES: '/vehicles',
 
   CAMERAS: '/iot-devices',
-  DEVICE_TYPE: "/device-type",
-  DEVICE_SUB_TYPE: "/device-sub-type",
+  DEVICE_TYPE: '/device-type',
+  DEVICE_SUB_TYPE: '/device-sub-type',
 
   // USER MANAGEMENT
   ROLES: '/roles',
