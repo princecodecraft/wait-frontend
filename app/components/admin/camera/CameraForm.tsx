@@ -47,6 +47,8 @@ const CameraForm = ({ mode, device }: Props) => {
   const [warehousesLoading, setWarehousesLoading] = useState(false);
   const [cameraMode, setCameraMode] = useState<CameraCreateMode>('manual');
   const [isNvrModalOpen, setIsNvrModalOpen] = useState(false);
+  const [deviceTypes, setDeviceTypes] = useState<any[]>([]);
+  const [deviceSubTypes, setDeviceSubTypes] = useState<any[]>([]);
 
   const initialValues: FormValues = useMemo(
     () => ({
@@ -120,12 +122,61 @@ const CameraForm = ({ mode, device }: Props) => {
     },
   });
 
+  useEffect(() => {
+    const loadDeviceTypes = async () => {
+      const res = await CameraDeviceService.fetchDeviceTypes({
+        page: 1,
+        limit: 0,
+        isActive: true,
+      });
+
+      setDeviceTypes(res.data || []);
+    };
+
+    loadDeviceTypes();
+  }, []);
+  const selectedDeviceType = useMemo(() => {
+    return deviceTypes.find(dt => dt.key === formik.values.deviceType);
+  }, [deviceTypes, formik.values.deviceType]);
+  useEffect(() => {
+    if (!selectedDeviceType?.id) return;
+
+    const loadDeviceSubTypes = async () => {
+      const res = await CameraDeviceService.fetchDeviceSubTypes({
+        deviceTypeId: selectedDeviceType.id,
+        page: 1,
+        limit: 0,
+        isActive: true,
+      });
+
+      setDeviceSubTypes(res.data || []);
+    };
+
+    loadDeviceSubTypes();
+  }, [selectedDeviceType]);
+  const filteredSubTypes = useMemo(() => {
+    if (!selectedDeviceType?.id) return [];
+
+    return deviceSubTypes.filter(st => st.deviceTypeId === selectedDeviceType.id);
+  }, [deviceSubTypes, selectedDeviceType]);
+  useEffect(() => {
+    const selectedSubType = formik.values.config?.deviceSubType;
+
+    if (!selectedSubType) return;
+
+    const isValid = filteredSubTypes.some(st => st.key === selectedSubType);
+
+    if (!isValid) {
+      formik.setFieldValue('config.deviceSubType', null);
+    }
+  }, [filteredSubTypes, formik]);
+
   const isManual = cameraMode === 'manual';
 
   return (
     <div className="p-6 border rounded bg-white">
       <FormikProvider value={formik}>
-        <Form className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Form className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <SelectInput
             label="Warehouse"
             name="warehouseId"
@@ -137,17 +188,36 @@ const CameraForm = ({ mode, device }: Props) => {
             disabled={formik.isSubmitting}
             placeholder={warehousesLoading ? 'Loading...' : 'Select warehouse'}
           />
-
           <SelectInput
             label="Device Type"
             name="deviceType"
+            placeholder={deviceTypes.length ? 'Select device type' : 'Loading device types...'}
             required
-            options={DEVICE_TYPES}
+            options={deviceTypes.map(dt => ({
+              label: dt.value, // Camera, Sensor
+              value: dt.key, // camera, sensor
+            }))}
             disabled={formik.isSubmitting}
+          />
+          <SelectInput
+            label="Device Sub Type"
+            name="config.deviceSubType"
+            placeholder={
+              !formik.values.deviceType
+                ? 'Select device type first'
+                : !deviceSubTypes.length
+                  ? 'Loading device sub types...'
+                  : 'Select device sub type'
+            }
+            options={filteredSubTypes.map(st => ({
+              label: st.value,
+              value: st.key,
+            }))}
+            disabled={!formik.values.deviceType}
           />
 
           {formik.values.deviceType === 'camera' && (
-            <div className="md:col-span-2 flex justify-end">
+            <div className="md:col-span-3 flex justify-end">
               <Button
                 type="dashed"
                 onClick={() => {
@@ -168,11 +238,15 @@ const CameraForm = ({ mode, device }: Props) => {
               <TextInput label="Location" name="location" />
               <TextInput label="Firmware Version" name="firmwareVersion" />
               <TextInput label="IP Address" name="ipAddress" />
-              <TextAreaInput label="Description" name="description" rows={4} />
             </>
           )}
+          {isManual && (
+            <div className="md:col-span-3">
+              <TextAreaInput label="Description" name="description" rows={4} />
+            </div>
+          )}
 
-          <div className="md:col-span-2 flex justify-end pt-4">
+          <div className="md:col-span-3 flex justify-end pt-4">
             <Button
               type="primary"
               htmlType="submit"
