@@ -8,7 +8,7 @@ import {
 
 export interface WarehouseFormValues {
   name: string | null;
-  warehouseCode: string | null;
+  // warehouseCode: string | null;
   type: string | null;
   stateId: number | null;
   commissionaryId: number | null;
@@ -41,15 +41,6 @@ export const buildWarehouseSchema = () =>
       .required('Warehouse name is required')
       .min(3, 'Warehouse name must be at least 3 characters')
       .max(100, 'Warehouse name cannot exceed 100 characters'),
-
-    warehouseCode: Yup.string()
-      .matches(
-        /^[A-Z0-9-]+$/,
-        'Warehouse code can contain only uppercase letters, numbers, and hyphens (-)',
-      )
-      .min(3, 'Warehouse code must be at least 3 characters')
-      .max(20, 'Warehouse code cannot exceed 20 characters')
-      .required('Warehouse Code is required'),
 
     type: Yup.string()
       .required('Warehouse Type is required')
@@ -121,7 +112,6 @@ export const normalizeWarehouseToFormValues = (
   warehouse?: Warehouse | null,
 ): WarehouseFormValues => ({
   name: warehouse?.warehouseName ?? (warehouse as any)?.name ?? null,
-  warehouseCode: warehouse?.warehouseCode ?? null,
   type: warehouse?.warehouseType ?? (warehouse as any)?.type ?? null,
   stateId: warehouse?.stateId ?? (warehouse as any)?.state?.id ?? null,
   commissionaryId: warehouse?.commissionaryId ?? (warehouse as any)?.commissionary?.id ?? null,
@@ -151,7 +141,6 @@ export const buildWarehousePayload = (
 
   return {
     warehouseName: values.name?.trim(),
-    warehouseCode: values.warehouseCode?.trim(),
     warehouseType: values.type || undefined,
     warehouseAddress: values.address?.trim(),
     pincode: values.pinCode ? Number(values.pinCode) : undefined,

@@ -39,7 +39,6 @@ interface WarehouseFormProps {
 
 interface FormValues {
   name: string | null;
-  warehouseCode: string | null;
   type: string | null;
   stateId: number | null;
   commissionaryId: number | null;
@@ -211,6 +210,14 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     safeFetchUsers();
     return () => controller.abort();
   }, []);
+  useEffect(() => {
+    if (states.length > 0 && !formik.values.stateId) {
+      const westBengal = states.find(s => s.stateName === 'West Bengal');
+      if (westBengal) {
+        formik.setFieldValue('stateId', westBengal.id, false);
+      }
+    }
+  }, [states]);
 
   const prevStateId = useRef<number | null>(null);
   const initialLoadRef = useRef(true);
@@ -280,10 +287,19 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     };
   }, [stateId, debouncedFetchCommissionaries]);
 
-  const stateOptions = useMemo(
-    () => (states ?? []).map(s => ({ label: s.stateName, value: s.id })),
-    [states],
-  );
+  // const stateOptions = useMemo(
+  //   () => (states ?? []).map(s => ({ label: s.stateName, value: s.id })),
+  //   [states],
+  // );
+  const stateOptions = useMemo(() => {
+    return (states ?? [])
+      .filter(s => s.stateName === 'West Bengal')
+      .map(s => ({
+        label: s.stateName,
+        value: s.id,
+      }));
+  }, [states]);
+
   const commissionaryOptions = useMemo(
     () => (commissionaries ?? []).map(c => ({ label: c.commissionaryName, value: c.id })),
     [commissionaries],
@@ -324,7 +340,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
             onClose={() => setOpenDbModal(false)}
             warehouseId={123456}
           />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <TextInput
               name="name"
               label="Name:"
@@ -333,15 +349,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               placeholder="e.g. Central Warehouse - Kolkata"
               minLength={3}
               maxLength={100}
-            />
-            <TextInput
-              name="warehouseCode"
-              label="Warehouse Code:"
-              disabled={isDisabled}
-              placeholder="e.g. WB-KOL-001"
-              minLength={3}
-              maxLength={20}
-              required={true}
             />
             <SelectInput
               name="type"

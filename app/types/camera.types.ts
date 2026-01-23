@@ -3,6 +3,7 @@ export interface CameraDevice {
   deviceName: string;
   deviceCode: string;
   deviceType: string;
+  deviceSubType?: string | null;
   stateId?: number | null;
   districtId?: number | null;
   warehouseId?: number | null;
@@ -45,6 +46,28 @@ export const DEVICE_TYPES: { label: string; value: string }[] = [
   { label: 'Actuator', value: 'actuator' },
   { label: 'Other', value: 'other' },
 ];
+export const DEVICE_SUB_TYPES: Record<
+  string,
+  { label: string; value: string }[]
+> = {
+  camera: [
+    { label: 'IP Camera', value: 'ip_camera' },
+    { label: 'PTZ Camera', value: 'ptz_camera' },
+    { label: 'Dome Camera', value: 'dome_camera' },
+    { label: 'Bullet Camera', value: 'bullet_camera' },
+  ],
+  sensor: [
+    { label: 'Temperature Sensor', value: 'temperature' },
+    { label: 'Humidity Sensor', value: 'humidity' },
+  ],
+  gateway: [
+    { label: 'MQTT Gateway', value: 'mqtt' },
+    { label: 'HTTP Gateway', value: 'http' },
+  ],
+  controller: [],
+  actuator: [],
+  other: [],
+};
 
 export const DEVICE_TYPE_CONFIG_FIELDS = {
   camera: [

@@ -40,6 +40,21 @@ export type CameraAssignableListItem = {
   createdAt: string;
 };
 
+export type DeviceType = {
+  id: number;
+  key: string;
+  value: string;
+  isActive: boolean;
+};
+
+export type DeviceSubType = {
+  id: number;
+  key: string;
+  value: string;
+  deviceTypeId: number;
+  isActive: boolean;
+};
+
 export class CameraDeviceService {
   static async fetchList(
     query: CameraDeviceQuery,
@@ -154,5 +169,47 @@ export class CameraDeviceService {
       { signal },
     );
     return response.data as CameraStreamResponse;
+  }
+
+  static async fetchDeviceTypes(
+    params?: { page?: number; limit?: number; isActive?: boolean },
+    signal?: AbortSignal,
+  ): Promise<{
+    data: any[];
+    total: number;
+    page: number;
+    limit: number;
+  }> {
+    const response = await axiosClient.get(API_ENDPOINTS.DEVICE_TYPE, {
+      params,
+      signal,
+    });
+    const payload = response.data?.data;
+    return {
+      data: payload?.data ?? [],
+      total: payload.total ?? 0,
+      page: payload.page ?? 1,
+      limit: payload.limit ?? 10,
+    };
+  }
+
+  static async fetchDeviceSubTypes(
+    params: {
+      deviceTypeId?: number;
+      page?: number;
+      limit?: number;
+      isActive?: boolean;
+    },
+    signal?: AbortSignal,
+  ): Promise<{ data: any[]; total: number; page: number; limit: number }> {
+    const response = await axiosClient.get(API_ENDPOINTS.DEVICE_SUB_TYPE, { params, signal });
+    const payload = response.data?.data;
+
+    return {
+      data: payload?.data ?? [],
+      total: payload?.total ?? 0,
+      page: payload?.page ?? 1,
+      limit: payload?.limit ?? 10,
+    };
   }
 }
