@@ -27,4 +27,8 @@ export const API_ENDPOINTS = {
   // USER MANAGEMENT
   ROLES: '/roles',
   PERMISSIONS: '/permissions',
+
+  //streaming
+  STREAMING_ADD: '/cameras/add',
+  STREAMING_DELETE: '/cameras/remove',
 };

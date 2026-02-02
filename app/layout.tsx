@@ -8,6 +8,7 @@ import theme from '@theme/themeConfig';
 import { ToastProvider } from '@/providers/ToastProvider';
 import type { Viewport } from 'next';
 import React from 'react';
+import GlobalLoader from './components/loaders/GlobalLoader';
 // import dynamic from 'next/dynamic';
 // import { Spin } from 'antd';
 
@@ -88,6 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <ToastProvider>
               <ConfigProvider theme={theme} prefixCls="wait">
                 <ThemeProvider>
+                  <GlobalLoader />
                   <SidebarProvider>{children}</SidebarProvider>
                 </ThemeProvider>
               </ConfigProvider>

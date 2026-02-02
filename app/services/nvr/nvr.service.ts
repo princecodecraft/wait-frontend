@@ -22,13 +22,13 @@ export interface FetchNvrCamerasPayload {
 
 export class NvrService {
   static async fetchCameras(payload: FetchNvrCamerasPayload) {
-    if (USE_MOCK_NVR) {
-      return {
-        nvr_ip: payload.nvr_ip,
-        camera_count: mockData.cameras.length,
-        cameras: mockData.cameras as NvrCamera[],
-      };
-    }
+    // if (USE_MOCK_NVR) {
+    //   return {
+    //     nvr_ip: payload.nvr_ip,
+    //     camera_count: mockData.cameras.length,
+    //     cameras: mockData.cameras as NvrCamera[],
+    //   };
+    // }
 
     const res = await axiosOnvifClient.post('/nvr/cameras', payload);
     return res.data;

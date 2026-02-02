@@ -1,10 +1,19 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Table, Tag, Button, Space, Spin, Pagination } from 'antd';
-import { EyeOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  EyeOutlined,
+  EditOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+  ExclamationCircleOutlined,
+} from '@ant-design/icons';
+import { Modal } from 'antd';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import CameraFilter, { CameraFilterValues } from './CameraFilter';
 import { CameraDeviceService } from '@/services/cameras/camera.service';
+import { StreamingService } from '@/services/streaming/streaming.service';
 import { CameraDevice, CameraDeviceQuery } from '@/types/camera.types';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
@@ -102,6 +111,46 @@ const CameraList = () => {
     setPage(p);
     syncQuery(filters, p);
   };
+  const handleDelete = useCallback(
+    (record: CameraDevice) => {
+      Modal.confirm({
+        title: 'Delete Camera',
+        icon: <ExclamationCircleOutlined />,
+        content: (
+          <span>
+            Are you sure you want to delete camera
+            <b className="mx-1">{record.deviceName}</b>?
+          </span>
+        ),
+        okText: 'Delete',
+        okType: 'danger',
+        cancelText: 'Cancel',
+        async onOk() {
+          try {
+            setLoading(true);
+
+            // 1️⃣ delete streaming
+            try {
+              await StreamingService.deleteStream(record.deviceName);
+            } catch (e) {
+              console.warn('Streaming delete failed, continuing camera delete');
+            }
+
+            // 2️⃣ delete camera from backend
+            await CameraDeviceService.delete(record.id);
+
+            toasts.success('Camera & stream deleted successfully');
+            fetchData();
+          } catch (e: any) {
+            handleApiError(e, toasts);
+          } finally {
+            setLoading(false);
+          }
+        },
+      });
+    },
+    [fetchData],
+  );
 
   const columns = useMemo(
     () => [
@@ -162,6 +211,9 @@ const CameraList = () => {
               onClick={() => router.push(`/admin/cameras/form/${record.id}`)}
             >
               Edit
+            </Button>
+            <Button size="small" icon={<DeleteOutlined />} onClick={() => handleDelete(record)}>
+              Delete
             </Button>
           </Space>
         ),

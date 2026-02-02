@@ -37,126 +37,148 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4 relative">
-      <div className="absolute inset-0 bg-grid-pattern opacity-5" />
-      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-5 gap-8 items-center">
-        <div className="hidden lg:block lg:col-span-3 relative">
-          <div className="bg-white rounded-2xl shadow-xl overflow-hidden h-96 lg:h-[600px] relative">
-            <div className="absolute inset-0" />
-            <Image
-              src="/images/banners/warehouse-b.webp"
-              alt="Login Illustration"
-              fill
-              sizes="(min-width: 1024px) 60vw, 100vw"
-              className="object-fit object-center opacity-90 rounded-2xl"
-            />
-          </div>
+    <div className="min-h-screen w-full flex bg-white">
+      {/* Left Panel - Branding & Image */}
+      <div className="hidden lg:flex w-1/2 relative bg-emerald-900 overflow-hidden items-center justify-center">
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="/images/banners/warehouse-b.webp"
+            alt="Warehouse Background"
+            fill
+            className="object-cover opacity-20 mix-blend-overlay"
+            priority
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/90 to-teal-900/80" />
         </div>
 
-        <div className="col-span-1 lg:col-span-2">
-          <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
-            <div className="text-center mb-8">
-              <div className="flex items-center justify-center mb-4">
-                <Image width={48} height={48} src="/images/logo/wb-logo.png" alt="Logo" />
-                <span className="ml-3 text-xl font-semibold text-gray-800">West Bengal</span>
-              </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">LOG IN</h2>
-            </div>
-
-            <Form
-              form={form}
-              layout="vertical"
-              onFinish={onFinish}
-              size="large"
-              requiredMark={false}
-            >
-              <Form.Item
-                name="email"
-                label={<span className="text-gray-700 font-medium">Email</span>}
-                rules={[
-                  { required: true, message: 'Please enter your email' },
-                  { type: 'email', message: 'Please enter a valid email' },
-                ]}
-              >
-                <Input
-                  prefix={<UserOutlined className="text-gray-400" />}
-                  placeholder="Enter your email"
-                />
-              </Form.Item>
-
-              <Form.Item
-                name="password"
-                label={<span className="text-gray-700 font-medium">Password</span>}
-                rules={[
-                  { required: true, message: 'Please enter your password' },
-                  { min: 6, message: 'Password must be at least 6 characters' },
-                ]}
-              >
-                <Input.Password
-                  prefix={<LockOutlined className="text-gray-400" />}
-                  placeholder="Enter your password"
-                  iconRender={v => (v ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
-                />
-              </Form.Item>
-
-              <div className="flex items-center justify-between mb-6">
-                {/* <Form.Item name="remember" valuePropName="checked" className="mb-0">
-                  <Checkbox>Remember me</Checkbox>
-                </Form.Item>
-                  */}
-                <Link
-                  href="/forgot-password"
-                  className="text-blue-600 hover:text-blue-700 text-sm font-medium"
-                >
-                  Forgot Password?
-                </Link>
-              </div>
-
-              <Form.Item className="mb-6">
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  loading={isLoading}
-                  className="w-full h-12"
-                >
-                  {isLoading ? 'Signing In...' : 'LOG IN'}
-                </Button>
-              </Form.Item>
-
-              <div className="text-center mt-4">
-                <Link
-                  href="/"
-                  className="inline-flex items-center text-blue-600 hover:text-blue-700 text-sm"
-                >
-                  <svg
-                    className="w-4 h-4 mr-2"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                    />
-                  </svg>
-                  Back to Home
-                </Link>
-              </div>
-            </Form>
+        <div className="relative z-10 text-center p-12 max-w-xl">
+          <div className="bg-white/10 backdrop-blur-md p-6 rounded-full inline-block mb-8 border border-white/10 shadow-2xl">
+            <Image width={80} height={80} src="/images/logo/wb-logo.png" alt="WBSWC Logo" className="drop-shadow-lg" />
           </div>
+          <h1 className="text-4xl font-bold text-white mb-4 tracking-wide leading-tight">
+            West Bengal State <br /> Warehousing Corporation
+          </h1>
+          <p className="text-emerald-100 text-lg font-light tracking-wider uppercase border-t border-emerald-500/50 pt-4 mt-4 inline-block">
+            Government of West Bengal Undertaking
+          </p>
+          <p className="text-gray-300 mt-8 text-sm leading-relaxed max-w-sm mx-auto">
+            Secure, efficient, and AI-powered warehouse management system for a smarter future.
+          </p>
         </div>
       </div>
 
-      <style jsx>{`
-        .bg-grid-pattern {
-          background-image:
-            linear-gradient(rgba(0, 0, 0, 0.1) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(0, 0, 0, 0.1) 1px, transparent 1px);
-          background-size: 20px 20px;
-        }
-      `}</style>
+      {/* Right Panel - Login Form */}
+      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-8 md:p-12 relative">
+        {/* Mobile Header */}
+        <div className="lg:hidden absolute top-0 left-0 w-full p-4 flex items-center justify-center bg-gray-50 border-b border-gray-100">
+          <Image width={40} height={40} src="/images/logo/wb-logo.png" alt="Logo" className="mr-3" />
+          <span className="font-bold text-gray-800 text-sm">WBSWC</span>
+        </div>
+
+        <div className="w-full max-w-md space-y-8">
+          <div className="text-center lg:text-left">
+            <h2 className="text-3xl font-bold text-gray-900 tracking-tight">Welcome Back</h2>
+            <p className="mt-2 text-gray-500 text-sm">Please login to access your dashboard</p>
+          </div>
+
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={onFinish}
+            size="large"
+            requiredMark={false}
+            className="mt-8"
+          >
+            <Form.Item
+              name="email"
+              label={<span className="text-gray-700 font-semibold text-sm">Email Address</span>}
+              rules={[
+                { required: true, message: 'Please enter your email' },
+                { type: 'email', message: 'Please enter a valid email' },
+              ]}
+              className="mb-6"
+            >
+              <Input
+                prefix={<UserOutlined className="text-emerald-600 mr-2" />}
+                placeholder="name@example.com"
+                className="rounded-lg py-2.5 border-gray-300 hover:border-emerald-500 focus:border-emerald-500 hover:shadow-sm transition-all"
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="password"
+              label={<span className="text-gray-700 font-semibold text-sm">Password</span>}
+              rules={[
+                { required: true, message: 'Please enter your password' },
+                { min: 6, message: 'Password must be at least 6 characters' },
+              ]}
+              className="mb-6"
+            >
+              <Input.Password
+                prefix={<LockOutlined className="text-emerald-600 mr-2" />}
+                placeholder="••••••••"
+                iconRender={v => (v ? <EyeTwoTone twoToneColor="#10b981" /> : <EyeInvisibleOutlined className="text-gray-400" />)}
+                className="rounded-lg py-2.5 border-gray-300 hover:border-emerald-500 focus:border-emerald-500 hover:shadow-sm transition-all"
+              />
+            </Form.Item>
+
+            <div className="flex items-center justify-end mb-6">
+              <Link
+                href="/forgot-password"
+                className="text-emerald-600 hover:text-emerald-700 text-sm font-medium hover:underline transition-colors"
+              >
+                Forgot Password?
+              </Link>
+            </div>
+
+            <Form.Item className="mb-6">
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={isLoading}
+                className="w-full h-12 rounded-lg font-bold text-base shadow-md hover:shadow-lg transition-all transform active:scale-95"
+              >
+                {isLoading ? 'Signing In...' : 'Log In'}
+              </Button>
+            </Form.Item>
+
+            <div className="relative my-8">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-white text-gray-400 font-light">Secure Login</span>
+              </div>
+            </div>
+
+            <div className="text-center">
+              <Link
+                href="/"
+                className="inline-flex items-center text-gray-500 hover:text-emerald-600 text-sm font-medium transition-colors group"
+              >
+                <svg
+                  className="w-4 h-4 mr-2 transform group-hover:-translate-x-1 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                  />
+                </svg>
+                Back to Home
+              </Link>
+            </div>
+          </Form>
+
+          <div className="mt-8 lg:absolute bottom-6 text-center">
+            <p className="text-xs text-gray-400">© 2025 West Bengal State Warehousing Corporation</p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

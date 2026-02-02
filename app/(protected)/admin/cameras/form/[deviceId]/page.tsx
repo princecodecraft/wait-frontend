@@ -164,12 +164,7 @@ const CameraDetailsPage = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card title="Camera Preview">
           <div className="h-[220px] bg-black rounded overflow-hidden">
-            <HlsPlayer
-              src={StreamingService.getHlsUrl({
-                cameraName: device.deviceName,
-                rtsp: '',
-              })}
-            />
+            <HlsPlayer src={StreamingService.getHlsUrl(device.deviceName)} />
           </div>
         </Card>
 

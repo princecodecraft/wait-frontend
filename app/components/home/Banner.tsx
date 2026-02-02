@@ -39,11 +39,11 @@ const Banner = () => {
           >
             <div className="absolute inset-y-0 left-0 w-full md:w-1/2 flex items-center p-4 md:p-6">
               <h1
-                className="text-white text-2xl md:text-3xl font-bold bg-white/30 backdrop-blur-md p-4 rounded-lg"
+                className="text-gray-900 text-2xl md:text-3xl font-bold bg-white/95 backdrop-blur-sm p-6 rounded-r-xl border-l-8 border-emerald-500 shadow-lg max-w-2xl"
                 style={{ textAlign: 'left' }}
               >
                 Advanced Warehouse and Inventory Monitoring <br className="hidden md:block" />{' '}
-                Powered by CCTV, IoT, and AI
+                <span className="text-emerald-600">Powered by CCTV, IoT, and AI</span>
               </h1>
             </div>
           </div>
@@ -55,11 +55,11 @@ const Banner = () => {
           >
             <div className="absolute inset-y-0 left-0 w-full md:w-1/2 flex items-center p-4 md:p-6">
               <h1
-                className="text-white text-2xl md:text-3xl font-bold bg-white/30 backdrop-blur-md p-4 rounded-lg"
+                className="text-gray-900 text-2xl md:text-3xl font-bold bg-white/95 backdrop-blur-sm p-6 rounded-r-xl border-l-8 border-emerald-500 shadow-lg max-w-2xl"
                 style={{ textAlign: 'left' }}
               >
                 Advanced Warehouse and Inventory Monitoring <br className="hidden md:block" />{' '}
-                Powered by CCTV, IoT, and AI
+                <span className="text-emerald-600">Powered by CCTV, IoT, and AI</span>
               </h1>
             </div>
           </div>
@@ -71,11 +71,11 @@ const Banner = () => {
           >
             <div className="absolute inset-y-0 left-0 w-full md:w-1/2 flex items-center p-4 md:p-6">
               <h1
-                className="text-white text-2xl md:text-3xl font-bold bg-white/30 backdrop-blur-md p-4 rounded-lg"
+                className="text-gray-900 text-2xl md:text-3xl font-bold bg-white/95 backdrop-blur-sm p-6 rounded-r-xl border-l-8 border-emerald-500 shadow-lg max-w-2xl"
                 style={{ textAlign: 'left' }}
               >
                 Advanced Warehouse and Inventory Monitoring <br className="hidden md:block" />{' '}
-                Powered by CCTV, IoT, and AI
+                <span className="text-emerald-600">Powered by CCTV, IoT, and AI</span>
               </h1>
             </div>
           </div>
