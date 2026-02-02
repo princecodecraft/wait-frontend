@@ -70,7 +70,13 @@ function VerifyOtpPageContent() {
 
         <div className="relative z-10 text-center p-12 max-w-xl">
           <div className="bg-white/10 backdrop-blur-md p-6 rounded-full inline-block mb-8 border border-white/10 shadow-2xl">
-            <Image width={80} height={80} src="/images/logo/wb-logo.png" alt="WBSWC Logo" className="drop-shadow-lg" />
+            <Image
+              width={80}
+              height={80}
+              src="/images/logo/wb-logo.png"
+              alt="WBSWC Logo"
+              className="drop-shadow-lg"
+            />
           </div>
           <h1 className="text-4xl font-bold text-white mb-4 tracking-wide leading-tight">
             West Bengal State <br /> Warehousing Corporation
@@ -88,7 +94,13 @@ function VerifyOtpPageContent() {
       <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-8 md:p-12 relative">
         {/* Mobile Header */}
         <div className="lg:hidden absolute top-0 left-0 w-full p-4 flex items-center justify-center bg-gray-50 border-b border-gray-100">
-          <Image width={40} height={40} src="/images/logo/wb-logo.png" alt="Logo" className="mr-3" />
+          <Image
+            width={40}
+            height={40}
+            src="/images/logo/wb-logo.png"
+            alt="Logo"
+            className="mr-3"
+          />
           <span className="font-bold text-gray-800 text-sm">WBSWC</span>
         </div>
 
@@ -97,9 +109,12 @@ function VerifyOtpPageContent() {
             <div className="bg-emerald-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl">
               🔐
             </div>
-            <h2 className="text-3xl font-bold text-gray-900 tracking-tight">Two-Step Verification</h2>
+            <h2 className="text-3xl font-bold text-gray-900 tracking-tight">
+              Two-Step Verification
+            </h2>
             <p className="mt-2 text-gray-500 text-sm">
-              We sent a 6-digit code to <span className="font-semibold text-gray-800">{maskedEmail || 'your email'}</span>.
+              We sent a 6-digit code to{' '}
+              <span className="font-semibold text-gray-800">{maskedEmail || 'your email'}</span>.
             </p>
           </div>
 
@@ -155,7 +170,9 @@ function VerifyOtpPageContent() {
           </div>
 
           <div className="mt-8 lg:absolute bottom-6 left-0 w-full text-center">
-            <p className="text-xs text-gray-400">© 2025 West Bengal State Warehousing Corporation</p>
+            <p className="text-xs text-gray-400">
+              © 2025 West Bengal State Warehousing Corporation
+            </p>
           </div>
         </div>
       </div>

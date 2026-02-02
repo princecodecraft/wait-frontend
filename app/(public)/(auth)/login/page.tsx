@@ -53,7 +53,13 @@ export default function LoginPage() {
 
         <div className="relative z-10 text-center p-12 max-w-xl">
           <div className="bg-white/10 backdrop-blur-md p-6 rounded-full inline-block mb-8 border border-white/10 shadow-2xl">
-            <Image width={80} height={80} src="/images/logo/wb-logo.png" alt="WBSWC Logo" className="drop-shadow-lg" />
+            <Image
+              width={80}
+              height={80}
+              src="/images/logo/wb-logo.png"
+              alt="WBSWC Logo"
+              className="drop-shadow-lg"
+            />
           </div>
           <h1 className="text-4xl font-bold text-white mb-4 tracking-wide leading-tight">
             West Bengal State <br /> Warehousing Corporation
@@ -71,7 +77,13 @@ export default function LoginPage() {
       <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-8 md:p-12 relative">
         {/* Mobile Header */}
         <div className="lg:hidden absolute top-0 left-0 w-full p-4 flex items-center justify-center bg-gray-50 border-b border-gray-100">
-          <Image width={40} height={40} src="/images/logo/wb-logo.png" alt="Logo" className="mr-3" />
+          <Image
+            width={40}
+            height={40}
+            src="/images/logo/wb-logo.png"
+            alt="Logo"
+            className="mr-3"
+          />
           <span className="font-bold text-gray-800 text-sm">WBSWC</span>
         </div>
 
@@ -117,7 +129,13 @@ export default function LoginPage() {
               <Input.Password
                 prefix={<LockOutlined className="text-emerald-600 mr-2" />}
                 placeholder="••••••••"
-                iconRender={v => (v ? <EyeTwoTone twoToneColor="#10b981" /> : <EyeInvisibleOutlined className="text-gray-400" />)}
+                iconRender={v =>
+                  v ? (
+                    <EyeTwoTone twoToneColor="#10b981" />
+                  ) : (
+                    <EyeInvisibleOutlined className="text-gray-400" />
+                  )
+                }
                 className="rounded-lg py-2.5 border-gray-300 hover:border-emerald-500 focus:border-emerald-500 hover:shadow-sm transition-all"
               />
             </Form.Item>
@@ -175,7 +193,9 @@ export default function LoginPage() {
           </Form>
 
           <div className="mt-8 lg:absolute bottom-6 text-center">
-            <p className="text-xs text-gray-400">© 2025 West Bengal State Warehousing Corporation</p>
+            <p className="text-xs text-gray-400">
+              © 2025 West Bengal State Warehousing Corporation
+            </p>
           </div>
         </div>
       </div>

@@ -20,7 +20,11 @@ const HomePage = () => {
         {/* Navbar */}
         <header className="sticky top-0 w-full z-50 bg-white border-b-4 border-emerald-600 shadow-sm transition-all duration-300">
           <div className="container mx-auto px-4 md:px-6 py-3 flex justify-between items-center">
-            <div className="flex items-center space-x-3 cursor-pointer" onClick={() => router.push('/')} data-aos="fade-right">
+            <div
+              className="flex items-center space-x-3 cursor-pointer"
+              onClick={() => router.push('/')}
+              data-aos="fade-right"
+            >
               <img
                 src="/images/logo/wb-logo.png"
                 alt="WB Govt Logo"
@@ -41,8 +45,19 @@ const HomePage = () => {
                 onClick={() => router.push('/admin')}
               >
                 <span>Login</span>
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={2}
+                  stroke="currentColor"
+                  className="w-4 h-4"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+                  />
                 </svg>
               </button>
             </div>
@@ -71,13 +86,22 @@ const HomePage = () => {
             <div className="container mx-auto px-4 relative z-10">
               <div className="flex flex-col md:flex-row items-center gap-12">
                 {/* CM Card */}
-                <div className="w-full md:w-1/3 flex justify-center md:justify-end" data-aos="fade-right">
+                <div
+                  className="w-full md:w-1/3 flex justify-center md:justify-end"
+                  data-aos="fade-right"
+                >
                   <div className="bg-white border-t-4 border-emerald-500 rounded-lg shadow-lg p-4 w-72 text-center transform transition hover:-translate-y-1 hover:shadow-xl">
                     <div className="rounded overflow-hidden mb-4 border border-gray-100">
-                      <img src="/images/cm.png" alt="Mamata Banerjee" className="w-full h-auto object-cover" />
+                      <img
+                        src="/images/cm.png"
+                        alt="Mamata Banerjee"
+                        className="w-full h-auto object-cover"
+                      />
                     </div>
                     <h3 className="text-xl font-bold text-gray-900">Mamata Banerjee</h3>
-                    <p className="text-emerald-700 font-medium text-sm">Hon&apos;ble Chief Minister</p>
+                    <p className="text-emerald-700 font-medium text-sm">
+                      Hon&apos;ble Chief Minister
+                    </p>
                     <p className="text-gray-500 text-xs mt-1">Government of West Bengal</p>
                   </div>
                 </div>
@@ -88,10 +112,16 @@ const HomePage = () => {
                     Modernizing Infrastructure
                   </h4>
                   <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-6 leading-tight">
-                    Transforming Warehousing with <span className="text-emerald-600 text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Smart Technology</span>
+                    Transforming Warehousing with{' '}
+                    <span className="text-emerald-600 text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">
+                      Smart Technology
+                    </span>
                   </h1>
                   <p className="text-gray-600 text-lg leading-relaxed mb-6 border-l-4 border-emerald-200 pl-4">
-                    Our advanced warehouse management solution integrates AI, IoT, and real-time analytics to revolutionize storage facilities across West Bengal. By automating inventory tracking and optimizing logistics, we ensure seamless operations and economic growth.
+                    Our advanced warehouse management solution integrates AI, IoT, and real-time
+                    analytics to revolutionize storage facilities across West Bengal. By automating
+                    inventory tracking and optimizing logistics, we ensure seamless operations and
+                    economic growth.
                   </p>
 
                   <div className="grid grid-cols-2 gap-4 mt-8">
@@ -123,7 +153,6 @@ const HomePage = () => {
 
             <CardGrid />
           </section>
-
         </main>
 
         <Footer />
