@@ -4,14 +4,8 @@ import DeviceLocationForm from '@/components/admin/device-location/DeviceLocatio
 
 const mockData = {
   id: 1,
-  cameraName: 'Camera-01',
-  deviceType: 'DOME',
-  warehouse: 'Warehouse A',
-  floor: 1,
-  section: 'A',
-  mountingType: 'CEILING',
-  height: 4,
-  direction: 'NORTH',
+  warehouseId: 1,
+  location: 'Floor 1, Section A',
 };
 
 export default function DeviceLocationEditPage() {

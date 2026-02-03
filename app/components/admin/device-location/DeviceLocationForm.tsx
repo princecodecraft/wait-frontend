@@ -4,21 +4,19 @@ import { Button } from 'antd';
 import { FormikProvider, Form, useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import TextInput from '@/components/common/form/TextInput';
+import SelectInput from '@/components/common/form/SelectInput';
+import { WarehouseService } from '@/services/warehouse/warehouse.service';
+import { toasts } from '@/hooks/useToast';
+import { handleApiError } from '@/lib/http/handleApiError';
 
 export type Mode = 'create' | 'update';
 
 export type DeviceLocation = {
   id?: number;
-  cameraName: string;
-  deviceType: string;
-  warehouse: string;
-  floor: number | '';
-  section: string;
-  mountingType: string;
-  height: number | '';
-  direction: string;
+  warehouseId: number | null;
+  location: string;
 };
 
 interface Props {
@@ -27,122 +25,89 @@ interface Props {
 }
 
 const schema = Yup.object({
-  cameraName: Yup.string().required('Camera name required'),
-  deviceType: Yup.string().required('Device type required'),
-  warehouse: Yup.string().required('Warehouse required'),
-  floor: Yup.number().typeError('Floor required').required(),
-  section: Yup.string().required('Section required'),
-  mountingType: Yup.string().required('Mounting type required'),
-  height: Yup.number().typeError('Height required').min(1).required(),
-  direction: Yup.string().required('Direction required'),
+  warehouseId: Yup.number().required('Warehouse is required'),
+  location: Yup.string().required('Location is required'),
 });
 
 const DeviceLocationForm = ({ mode, data }: Props) => {
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [warehouses, setWarehouses] = useState<any[]>([]);
 
   const [isEditMode, setIsEditMode] = useState(mode === 'create');
   const isDisabled = mode === 'update' && !isEditMode;
 
-  const createInitialValues: DeviceLocation = {
-    cameraName: '',
-    deviceType: '',
-    warehouse: '',
-    floor: '',
-    section: '',
-    mountingType: '',
-    height: '',
-    direction: '',
-  };
+  useEffect(() => {
+    const fetchWarehouses = async () => {
+      try {
+        const res = await WarehouseService.fetchList({ limit: 100 });
+        setWarehouses(res.data || []);
+      } catch (e) {
+        handleApiError(e, toasts);
+      }
+    };
+    fetchWarehouses();
+  }, []);
 
-  const updateInitialValues: DeviceLocation = {
-    cameraName: data?.cameraName || '',
-    deviceType: data?.deviceType || '',
-    warehouse: data?.warehouse || '',
-    floor: data?.floor ?? '',
-    section: data?.section || '',
-    mountingType: data?.mountingType || '',
-    height: data?.height ?? '',
-    direction: data?.direction || '',
+  const initialValues: DeviceLocation = {
+    warehouseId: data?.warehouseId ?? null,
+    location: data?.location || '',
   };
 
   const formik = useFormik<DeviceLocation>({
-    initialValues: mode === 'create' ? createInitialValues : updateInitialValues,
+    initialValues,
     validationSchema: schema,
     enableReinitialize: true,
     onSubmit: async values => {
-      if (mode === 'create') {
-        console.log('CREATE payload', values);
-      } else {
-        console.log('UPDATE payload', values);
-        setIsEditMode(false);
+      setLoading(true);
+      try {
+        // Here you would typically call your API to save/update
+        if (mode === 'create') {
+          console.log('CREATE payload', values);
+          toasts.success('Device location created (mock)');
+        } else {
+          console.log('UPDATE payload', values);
+          toasts.success('Device location updated (mock)');
+          setIsEditMode(false);
+        }
+        router.push('/admin/device-location');
+      } catch (e) {
+        handleApiError(e, toasts);
+      } finally {
+        setLoading(false);
       }
-      router.push('/admin/device-location');
     },
   });
+
+  const warehouseOptions = useMemo(
+    () =>
+      warehouses.map(w => ({
+        label: w.warehouseName,
+        value: w.id,
+      })),
+    [warehouses],
+  );
 
   return (
     <div className="bg-white rounded-xl p-4 shadow-sm border">
       <FormikProvider value={formik}>
         <Form>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <TextInput
-              name="cameraName"
-              label="Camera Name"
-              required
-              disabled={isDisabled}
-              placeholder="e.g. Camera-01"
-            />
-
-            <TextInput
-              name="deviceType"
-              label="Device Type"
-              disabled={isDisabled}
-              placeholder="e.g. DOME / BULLET / PTZ"
-            />
-
-            <TextInput
-              name="warehouse"
+            <SelectInput
+              name="warehouseId"
               label="Warehouse"
+              options={warehouseOptions}
               required
               disabled={isDisabled}
-              placeholder="e.g. Main Warehouse"
+              placeholder="Select Warehouse"
             />
 
             <TextInput
-              name="floor"
-              label="Floor Number"
-              type="number"
+              name="location"
+              label="Location"
+              required
               disabled={isDisabled}
-              placeholder="e.g. 1"
-            />
-
-            <TextInput
-              name="section"
-              label="Section"
-              disabled={isDisabled}
-              placeholder="e.g. A / B / C"
-            />
-
-            <TextInput
-              name="mountingType"
-              label="Mounting Type"
-              disabled={isDisabled}
-              placeholder="e.g. CEILING / WALL / POLE"
-            />
-
-            <TextInput
-              name="height"
-              label="Height (meters)"
-              type="number"
-              disabled={isDisabled}
-              placeholder="e.g. 3.5"
-            />
-
-            <TextInput
-              name="direction"
-              label="View Direction"
-              disabled={isDisabled}
-              placeholder="e.g. NORTH / SOUTH / EAST / WEST"
+              placeholder="e.g. Floor 1, Section A"
             />
           </div>
 
@@ -159,7 +124,7 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
                 htmlType="submit"
                 className="!bg-secondary hover:!bg-primary !border-none px-6 rounded-xl"
                 disabled={!formik.isValid || formik.isSubmitting}
-                loading={formik.isSubmitting}
+                loading={loading || formik.isSubmitting}
               >
                 {mode === 'create' ? 'Save Location' : 'Update Location'}
               </Button>

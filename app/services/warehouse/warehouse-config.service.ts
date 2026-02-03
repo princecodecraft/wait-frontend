@@ -25,7 +25,7 @@ export interface CreateWarehouseConfigPayload {
   dbPassword?: string;
 }
 
-export interface UpdateWarehouseConfigPayload extends Partial<CreateWarehouseConfigPayload> {}
+export interface UpdateWarehouseConfigPayload extends Partial<CreateWarehouseConfigPayload> { }
 
 export interface WarehouseConfigQuery {
   page?: number;
@@ -65,6 +65,18 @@ export class WarehouseConfigService {
     const response: AxiosResponse<ApiResponse<PaginatedData<WarehouseConfig>>> =
       await axiosClient.get(API_ENDPOINTS.WAREHOUSE_CONFIG, { params: query });
     const payload = response.data?.data;
+
+    // Normalization: If payload is an array, wrap it. If it's a paginated object, use it.
+    if (Array.isArray(payload)) {
+      return {
+        data: payload,
+        total: payload.length,
+        page: query.page || 1,
+        limit: query.limit || 10,
+        totalPages: 1,
+      };
+    }
+
     return (
       payload || {
         data: [],

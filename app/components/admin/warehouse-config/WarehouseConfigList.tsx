@@ -16,6 +16,7 @@ const defaultFilters: WarehouseConfigFilterValues = {
   sortBy: '',
   sortOrder: 'DESC',
   limit: 10,
+  warehouseId: null,
 };
 
 const WarehouseConfigList = () => {
@@ -48,6 +49,7 @@ const WarehouseConfigList = () => {
     f.sortOrder = getStr('sortOrder') || 'DESC';
     const limNum = getNum('limit');
     f.limit = limNum || 10;
+    f.warehouseId = getNum('warehouseId');
     setFilters(f);
     const pNum = getNum('page') || 1;
     setPage(pNum);
@@ -59,6 +61,7 @@ const WarehouseConfigList = () => {
       if (nextPage && nextPage !== 1) params.set('page', String(nextPage));
       if (nextFilters.limit !== 10) params.set('limit', String(nextFilters.limit));
       if (nextFilters.search) params.set('search', nextFilters.search);
+      if (nextFilters.warehouseId) params.set('warehouseId', String(nextFilters.warehouseId));
       if (nextFilters.sortBy) params.set('sortBy', nextFilters.sortBy);
       if (nextFilters.sortOrder) params.set('sortOrder', nextFilters.sortOrder);
       const qs = params.toString();
@@ -74,6 +77,7 @@ const WarehouseConfigList = () => {
         page: page,
         limit: filters.limit,
         search: filters.search || undefined,
+        warehouseId: filters.warehouseId || undefined,
         sortBy: filters.sortBy || undefined,
         sortOrder: filters.sortOrder || undefined,
       };
@@ -95,7 +99,6 @@ const WarehouseConfigList = () => {
     setPage(1);
     syncQuery(v, 1);
   };
-
   const handlePageChange = (p: number) => {
     setPage(p);
     syncQuery(filters, p);
@@ -113,7 +116,7 @@ const WarehouseConfigList = () => {
         title: 'Warehouse ID',
         dataIndex: 'warehouseId',
         key: 'warehouseId',
-        render: (v: number, r: WarehouseConfig) => r.warehouseName || v, // Show name if available
+        render: (v: number, r: any) => r.warehouse?.warehouseName || r.warehouseName || v, // Show name if available
       },
       {
         title: 'DB Host',

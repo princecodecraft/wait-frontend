@@ -9,53 +9,25 @@ import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 
 type DeviceLocation = {
   id: number;
-  cameraName: string;
-  deviceType: 'DOME' | 'BULLET' | 'PTZ';
   warehouse: string;
-  floor: number;
-  section: string;
-  mountingType: 'WALL' | 'CEILING' | 'POLE';
-  height: number;
-  direction: 'NORTH' | 'SOUTH' | 'EAST' | 'WEST';
-  status: 'ACTIVE' | 'INACTIVE';
+  location: string;
 };
 
 const dummyData: DeviceLocation[] = [
   {
     id: 1,
-    cameraName: 'Camera-01',
-    deviceType: 'DOME',
     warehouse: 'Warehouse A',
-    floor: 1,
-    section: 'A',
-    mountingType: 'CEILING',
-    height: 4,
-    direction: 'NORTH',
-    status: 'ACTIVE',
+    location: 'Floor 1, Section A',
   },
   {
     id: 2,
-    cameraName: 'Camera-02',
-    deviceType: 'BULLET',
     warehouse: 'Warehouse B',
-    floor: 2,
-    section: 'B',
-    mountingType: 'WALL',
-    height: 3,
-    direction: 'EAST',
-    status: 'INACTIVE',
+    location: 'Floor 2, Section B',
   },
   {
     id: 3,
-    cameraName: 'Camera-03',
-    deviceType: 'PTZ',
     warehouse: 'Warehouse A',
-    floor: 1,
-    section: 'C',
-    mountingType: 'POLE',
-    height: 5,
-    direction: 'WEST',
-    status: 'ACTIVE',
+    location: 'Floor 1, Section C',
   },
 ];
 
@@ -69,54 +41,21 @@ const DeviceLocationListPage = () => {
   const columns: ColumnsType<DeviceLocation> = useMemo(
     () => [
       {
-        title: 'Camera',
-        dataIndex: 'cameraName',
-        key: 'cameraName',
-        render: v => <span className="font-medium">{v}</span>,
-      },
-      {
-        title: 'Type',
-        dataIndex: 'deviceType',
-        key: 'deviceType',
-        render: v => <Tag color="blue">{v}</Tag>,
+        title: 'ID',
+        dataIndex: 'id',
+        key: 'id',
+        width: 80,
       },
       {
         title: 'Warehouse',
         dataIndex: 'warehouse',
         key: 'warehouse',
+        render: v => <span className="font-medium">{v}</span>,
       },
       {
-        title: 'Floor',
-        dataIndex: 'floor',
-        key: 'floor',
-      },
-      {
-        title: 'Section',
-        dataIndex: 'section',
-        key: 'section',
-      },
-      {
-        title: 'Mount',
-        dataIndex: 'mountingType',
-        key: 'mountingType',
-        render: v => <Tag>{v}</Tag>,
-      },
-      {
-        title: 'Height (m)',
-        dataIndex: 'height',
-        key: 'height',
-      },
-      {
-        title: 'Direction',
-        dataIndex: 'direction',
-        key: 'direction',
-      },
-      {
-        title: 'Status',
-        dataIndex: 'status',
-        key: 'status',
-        render: v =>
-          v === 'ACTIVE' ? <Tag color="green">Active</Tag> : <Tag color="red">Inactive</Tag>,
+        title: 'Location',
+        dataIndex: 'location',
+        key: 'location',
       },
       {
         title: 'Actions',

@@ -5,13 +5,17 @@ import FilterBox from '@/components/ui/filter/FilterBox';
 import TextInput from '@/components/common/form/TextInput';
 import SelectInput from '@/components/common/form/SelectInput';
 import { Button } from 'antd';
-import { useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { WarehouseService } from '@/services/warehouse/warehouse.service';
+import { toasts } from '@/hooks/useToast';
+import { handleApiError } from '@/lib/http/handleApiError';
 
 export interface WarehouseConfigFilterValues {
   search: string;
   sortBy: string;
   sortOrder: string;
   limit: number;
+  warehouseId: number | null;
 }
 
 const validationSchema = Yup.object({
@@ -19,6 +23,7 @@ const validationSchema = Yup.object({
   sortBy: Yup.string().oneOf(['', 'createdAt']),
   sortOrder: Yup.string().oneOf(['', 'ASC', 'DESC']),
   limit: Yup.number().min(5).max(100),
+  warehouseId: Yup.number().nullable(),
 });
 
 interface Props {
@@ -36,6 +41,20 @@ const WarehouseConfigFilter = ({
   onApply,
   loading,
 }: Props) => {
+  const [warehouses, setWarehouses] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchWarehouses = async () => {
+      try {
+        const res = await WarehouseService.fetchList({ limit: 100 });
+        setWarehouses(res.data || []);
+      } catch (e) {
+        handleApiError(e, toasts);
+      }
+    };
+    fetchWarehouses();
+  }, []);
+
   const formik = useFormik<WarehouseConfigFilterValues>({
     initialValues: initial,
     validationSchema,
@@ -66,6 +85,15 @@ const WarehouseConfigFilter = ({
     [],
   );
 
+  const warehouseOptions = useMemo(
+    () =>
+      warehouses.map(w => ({
+        label: w.warehouseName,
+        value: w.id,
+      })),
+    [warehouses],
+  );
+
   return (
     <FilterBox
       isFilterOpen={isFilterOpen}
@@ -76,6 +104,12 @@ const WarehouseConfigFilter = ({
       <FormikProvider value={formik}>
         <Form className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <TextInput name="search" label="Search" placeholder="DB Name / Host" />
+          <SelectInput
+            name="warehouseId"
+            label="Warehouse"
+            options={warehouseOptions}
+            placeholder="Select Warehouse"
+          />
           <SelectInput name="sortBy" label="Sort By" options={sortByOptions as any} />
           <SelectInput name="sortOrder" label="Order" options={sortOrderOptions as any} />
           <SelectInput name="limit" label="Limit" options={limitOptions as any} />
@@ -96,6 +130,7 @@ const WarehouseConfigFilter = ({
                   sortBy: '',
                   sortOrder: 'DESC',
                   limit: 10,
+                  warehouseId: null,
                 });
               }}
               disabled={loading}
