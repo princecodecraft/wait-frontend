@@ -66,12 +66,18 @@ const CameraForm = ({ mode, device }: Props) => {
   );
 
   useEffect(() => {
-    (async () => {
+    const fetchWarehouses = async () => {
       setWarehousesLoading(true);
-      const res = await WarehouseService.fetchList({ page: 1, limit: 0 });
-      setWarehouses(res.data || []);
-      setWarehousesLoading(false);
-    })();
+      try {
+        const res = await WarehouseService.fetchList({ limit: 100 });
+        setWarehouses(res.data || []);
+      } catch (error) {
+        handleApiError(error, toasts);
+      } finally {
+        setWarehousesLoading(false);
+      }
+    };
+    fetchWarehouses();
   }, []);
 
   const validationSchema = Yup.object({
