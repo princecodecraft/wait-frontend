@@ -26,37 +26,49 @@ const CardGrid = () => {
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 container mx-auto px-4 pb-16">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 container mx-auto px-4 pb-16">
       {cards.map((card, index) => (
         <div
           key={index}
-          className="group bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden hover:shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1 flex flex-col"
+          className="group bg-white rounded-2xl border border-gray-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.08)] transition-all duration-300 ease-in-out flex flex-row h-48 overflow-hidden"
         >
-          {/* Full width image container */}
-          <div className="h-48 w-full overflow-hidden relative bg-emerald-50">
-            <div className="absolute inset-0 bg-emerald-900/10 group-hover:bg-transparent transition-colors duration-300 z-10" />
+          {/* Image Section - 40% width */}
+          <div className="w-2/5 relative overflow-hidden bg-gray-100">
             <img
               src={card.image}
               alt={card.title}
-              className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
+              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
+            {/* Overlay gradient for better text contrast if needed (optional, keeping clean for now) */}
           </div>
 
-          <div className="p-6 flex flex-col flex-grow relative">
-            {/* Decorative top border */}
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 to-teal-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
+          {/* Content Section - 60% width */}
+          <div className="w-3/5 p-6 flex flex-col justify-between">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 group-hover:text-emerald-600 transition-colors duration-300 leading-tight mb-2 line-clamp-2">
+                {card.title}
+              </h3>
+              <p className="text-gray-500 text-xs leading-relaxed line-clamp-3 font-medium">
+                {card.content}
+              </p>
+            </div>
 
-            <h3 className="text-lg font-bold text-gray-800 mb-3 group-hover:text-emerald-700 transition-colors">
-              {card.title}
-            </h3>
-            <p className="text-gray-600 text-sm leading-relaxed mb-4 flex-grow">{card.content}</p>
-
-            <button className="text-emerald-600 font-semibold text-sm flex items-center mt-auto group/btn">
-              Learn more
-              <span className="ml-1 transform group-hover/btn:translate-x-1 transition-transform">
-                →
-              </span>
-            </button>
+            <div className="mt-2 flex items-center text-sm font-semibold text-emerald-600 group/btn cursor-pointer">
+              <span>Read more</span>
+              <svg
+                className="w-4 h-4 ml-2 transform transition-transform duration-300 group-hover/btn:translate-x-1"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M17 8l4 4m0 0l-4 4m4-4H3"
+                />
+              </svg>
+            </div>
           </div>
         </div>
       ))}
