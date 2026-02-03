@@ -16,17 +16,16 @@ interface Props {
   src: string;
   onLive?: () => void;
   onError?: () => void;
-  onLatency?: (ms: number) => void;
 }
 
-export default function HlsPlayer({ src, onLive, onError, onLatency }: Props) {
+export default function HlsPlayer({ src, onLive, onError }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const restartTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const [health, setHealth] = useState<CameraHealth>(CameraHealth.LOADING);
-  const [latency, setLatency] = useState<number | null>(null);
+  // Latency state removed
   const [visible, setVisible] = useState(true);
   const [restartKey, setRestartKey] = useState(0);
 
@@ -84,8 +83,7 @@ export default function HlsPlayer({ src, onLive, onError, onLatency }: Props) {
         setHealth(CameraHealth.LIVE);
         if (video.duration && video.currentTime) {
           const ms = Math.max(0, Math.floor((video.duration - video.currentTime) * 1000));
-          setLatency(ms);
-          onLatency?.(ms);
+          // Latency update removed
         }
       });
 
@@ -127,7 +125,7 @@ export default function HlsPlayer({ src, onLive, onError, onLatency }: Props) {
       hlsRef.current?.destroy();
       hlsRef.current = null;
     };
-  }, [src, visible, restartKey, onLive, onError, onLatency]);
+  }, [src, visible, restartKey, onLive, onError]);
 
   const healthMap = {
     live: { color: 'green', label: 'LIVE' },
@@ -150,7 +148,7 @@ export default function HlsPlayer({ src, onLive, onError, onLatency }: Props) {
       <div className="absolute top-2 left-1/2 -translate-x-1/2 flex gap-2 z-10">
         <Tag color={healthMap[health].color}>{healthMap[health].label}</Tag>
 
-        {latency !== null && health === CameraHealth.LIVE && <Tag color="blue">{latency} ms</Tag>}
+        {/* Latency removed */}
       </div>
     </div>
   );

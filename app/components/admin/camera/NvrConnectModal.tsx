@@ -58,6 +58,7 @@ export default function NvrConnectModal({
         // STEP 1: Fetch cameras from NVR
         if (step === 1) {
           const res = await NvrService.fetchCameras(values);
+          console.log("FETCH CAMERA FOMR NVR", res);
           setCameras(res.cameras || []);
           setStep(2);
           toasts.success('Cameras fetched successfully');
