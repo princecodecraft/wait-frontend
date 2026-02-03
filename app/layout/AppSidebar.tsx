@@ -6,7 +6,16 @@ import { usePathname } from 'next/navigation';
 import { useSidebar } from '@/context/SidebarContext';
 import { ChevronDownIcon, GridIcon, HorizontaLDots, PieChartIcon } from '@/icons/index';
 import { UserRole } from '@/types/roles.enum';
-import { BaggageClaim, BellIcon, Cctv, MapPin, Settings, Truck, Warehouse } from 'lucide-react';
+import {
+  BaggageClaim,
+  BellIcon,
+  Cctv,
+  MapPin,
+  Settings,
+  Truck,
+  Warehouse,
+  Database,
+} from 'lucide-react';
 import { useAuthStore } from '@/stores/auth.store';
 // import SidebarWidget from "./SidebarWidget";
 
@@ -49,6 +58,13 @@ const navItems: NavItem[] = [
     icon: <BellIcon />,
     path: '/admin/alerts',
     roles: [UserRole.SuperAdmin, UserRole.Admin],
+  },
+  {
+    name: 'Warehouse Config',
+    icon: <Database />,
+    path: '/admin/warehouse-config',
+    roles: [UserRole.SuperAdmin, UserRole.Admin, UserRole.WhInCharge],
+    permission: 'warehouse:list',
   },
   {
     name: 'Warehouse',
@@ -305,7 +321,7 @@ const AppSidebar: React.FC = () => {
   return (
     <aside
       className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-3 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 
-        ${isExpanded || isMobileOpen ? 'w-[200px]' : isHovered ? 'w-[200px]' : 'w-[90px]'}
+        ${isExpanded || isMobileOpen ? 'w-[260px]' : isHovered ? 'w-[260px]' : 'w-[90px]'}
         ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}
         lg:translate-x-0`}
       onMouseEnter={() => !isExpanded && setIsHovered(true)}
@@ -333,7 +349,7 @@ const AppSidebar: React.FC = () => {
           )}
         </Link>
       </div>
-      <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
+      <div className="flex flex-col flex-1 overflow-y-auto duration-300 ease-linear">
         <nav className="mb-6">
           <div className="flex flex-col gap-4">
             <div>

@@ -6,6 +6,7 @@ import 'swiper/css/pagination';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Navigation, Pagination } from 'swiper/modules';
 import { useMediaQuery } from 'react-responsive';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const Banner = () => {
   const isMobile = useMediaQuery({ maxWidth: 767 });
@@ -81,18 +82,18 @@ const Banner = () => {
           </div>
         </SwiperSlide>
       </Swiper>
-      <div
-        className="swiper-button-prev-custom absolute bottom-4 left-1/2 transform -translate-x-1/2 text-orange-500 cursor-pointer z-10"
-        style={{ fontSize: '24px' }}
+      <button
+        className="swiper-button-prev-custom absolute top-1/2 left-4 z-10 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-sm border border-emerald-100 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 shadow-xl transition-all duration-300 group"
+        aria-label="Previous Slide"
       >
-        ⬅
-      </div>
-      <div
-        className="swiper-button-next-custom absolute bottom-4 left-1/2 transform translate-x-1/2 text-orange-500 cursor-pointer z-10"
-        style={{ fontSize: '24px' }}
+        <ChevronLeft className="w-6 h-6 md:w-8 md:h-8 group-hover:scale-110 transition-transform" />
+      </button>
+      <button
+        className="swiper-button-next-custom absolute top-1/2 right-4 z-10 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-sm border border-emerald-100 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 shadow-xl transition-all duration-300 group"
+        aria-label="Next Slide"
       >
-        ➡
-      </div>
+        <ChevronRight className="w-6 h-6 md:w-8 md:h-8 group-hover:scale-110 transition-transform" />
+      </button>
       {/* .swiper-pagination-bullet {
           width: 10px;
           height: 10px;

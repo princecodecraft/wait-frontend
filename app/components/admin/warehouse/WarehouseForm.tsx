@@ -27,7 +27,6 @@ import {
 } from '@/validations/warehouse.validator';
 import { CameraMapper } from './CameraMapper';
 import { isCanceledError } from '@/lib/error-handler';
-import WarehouseDbConnectModal from './WarehouseDbConfig';
 
 type UserLite = { id: number; fullName: string; email?: string };
 type Mode = 'create' | 'update';
@@ -329,17 +328,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     <div className="min-h-full w-full bg-white rounded-xl px-4 py-2 my-2">
       <FormikProvider value={formik}>
         <Form>
-          {/* DB Connection Here */}
-          <div className="flex justify-end mb-4">
-            <Button type="default" onClick={() => setOpenDbModal(true)}>
-              Connect Database
-            </Button>
-          </div>
-          <WarehouseDbConnectModal
-            open={openDbModal}
-            onClose={() => setOpenDbModal(false)}
-            warehouseId={123456}
-          />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <TextInput
               name="name"
@@ -537,11 +525,11 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
             />
           </div>
 
-          <CameraMapper
+          {/* <CameraMapper
             value={formik.values.cameraIds}
             onChange={ids => formik.setFieldValue('cameraIds', ids)}
             disabled={isDisabled}
-          />
+          /> */}
 
           <div className="flex justify-end my-4">
             {mode === 'update' && !isEditMode && (

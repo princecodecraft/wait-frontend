@@ -63,7 +63,7 @@ const GlobalLoader = () => {
           <div className="absolute top-0 left-0 h-full bg-gradient-to-r from-emerald-400 to-teal-600 rounded-full animate-loader-progress w-full origin-left shadow-md"></div>
         </div>
         <p className="mt-4 text-xs font-medium text-gray-500 animate-pulse tracking-wider">
-          INITIALIZING APPLICATION...
+          LOADING APPLICATION...
         </p>
       </div>
 

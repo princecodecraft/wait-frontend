@@ -71,7 +71,7 @@ const HomePage = () => {
           <div className="bg-emerald-800 text-white border-b border-emerald-900 shadow-inner p-1">
             <Ticker speed={5} mode="chain" move direction="toLeft">
               {({ index }) => (
-                <div className="py-2 px-4 text-sm md:text-base font-medium mr-20" key={index}>
+                <div className="py-2 px-4 text-sm md:text-base font-medium" key={index}>
                   📢 Notice inviting application/interest for renting godowns above 2000 MT
                 </div>
               )}

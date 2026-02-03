@@ -26,18 +26,38 @@ const CardGrid = () => {
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 container mx-auto px-4 pb-10">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 container mx-auto px-4 pb-16">
       {cards.map((card, index) => (
         <div
           key={index}
-          className="bg-white p-6 rounded-lg shadow-sm border-t-4 border-emerald-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 group"
+          className="group bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden hover:shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1 flex flex-col"
         >
-          <div className="bg-emerald-50 w-16 h-16 rounded-full flex items-center justify-center mb-6 text-emerald-600 mx-auto group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300">
-            {/* Use a generic icon or the image if preferred. Keeping image for now but styled differently */}
-            <img src={card.image} alt={card.title} className="h-10 w-10 object-contain filter " />
+          {/* Full width image container */}
+          <div className="h-48 w-full overflow-hidden relative bg-emerald-50">
+            <div className="absolute inset-0 bg-emerald-900/10 group-hover:bg-transparent transition-colors duration-300 z-10" />
+            <img
+              src={card.image}
+              alt={card.title}
+              className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
+            />
           </div>
-          <h3 className="text-lg font-bold text-gray-800 mb-3 text-center">{card.title}</h3>
-          <p className="text-gray-600 text-sm leading-relaxed text-center">{card.content}</p>
+
+          <div className="p-6 flex flex-col flex-grow relative">
+            {/* Decorative top border */}
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 to-teal-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
+
+            <h3 className="text-lg font-bold text-gray-800 mb-3 group-hover:text-emerald-700 transition-colors">
+              {card.title}
+            </h3>
+            <p className="text-gray-600 text-sm leading-relaxed mb-4 flex-grow">{card.content}</p>
+
+            <button className="text-emerald-600 font-semibold text-sm flex items-center mt-auto group/btn">
+              Learn more
+              <span className="ml-1 transform group-hover/btn:translate-x-1 transition-transform">
+                →
+              </span>
+            </button>
+          </div>
         </div>
       ))}
     </div>

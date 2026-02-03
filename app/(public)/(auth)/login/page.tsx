@@ -39,13 +39,13 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen w-full flex bg-white">
       {/* Left Panel - Branding & Image */}
-      <div className="hidden lg:flex w-1/2 relative bg-emerald-900 overflow-hidden items-center justify-center">
+      <div className="hidden lg:flex w-3/5 relative bg-emerald-900 overflow-hidden items-center justify-center">
         <div className="absolute inset-0 z-0">
           <Image
             src="/images/banners/warehouse-b.webp"
             alt="Warehouse Background"
             fill
-            className="object-cover opacity-20 mix-blend-overlay"
+            className="object-fill opacity-40 mix-blend-overlay"
             priority
           />
           <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/90 to-teal-900/80" />
@@ -74,7 +74,7 @@ export default function LoginPage() {
       </div>
 
       {/* Right Panel - Login Form */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-8 md:p-12 relative">
+      <div className="w-full lg:w-2/5 flex flex-col justify-center items-center p-8 md:p-12 relative">
         {/* Mobile Header */}
         <div className="lg:hidden absolute top-0 left-0 w-full p-4 flex items-center justify-center bg-gray-50 border-b border-gray-100">
           <Image
@@ -194,7 +194,7 @@ export default function LoginPage() {
 
           <div className="mt-8 lg:absolute bottom-6 text-center">
             <p className="text-xs text-gray-400">
-              © 2025 West Bengal State Warehousing Corporation
+              © {new Date().getFullYear()} West Bengal State Warehousing Corporation
             </p>
           </div>
         </div>

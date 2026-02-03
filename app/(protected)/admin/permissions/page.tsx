@@ -26,7 +26,7 @@ const PermissionsPage = () => {
   const mountedRef = useRef(false);
 
   const fetchPermissions = useCallback(
-    async (pageNo = page, pageSize = limit) => {
+    async (pageNo: number, pageSize: number) => {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
@@ -48,8 +48,6 @@ const PermissionsPage = () => {
 
         setPermissions(res.data);
         setTotal(res.total);
-        setPage(pageNo);
-        setLimit(pageSize);
       } catch (e: any) {
         if (!isCanceledError(e)) {
           handleApiError(e, toasts, { router });
@@ -60,18 +58,18 @@ const PermissionsPage = () => {
         }
       }
     },
-    [page, limit, router],
+    [router],
   );
 
   useEffect(() => {
     mountedRef.current = true;
-    fetchPermissions(1, limit);
+    fetchPermissions(page, limit);
 
     return () => {
       mountedRef.current = false;
       abortRef.current?.abort();
     };
-  }, [page, fetchPermissions, limit]);
+  }, [page, limit, fetchPermissions]);
 
   const columns: ColumnsType<Permission> = useMemo(
     () => [
@@ -154,7 +152,10 @@ const PermissionsPage = () => {
             total,
             showSizeChanger: true,
             pageSizeOptions: [10, 20, 50, 100],
-            onChange: (p, ps) => fetchPermissions(p, ps),
+            onChange: (p, ps) => {
+              setPage(p);
+              setLimit(ps);
+            },
           }}
         />
       </div>
