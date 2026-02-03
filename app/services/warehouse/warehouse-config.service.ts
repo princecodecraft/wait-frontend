@@ -25,7 +25,7 @@ export interface CreateWarehouseConfigPayload {
   dbPassword?: string;
 }
 
-export interface UpdateWarehouseConfigPayload extends Partial<CreateWarehouseConfigPayload> { }
+export interface UpdateWarehouseConfigPayload extends Partial<CreateWarehouseConfigPayload> {}
 
 export interface WarehouseConfigQuery {
   page?: number;
