@@ -69,7 +69,7 @@ const CameraForm = ({ mode, device }: Props) => {
     const fetchWarehouses = async () => {
       setWarehousesLoading(true);
       try {
-        const res = await WarehouseService.fetchList({ limit: 100 });
+        const res = await WarehouseService.fetchList({ page: 1, limit: 100 });
         setWarehouses(res.data || []);
       } catch (error) {
         handleApiError(error, toasts);
