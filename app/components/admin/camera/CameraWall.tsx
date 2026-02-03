@@ -108,10 +108,11 @@ export default function CameraWall({ cameras }: CameraWallProps) {
                   className={`
                 flex-1 sm:flex-none
                 px-4 py-2 text-sm font-medium transition
-                ${gridView === size
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-                    }
+                ${
+                  gridView === size
+                    ? 'bg-blue-600 text-white'
+                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                }
               `}
                 >
                   {size}×{size}
@@ -121,7 +122,7 @@ export default function CameraWall({ cameras }: CameraWallProps) {
 
             {/* FILTER */}
             <div className="w-full sm:w-[180px]">
-              <Formik initialValues={{ duration: '' }} onSubmit={() => { }}>
+              <Formik initialValues={{ duration: '' }} onSubmit={() => {}}>
                 <Form>
                   <SelectInput
                     name="duration"
@@ -168,12 +169,14 @@ export default function CameraWall({ cameras }: CameraWallProps) {
 
                 {/* STATUS */}
                 <span
-                  className={`absolute top-2 left-2 flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full backdrop-blur ${isLive ? 'bg-red-600/90 text-white' : 'bg-gray-700/90 text-gray-200'
-                    }`}
+                  className={`absolute top-2 left-2 flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full backdrop-blur ${
+                    isLive ? 'bg-red-600/90 text-white' : 'bg-gray-700/90 text-gray-200'
+                  }`}
                 >
                   <span
-                    className={`h-2 w-2 rounded-full ${isLive ? 'bg-white animate-pulse' : 'bg-gray-400'
-                      }`}
+                    className={`h-2 w-2 rounded-full ${
+                      isLive ? 'bg-white animate-pulse' : 'bg-gray-400'
+                    }`}
                   />
                   {isLive ? 'LIVE' : 'OFFLINE'}
                 </span>
@@ -284,7 +287,7 @@ export default function CameraWall({ cameras }: CameraWallProps) {
                     src={selectedCamera.videoURL}
                     onLive={() => setStreamError(false)}
                     onError={() => setStreamError(true)}
-                  // onLatency removed
+                    // onLatency removed
                   />
                 )}
 
@@ -294,8 +297,9 @@ export default function CameraWall({ cameras }: CameraWallProps) {
             bg-black/60 text-white"
                 >
                   <span
-                    className={`h-2 w-2 rounded-full ${isOnline && !streamError ? 'bg-red-500 animate-pulse' : 'bg-gray-400'
-                      }`}
+                    className={`h-2 w-2 rounded-full ${
+                      isOnline && !streamError ? 'bg-red-500 animate-pulse' : 'bg-gray-400'
+                    }`}
                   />
                   {isOnline && !streamError ? 'LIVE' : 'OFFLINE'}
                 </div>
