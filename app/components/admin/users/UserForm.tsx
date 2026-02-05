@@ -28,6 +28,7 @@ interface FormValues {
   mobile: string | null;
   roleIds: number[];
   permissionIds: number[];
+  designation?: string;
 }
 
 const UserForm = ({ mode, user }: Props) => {
@@ -47,6 +48,7 @@ const UserForm = ({ mode, user }: Props) => {
       mobile: user?.mobile ?? null,
       roleIds: user?.roles?.map((r: any) => r.id) ?? [],
       permissionIds: user?.permissions?.map((p: any) => p.id) ?? [],
+      designation: user?.designation ?? '',
     }),
     [user],
   );
@@ -59,6 +61,7 @@ const UserForm = ({ mode, user }: Props) => {
         username: Yup.string().required('Username required'),
         roleIds: Yup.array().of(Yup.number()).min(1, 'Select at least one role'),
         permissionIds: Yup.array().of(Yup.number()).min(1, 'Select at least one permission'),
+        designation: Yup.string().optional(),
       }),
     [mode],
   );
@@ -123,6 +126,7 @@ const UserForm = ({ mode, user }: Props) => {
           mobile: values.mobile,
           roleIds: values.roleIds,
           permissionIds: values.permissionIds,
+          designation: values.designation,
         };
 
         if (mode === 'create') {
@@ -169,6 +173,7 @@ const UserForm = ({ mode, user }: Props) => {
           <TextInput name="email" label="Email" disabled={isView} />
           <TextInput name="username" label="Username" disabled={mode !== 'create'} />
           <TextInput name="mobile" label="Mobile" disabled={isView} />
+          <TextInput name="designation" label="Designation" disabled={isView} />
 
           <SelectInput
             name="roleIds"

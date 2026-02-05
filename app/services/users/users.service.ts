@@ -3,7 +3,13 @@ import { axiosClient } from '@/lib/http/axiosClient';
 import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
 import { ApiResponse, PaginatedData } from '@/types/common.types';
 
-export type UserListItem = { id: number; fullName: string; email?: string };
+export type UserListItem = {
+  id: number;
+  fullName: string;
+  email?: string;
+  mobile?: string;
+  designation?: string;
+};
 
 type ListParams = {
   isActive?: boolean;

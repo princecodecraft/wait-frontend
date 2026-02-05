@@ -110,6 +110,12 @@ const UsersPage = () => {
         key: 'mobile',
       },
       {
+        title: 'Designation',
+        dataIndex: 'designation',
+        key: 'designation',
+        render: (v: string) => v || '-',
+      },
+      {
         title: 'Roles',
         dataIndex: 'roles',
         key: 'roles',

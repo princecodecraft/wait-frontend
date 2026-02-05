@@ -26,7 +26,11 @@ export interface WarehouseFormValues {
   maximumCapacity: string | number | null;
   currentCapacity: string | number | null;
   storageCapacity: string | number | null;
+  currentWeight: string | number | null; // UI Only
   inchargeUserId: number | null | undefined;
+  inchargeEmail?: string;
+  mobile?: string;
+  inchargeDesignation?: string;
   cameraIds: string[]; // Added
 }
 
@@ -103,6 +107,8 @@ export const buildWarehouseSchema = () =>
       .required('Storage Capacity is required')
       .max(100000, 'Storage Capacity cannot exceed 100,000'),
 
+    currentWeight: num.optional(),
+
     inchargeUserId: Yup.number().optional(),
 
     cameraIds: Yup.array().of(Yup.string()).default([]),
@@ -129,7 +135,11 @@ export const normalizeWarehouseToFormValues = (
   maximumCapacity: warehouse?.maxCapacityBags ?? (warehouse as any)?.maximumCapacity ?? null,
   currentCapacity: warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity ?? null,
   storageCapacity: warehouse?.storageCapacity ?? null,
+  currentWeight: (warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity) ? Number((warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity)) * 0.05 : null,
   inchargeUserId: warehouse?.inchargeUserId ?? (warehouse as any)?.incharges?.id ?? null,
+  inchargeEmail: (warehouse as any)?.incharges?.email ?? undefined,
+  mobile: (warehouse as any)?.incharges?.mobile ?? undefined,
+  inchargeDesignation: (warehouse as any)?.incharges?.designation ?? undefined,
   cameraIds: (warehouse as any)?.cameras?.map((c: any) => c.id || c.cameraId) ?? [],
 });
 
