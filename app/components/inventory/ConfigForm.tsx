@@ -4,88 +4,97 @@ import { Upload as UploadIcon } from 'lucide-react';
 import { FormFieldConfig } from './inventoryLogsConfig';
 
 interface ConfigFormProps {
-    form: any;
-    config: FormFieldConfig[];
-    onFinish: (values: any) => void;
-    initialValues?: any;
-    submitButtonText?: string;
-    submitButtonProps?: any;
-    extra?: React.ReactNode;
+  form: any;
+  config: FormFieldConfig[];
+  onFinish: (values: any) => void;
+  initialValues?: any;
+  submitButtonText?: string;
+  submitButtonProps?: any;
+  extra?: React.ReactNode;
 }
 
 const { Option } = Select;
 const { TextArea } = Input;
 
 export const ConfigForm: React.FC<ConfigFormProps> = ({
-    form,
-    config,
-    onFinish,
-    initialValues,
-    submitButtonText = 'Save',
-    submitButtonProps = {},
-    extra,
+  form,
+  config,
+  onFinish,
+  initialValues,
+  submitButtonText = 'Save',
+  submitButtonProps = {},
+  extra,
 }) => {
-    const renderField = (field: FormFieldConfig) => {
-        const commonProps = {
-            placeholder: field.placeholder,
-            size: 'large' as const,
-            ...field.props,
-        };
-
-        switch (field.type) {
-            case 'input':
-                return <Input {...commonProps} />;
-            case 'select':
-                return (
-                    <Select {...commonProps}>
-                        {field.options?.map((opt) => (
-                            <Option key={opt.value} value={opt.value}>{opt.label}</Option>
-                        ))}
-                    </Select>
-                );
-            case 'number':
-                return <InputNumber {...commonProps} className="w-full" step={0.01} />;
-            case 'textarea':
-                return <TextArea {...commonProps} rows={3} />;
-            case 'upload':
-                return (
-                    <Upload listType="picture" maxCount={1} beforeUpload={() => false} {...field.props}>
-                        <Button icon={<UploadIcon className="w-4 h-4 mr-2" />} className="w-full h-10 flex items-center justify-center rounded-lg">Click to Upload</Button>
-                    </Upload>
-                );
-            case 'readonly':
-                return <Input {...commonProps} disabled className="bg-gray-50 border-none dark:bg-gray-800/50" />;
-            case 'date-range':
-                // Note: For simplicity, ignoring RangePicker specialized props for now
-                return <Input {...commonProps} placeholder="Select Date Range (Mock)" />;
-            default:
-                return <Input {...commonProps} />;
-        }
+  const renderField = (field: FormFieldConfig) => {
+    const commonProps = {
+      placeholder: field.placeholder,
+      size: 'large' as const,
+      ...field.props,
     };
 
-    return (
-        <Form form={form} layout="vertical" onFinish={onFinish} initialValues={initialValues}>
-            <Row gutter={20}>
-                {config.map((field) => (
-                    <Col key={field.name} {...(field.colSpan || { xs: 24 })}>
-                        <Form.Item
-                            name={field.name}
-                            label={field.label}
-                            rules={field.rules}
-                            valuePropName={field.type === 'upload' ? 'fileList' : undefined}
-                            getValueFromEvent={field.type === 'upload' ? (e: any) => e.fileList : undefined}
-                        >
-                            {renderField(field)}
-                        </Form.Item>
-                    </Col>
-                ))}
-            </Row>
-            <div className="flex items-center justify-between mt-4">
-                {extra}
-                <Button type="primary" htmlType="submit" size="large" {...submitButtonProps}>
-                    {submitButtonText}
-                </Button>
-            </div>
-        </Form>
-    );
+    switch (field.type) {
+      case 'input':
+        return <Input {...commonProps} />;
+      case 'select':
+        return (
+          <Select {...commonProps}>
+            {field.options?.map(opt => (
+              <Option key={opt.value} value={opt.value}>
+                {opt.label}
+              </Option>
+            ))}
+          </Select>
+        );
+      case 'number':
+        return <InputNumber {...commonProps} className="w-full" step={0.01} />;
+      case 'textarea':
+        return <TextArea {...commonProps} rows={3} />;
+      case 'upload':
+        return (
+          <Upload listType="picture" maxCount={1} beforeUpload={() => false} {...field.props}>
+            <Button
+              icon={<UploadIcon className="w-4 h-4 mr-2" />}
+              className="w-full h-10 flex items-center justify-center rounded-lg"
+            >
+              Click to Upload
+            </Button>
+          </Upload>
+        );
+      case 'readonly':
+        return (
+          <Input {...commonProps} disabled className="bg-gray-50 border-none dark:bg-gray-800/50" />
+        );
+      case 'date-range':
+        // Note: For simplicity, ignoring RangePicker specialized props for now
+        return <Input {...commonProps} placeholder="Select Date Range (Mock)" />;
+      default:
+        return <Input {...commonProps} />;
+    }
+  };
+
+  return (
+    <Form form={form} layout="vertical" onFinish={onFinish} initialValues={initialValues}>
+      <Row gutter={20}>
+        {config.map(field => (
+          <Col key={field.name} {...(field.colSpan || { xs: 24 })}>
+            <Form.Item
+              name={field.name}
+              label={field.label}
+              rules={field.rules}
+              valuePropName={field.type === 'upload' ? 'fileList' : undefined}
+              getValueFromEvent={field.type === 'upload' ? (e: any) => e.fileList : undefined}
+            >
+              {renderField(field)}
+            </Form.Item>
+          </Col>
+        ))}
+      </Row>
+      <div className="flex items-center justify-between mt-4">
+        {extra}
+        <Button type="primary" htmlType="submit" size="large" {...submitButtonProps}>
+          {submitButtonText}
+        </Button>
+      </div>
+    </Form>
+  );
 };

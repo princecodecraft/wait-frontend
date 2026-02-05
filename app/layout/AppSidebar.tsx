@@ -135,17 +135,23 @@ const AppSidebar: React.FC = () => {
   const [openSubmenus, setOpenSubmenus] = useState<Set<string>>(new Set());
   const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  const canAccess = useCallback((roles?: string[], permission?: string) => {
-    if (userRoles.includes(UserRole.SuperAdmin)) return true;
-    if (roles && !roles.some(r => userRoles.includes(r as any))) return false;
-    if (!permission) return true; // If no specific permission required, just role check
-    return userPermissions.includes(permission);
-  }, [userRoles, userPermissions]);
+  const canAccess = useCallback(
+    (roles?: string[], permission?: string) => {
+      if (userRoles.includes(UserRole.SuperAdmin)) return true;
+      if (roles && !roles.some(r => userRoles.includes(r as any))) return false;
+      if (!permission) return true; // If no specific permission required, just role check
+      return userPermissions.includes(permission);
+    },
+    [userRoles, userPermissions],
+  );
 
-  const isActive = useCallback((path: string) => {
-    if (pathname === path) return true;
-    return pathname.startsWith(path + '/') && pathname.split('/')[1] === path.split('/')[1];
-  }, [pathname]);
+  const isActive = useCallback(
+    (path: string) => {
+      if (pathname === path) return true;
+      return pathname.startsWith(path + '/') && pathname.split('/')[1] === path.split('/')[1];
+    },
+    [pathname],
+  );
 
   const toggleSubmenu = (name: string) => {
     setOpenSubmenus(prev => {
@@ -176,10 +182,12 @@ const AppSidebar: React.FC = () => {
   }, [pathname, isActive]);
 
   const renderMenuItems = (items: NavItem[], level = 0) => (
-    <ul className={`flex flex-col gap-1 ${level > 0 ? 'mt-1 ml-4 border-l border-gray-100 dark:border-gray-800' : 'gap-4'}`}>
+    <ul
+      className={`flex flex-col gap-1 ${level > 0 ? 'mt-1 ml-4 border-l border-gray-100 dark:border-gray-800' : 'gap-4'}`}
+    >
       {items
         .filter(nav => canAccess(nav.roles, nav.permission))
-        .map((nav) => {
+        .map(nav => {
           const isOpen = openSubmenus.has(nav.name);
           const active = nav.path ? isActive(nav.path) : false;
 
@@ -189,8 +197,9 @@ const AppSidebar: React.FC = () => {
                 <div>
                   <button
                     onClick={() => toggleSubmenu(nav.name)}
-                    className={`menu-item group w-full flex items-center gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm transition-colors ${isOpen ? 'text-brand-500' : 'text-gray-700 dark:text-gray-300'
-                      } hover:bg-gray-100 dark:hover:bg-white/5`}
+                    className={`menu-item group w-full flex items-center gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm transition-colors ${
+                      isOpen ? 'text-brand-500' : 'text-gray-700 dark:text-gray-300'
+                    } hover:bg-gray-100 dark:hover:bg-white/5`}
                   >
                     {nav.icon && (
                       <span className={`${isOpen || active ? 'text-brand-500' : 'text-gray-500'}`}>
@@ -201,7 +210,9 @@ const AppSidebar: React.FC = () => {
                       <span className="truncate">{nav.name}</span>
                     )}
                     {(isExpanded || isHovered || isMobileOpen) && (
-                      <ChevronDownIcon className={`ml-auto w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                      <ChevronDownIcon
+                        className={`ml-auto w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                      />
                     )}
                   </button>
                   <div
@@ -215,13 +226,16 @@ const AppSidebar: React.FC = () => {
                 nav.path && (
                   <Link
                     href={nav.path}
-                    className={`menu-item group flex items-center gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm transition-colors ${active
-                      ? 'bg-brand-50 text-brand-500 dark:bg-brand-500/10 dark:text-brand-400'
-                      : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5'
-                      }`}
+                    className={`menu-item group flex items-center gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm transition-colors ${
+                      active
+                        ? 'bg-brand-50 text-brand-500 dark:bg-brand-500/10 dark:text-brand-400'
+                        : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5'
+                    }`}
                   >
                     {nav.icon && (
-                      <span className={`${active ? 'text-brand-500 dark:text-brand-400' : 'text-gray-500'}`}>
+                      <span
+                        className={`${active ? 'text-brand-500 dark:text-brand-400' : 'text-gray-500'}`}
+                      >
                         {nav.icon}
                       </span>
                     )}
@@ -237,8 +251,9 @@ const AppSidebar: React.FC = () => {
     </ul>
   );
 
-  const showOthers = othersItems.some(item =>
-    item.subItems?.some(sub => canAccess(sub.roles)) || canAccess(item.roles, item.permission)
+  const showOthers = othersItems.some(
+    item =>
+      item.subItems?.some(sub => canAccess(sub.roles)) || canAccess(item.roles, item.permission),
   );
 
   return (
@@ -250,14 +265,20 @@ const AppSidebar: React.FC = () => {
       onMouseEnter={() => !isExpanded && setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className={`py-8 flex px-6 ${!isExpanded && !isHovered ? 'lg:justify-center px-0' : 'justify-start'}`}>
+      <div
+        className={`py-8 flex px-6 ${!isExpanded && !isHovered ? 'lg:justify-center px-0' : 'justify-start'}`}
+      >
         <Link href="/">
           {isExpanded || isHovered || isMobileOpen ? (
             <div className="dark:text-gray-300 flex items-center gap-2">
               <img src="/images/logo/wb-logo.png" alt="Logo" className="h-6 w-auto" />
               <div>
-                <p className="text-sm font-bold leading-tight uppercase tracking-tight text-gray-800 dark:text-gray-100">West Bengal</p>
-                <p className="text-[10px] opacity-70 leading-none text-gray-500 dark:text-gray-400">State Warehousing Corp.</p>
+                <p className="text-sm font-bold leading-tight uppercase tracking-tight text-gray-800 dark:text-gray-100">
+                  West Bengal
+                </p>
+                <p className="text-[10px] opacity-70 leading-none text-gray-500 dark:text-gray-400">
+                  State Warehousing Corp.
+                </p>
               </div>
             </div>
           ) : (
@@ -268,7 +289,9 @@ const AppSidebar: React.FC = () => {
 
       <div className="flex-1 overflow-y-auto custom-scrollbar px-3">
         <div className="mb-4">
-          <p className={`px-4 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest transition-all duration-300 ${!isExpanded && !isHovered ? 'text-center px-0 opacity-0 h-0 overflow-hidden' : 'opacity-100'}`}>
+          <p
+            className={`px-4 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest transition-all duration-300 ${!isExpanded && !isHovered ? 'text-center px-0 opacity-0 h-0 overflow-hidden' : 'opacity-100'}`}
+          >
             Main Menu
           </p>
           {renderMenuItems(navItems)}
@@ -276,7 +299,9 @@ const AppSidebar: React.FC = () => {
 
         {showOthers && (
           <div className="mt-6 border-t border-gray-100 dark:border-gray-800 pt-6">
-            <p className={`px-4 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest transition-all duration-300 ${!isExpanded && !isHovered ? 'text-center px-0 opacity-0 h-0 overflow-hidden' : 'opacity-100'}`}>
+            <p
+              className={`px-4 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest transition-all duration-300 ${!isExpanded && !isHovered ? 'text-center px-0 opacity-0 h-0 overflow-hidden' : 'opacity-100'}`}
+            >
               Others
             </p>
             {renderMenuItems(othersItems)}

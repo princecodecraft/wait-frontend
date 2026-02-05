@@ -17,29 +17,69 @@ const VehicleLogList = () => {
 
   // Mock data source
   const allData = [
-    { key: '1', visitId: 'V-4491', vehNo: 'WB 23 A 1234', transporter: 'Global Logistics', driver: 'Rajesh Kumar', status: 'In Gate', entryTime: '2026-02-05 10:30', type: 'Inbound' },
-    { key: '2', visitId: 'V-4492', vehNo: 'BR 01 B 5678', transporter: 'Express Freight', driver: 'Sunil Singh', status: 'Weighing', entryTime: '2026-02-05 11:15', type: 'Outbound' },
-    { key: '3', visitId: 'V-4489', vehNo: 'JH 05 C 9012', transporter: 'North Carriers', driver: 'Manoj Roy', status: 'Completed', entryTime: '2026-02-05 09:45', type: 'Transfer' },
-    { key: '4', visitId: 'V-4501', vehNo: 'OD 02 D 3456', transporter: 'East India Cargo', driver: 'Deepak Das', status: 'In Gate', entryTime: '2026-02-05 12:00', type: 'Inbound' },
+    {
+      key: '1',
+      visitId: 'V-4491',
+      vehNo: 'WB 23 A 1234',
+      transporter: 'Global Logistics',
+      driver: 'Rajesh Kumar',
+      status: 'In Gate',
+      entryTime: '2026-02-05 10:30',
+      type: 'Inbound',
+    },
+    {
+      key: '2',
+      visitId: 'V-4492',
+      vehNo: 'BR 01 B 5678',
+      transporter: 'Express Freight',
+      driver: 'Sunil Singh',
+      status: 'Weighing',
+      entryTime: '2026-02-05 11:15',
+      type: 'Outbound',
+    },
+    {
+      key: '3',
+      visitId: 'V-4489',
+      vehNo: 'JH 05 C 9012',
+      transporter: 'North Carriers',
+      driver: 'Manoj Roy',
+      status: 'Completed',
+      entryTime: '2026-02-05 09:45',
+      type: 'Transfer',
+    },
+    {
+      key: '4',
+      visitId: 'V-4501',
+      vehNo: 'OD 02 D 3456',
+      transporter: 'East India Cargo',
+      driver: 'Deepak Das',
+      status: 'In Gate',
+      entryTime: '2026-02-05 12:00',
+      type: 'Inbound',
+    },
   ];
 
   const [displayData, setDisplayData] = useState(allData);
 
-  const syncQuery = useCallback((nextSearch: string, nextPage: number) => {
-    const params = new URLSearchParams();
-    if (nextSearch) params.set('search', nextSearch);
-    if (nextPage > 1) params.set('page', String(nextPage));
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname);
-  }, [router, pathname]);
+  const syncQuery = useCallback(
+    (nextSearch: string, nextPage: number) => {
+      const params = new URLSearchParams();
+      if (nextSearch) params.set('search', nextSearch);
+      if (nextPage > 1) params.set('page', String(nextPage));
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname);
+    },
+    [router, pathname],
+  );
 
   const fetchData = useCallback(() => {
     setLoading(true);
     // Simulate API delay
     setTimeout(() => {
-      const filtered = allData.filter(item =>
-        item.visitId.toLowerCase().includes(searchText.toLowerCase()) ||
-        item.vehNo.toLowerCase().includes(searchText.toLowerCase())
+      const filtered = allData.filter(
+        item =>
+          item.visitId.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.vehNo.toLowerCase().includes(searchText.toLowerCase()),
       );
       setDisplayData(filtered);
       setLoading(false);
@@ -62,42 +102,78 @@ const VehicleLogList = () => {
     syncQuery(searchText, p);
   };
 
-  const columns = useMemo(() => [
-    {
-      title: 'Visit ID',
-      dataIndex: 'visitId',
-      key: 'visitId',
-      render: (text: string) => <span className="font-bold text-brand-600 font-mono tracking-wider">{text}</span>
-    },
-    { title: 'Vehicle Number', dataIndex: 'vehNo', key: 'vehNo', render: (text: string) => <span className="font-semibold">{text}</span> },
-    { title: 'Transporter', dataIndex: 'transporter', key: 'transporter' },
-    { title: 'Type', dataIndex: 'type', key: 'type', render: (t: string) => <Tag color="blue" className="rounded-full px-3">{t}</Tag> },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      render: (status: string) => {
-        let color = 'default';
-        if (status === 'Completed') color = 'success';
-        if (status === 'In Gate') color = 'processing';
-        if (status === 'Weighing') color = 'warning';
-        return <Tag color={color} className="uppercase font-bold text-[10px] tracking-widest">{status}</Tag>;
-      }
-    },
-    { title: 'Entry Time', dataIndex: 'entryTime', key: 'entryTime', render: (text: string) => <span className="text-gray-500 text-xs">{text}</span> },
-    {
-      title: 'Actions',
-      key: 'actions',
-      fixed: 'right' as const,
-      width: 100,
-      render: () => (
-        <Space>
-          <Button icon={<EyeOutlined />} size="small" className="hover:!text-brand-500 hover:!border-brand-500" />
-          <Button icon={<EditOutlined />} size="small" className="hover:!text-brand-500 hover:!border-brand-500" />
-        </Space>
-      ),
-    },
-  ], []);
+  const columns = useMemo(
+    () => [
+      {
+        title: 'Visit ID',
+        dataIndex: 'visitId',
+        key: 'visitId',
+        render: (text: string) => (
+          <span className="font-bold text-brand-600 font-mono tracking-wider">{text}</span>
+        ),
+      },
+      {
+        title: 'Vehicle Number',
+        dataIndex: 'vehNo',
+        key: 'vehNo',
+        render: (text: string) => <span className="font-semibold">{text}</span>,
+      },
+      { title: 'Transporter', dataIndex: 'transporter', key: 'transporter' },
+      {
+        title: 'Type',
+        dataIndex: 'type',
+        key: 'type',
+        render: (t: string) => (
+          <Tag color="blue" className="rounded-full px-3">
+            {t}
+          </Tag>
+        ),
+      },
+      {
+        title: 'Status',
+        dataIndex: 'status',
+        key: 'status',
+        render: (status: string) => {
+          let color = 'default';
+          if (status === 'Completed') color = 'success';
+          if (status === 'In Gate') color = 'processing';
+          if (status === 'Weighing') color = 'warning';
+          return (
+            <Tag color={color} className="uppercase font-bold text-[10px] tracking-widest">
+              {status}
+            </Tag>
+          );
+        },
+      },
+      {
+        title: 'Entry Time',
+        dataIndex: 'entryTime',
+        key: 'entryTime',
+        render: (text: string) => <span className="text-gray-500 text-xs">{text}</span>,
+      },
+      {
+        title: 'Actions',
+        key: 'actions',
+        fixed: 'right' as const,
+        width: 100,
+        render: () => (
+          <Space>
+            <Button
+              icon={<EyeOutlined />}
+              size="small"
+              className="hover:!text-brand-500 hover:!border-brand-500"
+            />
+            <Button
+              icon={<EditOutlined />}
+              size="small"
+              className="hover:!text-brand-500 hover:!border-brand-500"
+            />
+          </Space>
+        ),
+      },
+    ],
+    [],
+  );
 
   return (
     <div className="space-y-6">
@@ -119,7 +195,12 @@ const VehicleLogList = () => {
             disabled={loading}
             className="h-11 px-4 rounded-xl border-gray-200"
           />
-          <Button icon={<Filter className="w-4 h-4" />} className="h-11 px-6 rounded-xl border-gray-200">Filters</Button>
+          <Button
+            icon={<Filter className="w-4 h-4" />}
+            className="h-11 px-6 rounded-xl border-gray-200"
+          >
+            Filters
+          </Button>
           <Button
             type="primary"
             icon={<PlusOutlined />}
@@ -131,7 +212,10 @@ const VehicleLogList = () => {
         </div>
       </div>
 
-      <Card className="shadow-lg border-none rounded-2xl overflow-hidden bg-white dark:bg-gray-900" styles={{ body: { padding: 0 } }}>
+      <Card
+        className="shadow-lg border-none rounded-2xl overflow-hidden bg-white dark:bg-gray-900"
+        styles={{ body: { padding: 0 } }}
+      >
         <Spin spinning={loading} tip="Loading data...">
           <Table
             dataSource={displayData}
@@ -144,7 +228,8 @@ const VehicleLogList = () => {
         </Spin>
         <div className="flex justify-between items-center p-6 border-t border-gray-50 dark:border-gray-800">
           <span className="text-sm text-gray-500">
-            Showing {displayData.length > 0 ? (page - 1) * limit + 1 : 0}-{Math.min(page * limit, displayData.length)} of {displayData.length} records
+            Showing {displayData.length > 0 ? (page - 1) * limit + 1 : 0}-
+            {Math.min(page * limit, displayData.length)} of {displayData.length} records
           </span>
           <Pagination
             current={page}
