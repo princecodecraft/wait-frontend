@@ -279,7 +279,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
   const userOptions = useMemo(() => {
     return (users ?? [])
       .filter(u => {
-        return (u as any)?.roles?.some((role: any) => role.name === 'warehouse-incharge')
+        return (u as any)?.roles?.some((role: any) => role.name === 'warehouse-incharge');
       })
       .map(u => ({
         label: u.fullName,
@@ -293,7 +293,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     const userId = formik.values.inchargeUserId;
     if (userId) {
       const selectedUser = users.find(u => u.id === userId);
-      console.log("selectedUser", selectedUser)
+      console.log('selectedUser', selectedUser);
       if (selectedUser) {
         formik.setFieldValue('inchargeEmail', selectedUser.email || '');
         formik.setFieldValue('mobile', selectedUser.mobile || '');
@@ -310,7 +310,9 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
   useEffect(() => {
     if (mode === 'create') {
       const selectedState = states.find(s => s.id === formik.values.stateId);
-      const selectedCommissionary = commissionaries.find(c => c.id === formik.values.commissionaryId);
+      const selectedCommissionary = commissionaries.find(
+        c => c.id === formik.values.commissionaryId,
+      );
       const selectedDistrict = districts.find(d => d.id === formik.values.districtId);
       const selectedType = formik.values.type;
 
@@ -322,7 +324,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
           selectedState,
           selectedCommissionary,
           selectedDistrict,
-          typeLabel
+          typeLabel,
         );
         formik.setFieldValue('warehouseCode', code);
       }
@@ -335,7 +337,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     states,
     commissionaries,
     districts,
-    mode
+    mode,
   ]);
 
   // Auto-calculate Weight
@@ -575,7 +577,9 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
 
                 {/* Current Storage */}
                 <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-                  <h4 className="font-medium text-gray-700 mb-3 text-sm">Current Storage Capacity</h4>
+                  <h4 className="font-medium text-gray-700 mb-3 text-sm">
+                    Current Storage Capacity
+                  </h4>
                   <div className="grid grid-cols-1 gap-4">
                     <TextInput
                       name="currentCapacity"
@@ -635,7 +639,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
                 />
               </div>
             </div>
-
           </div>
 
           {/* <CameraMapper
@@ -671,7 +674,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
           </div>
         </Form>
       </FormikProvider>
-    </div >
+    </div>
   );
 };
 
