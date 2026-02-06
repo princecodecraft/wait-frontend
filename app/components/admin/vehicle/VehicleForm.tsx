@@ -148,7 +148,6 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
       >
         <FormikProvider value={formik}>
           <Form className="flex flex-col gap-8">
-
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <TextInput
                 name="truckNumber"
@@ -175,15 +174,15 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
                 options={filteredModelOptions}
                 onChange={value => {
                   formik.setFieldValue('model', value);
-                  const selectedModel = models.find(m => m.name === value && m.brand === formik.values.make);
+                  const selectedModel = models.find(
+                    m => m.name === value && m.brand === formik.values.make,
+                  );
                   if (selectedModel) {
                     formik.setFieldValue('yearOfRegistration', selectedModel.year);
                   }
                 }}
               />
             </div>
-
-
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <TextInput
@@ -205,7 +204,6 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
                 placeholder="e.g. 2022"
               />
             </div>
-
 
             <div className="grid grid-cols-1 gap-6">
               <TextInput
@@ -275,7 +273,7 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
           </Form>
         </FormikProvider>
       </Card>
-    </div >
+    </div>
   );
 };
 

@@ -4,7 +4,10 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import DeviceLocationForm from '@/components/admin/device-location/DeviceLocationForm';
 import PageBreadCrumb from '@/components/common/PageBreadCrumb';
-import { DeviceLocation, DeviceLocationService } from '@/services/deviceLocation/deviceLocation.service';
+import {
+  DeviceLocation,
+  DeviceLocationService,
+} from '@/services/deviceLocation/deviceLocation.service';
 import { Spin } from 'antd';
 import { toasts } from '@/hooks/useToast';
 import { handleApiError } from '@/lib/http/handleApiError';

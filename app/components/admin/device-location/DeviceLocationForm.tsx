@@ -82,7 +82,7 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
     initialValues,
     validationSchema: schema,
     enableReinitialize: true,
-    onSubmit: async (values) => {
+    onSubmit: async values => {
       setLoading(true);
       try {
         // Prepare payload, ensuring numbers are integers
@@ -136,7 +136,8 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
           </div>
         }
         extra={
-          mode === 'update' && !isEditMode && (
+          mode === 'update' &&
+          !isEditMode && (
             <Button type="primary" ghost onClick={() => setIsEditMode(true)}>
               Edit Details
             </Button>
@@ -150,7 +151,6 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
         ) : (
           <FormikProvider value={formik}>
             <Form className="flex flex-col gap-6">
-
               {/* Warehouse & Location */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <SelectInput
@@ -173,7 +173,6 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
 
               {/* Placement Details */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
                 <TextInput
                   name="floorNumber"
                   label="Floor Number"
@@ -194,7 +193,6 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
 
               {/* Configuration */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
                 <SelectInput
                   name="mountingType"
                   label="Mounting Type"
