@@ -6,15 +6,21 @@ import { Vehicle, VehicleQuery } from '@/types/vehicle.types';
 
 export interface CreateVehiclePayload {
   truckNumber: string;
+  vehicleImage?: string | null;
   numberPlateImage?: string | null;
-  tareWeight?: number | null;
+  make?: string | null;
   model?: string | null;
+  tareWeight?: number | null;
+  maxCapacity?: number | null;
+  isInContract?: boolean;
+  yearOfRegistration?: number | null;
+  pollutionExpiryDate?: string | null;
   updateType?: string;
   description?: string | null;
   isActive?: boolean;
 }
 
-export interface UpdateVehiclePayload extends Partial<CreateVehiclePayload> {}
+export interface UpdateVehiclePayload extends Partial<CreateVehiclePayload> { }
 
 export class VehicleService {
   static async fetchList(query: VehicleQuery): Promise<{

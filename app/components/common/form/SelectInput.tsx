@@ -15,6 +15,7 @@ interface SelectInputProps {
   loading?: boolean;
   allowClear?: boolean;
   isMulti?: boolean;
+  onChange?: (value: any) => void;
 }
 
 const SelectInput = ({
@@ -28,6 +29,7 @@ const SelectInput = ({
   searchEnabled = true,
   isMulti = false,
   allowClear = false,
+  onChange,
 }: SelectInputProps) => {
   const [field, meta] = useField(name);
   const { setFieldValue } = useFormikContext();
@@ -36,7 +38,10 @@ const SelectInput = ({
     <FormFieldWrapper label={label} error={meta.error} touched={meta.touched} required={required}>
       <Select
         value={field.value || defaultValue}
-        onChange={val => setFieldValue(name, val)}
+        onChange={val => {
+          setFieldValue(name, val);
+          if (onChange) onChange(val);
+        }}
         options={options}
         disabled={disabled}
         placeholder={placeholder}

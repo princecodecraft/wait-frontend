@@ -117,7 +117,13 @@ const VehicleList = () => {
         title: 'Truck Number',
         dataIndex: 'truckNumber',
         key: 'truckNumber',
-        render: (text: string) => <span className="font-medium">{text}</span>,
+        render: (text: string) => <span className="font-semibold text-gray-800">{text}</span>,
+      },
+      {
+        title: 'Make',
+        dataIndex: 'make',
+        key: 'make',
+        render: (v: string) => v || '-',
       },
       {
         title: 'Model',
@@ -126,16 +132,16 @@ const VehicleList = () => {
         render: (v: string) => v || '-',
       },
       {
+        title: 'Capacity (MT)',
+        dataIndex: 'maxCapacity',
+        key: 'maxCapacity',
+        render: (v: number) => (v ? v.toFixed(2) : '-'),
+      },
+      {
         title: 'Added Type',
         dataIndex: 'updateType',
         key: 'updateType',
         render: (v: string) => <Tag color="blue">{v}</Tag>,
-      },
-      {
-        title: 'Last Updated',
-        dataIndex: 'lastUpdatedOn',
-        key: 'lastUpdatedOn',
-        render: (v: string) => (v ? new Date(v).toLocaleString() : '-'),
       },
       {
         title: 'Active',

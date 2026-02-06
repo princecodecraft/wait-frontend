@@ -1,8 +1,9 @@
 'use client';
-import PageBreadCrumb from '@/components/common/PageBreadCrumb';
-import DeviceLocationForm from '@/components/admin/device-location/DeviceLocationForm';
 
-export default function DeviceLocationCreatePage() {
+import DeviceLocationForm from '@/components/admin/device-location/DeviceLocationForm';
+import PageBreadCrumb from '@/components/common/PageBreadCrumb';
+
+const CreateDeviceLocationPage = () => {
   return (
     <>
       <PageBreadCrumb
@@ -12,9 +13,11 @@ export default function DeviceLocationCreatePage() {
           { label: 'Device Locations', href: '/admin/device-location' },
         ]}
       />
-      <div className="w-full bg-gray-100 rounded-xl p-4">
+      <div className="mt-4 max-w-6xl">
         <DeviceLocationForm mode="create" />
       </div>
     </>
   );
-}
+};
+
+export default CreateDeviceLocationPage;

@@ -25,8 +25,8 @@ export const buildVehicleSchema = (allowedTypes?: string[]) =>
       .max(20),
     vehicleType: allowedTypes?.length
       ? Yup.string()
-          .required('Vehicle type is required')
-          .oneOf(allowedTypes, 'Invalid vehicle type')
+        .required('Vehicle type is required')
+        .oneOf(allowedTypes, 'Invalid vehicle type')
       : Yup.string().required('Vehicle type is required'),
     capacity: num.required('Capacity is required').max(1000000),
     driverName: Yup.string().nullable().min(2).max(100),
@@ -45,8 +45,17 @@ const nonNegativeNum = Yup.number()
 export const buildVehicleBasicSchema = () =>
   Yup.object({
     truckNumber: Yup.string().trim().required('Truck Number is required').max(50, 'Max 50 chars'),
+    vehicleImage: Yup.array().of(Yup.string().nullable()).max(1),
+    numberPlateImage: Yup.array().of(Yup.string().nullable()).max(1),
+    make: Yup.string().nullable().max(100, 'Max 100 chars'),
     model: Yup.string().nullable().max(100, 'Max 100 chars'),
     tareWeight: nonNegativeNum.nullable(),
+    maxCapacity: nonNegativeNum.nullable(),
+    isInContract: Yup.boolean().nullable(),
+    yearOfRegistration: Yup.number()
+      .nullable()
+      .min(1900, 'Invalid year')
+      .max(new Date().getFullYear() + 1, 'Invalid year'),
+    pollutionExpiryDate: Yup.string().nullable(),
     description: Yup.string().nullable(),
-    numberPlateImage: Yup.array().of(Yup.string().nullable()).max(1),
   });

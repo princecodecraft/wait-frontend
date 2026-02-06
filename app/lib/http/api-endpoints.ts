@@ -32,4 +32,7 @@ export const API_ENDPOINTS = {
   //streaming
   STREAMING_ADD: '/cameras/add',
   STREAMING_DELETE: '/cameras/remove',
+
+  DEVICE_LOCATIONS: '/camera-mappings',
+  MODELS: '/models',
 };

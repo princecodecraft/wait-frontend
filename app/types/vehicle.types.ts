@@ -7,9 +7,15 @@ export enum VehicleUpdateType {
 export interface Vehicle {
   id: number;
   truckNumber: string;
+  vehicleImage?: string | null;
   numberPlateImage?: string | null;
   tareWeight?: number | null;
+  maxCapacity?: number | null;
+  make?: string | null;
   model?: string | null;
+  yearOfRegistration?: number | null;
+  isInContract?: boolean;
+  pollutionExpiryDate?: string | null;
   updateType?: VehicleUpdateType;
   lastUpdatedOn?: string | null;
   isActive?: boolean;
