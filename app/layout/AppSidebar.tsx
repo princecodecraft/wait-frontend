@@ -205,8 +205,9 @@ const AppSidebar: React.FC = () => {
                 <div>
                   <button
                     onClick={() => toggleSubmenu(nav.name)}
-                    className={`menu-item group w-full flex items-center gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm transition-colors ${isOpen ? 'text-brand-500' : 'text-gray-700 dark:text-gray-300'
-                      } hover:bg-gray-100 dark:hover:bg-white/5`}
+                    className={`menu-item group w-full flex items-center gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm transition-colors ${
+                      isOpen ? 'text-brand-500' : 'text-gray-700 dark:text-gray-300'
+                    } hover:bg-gray-100 dark:hover:bg-white/5`}
                   >
                     {nav.icon && (
                       <span className={`${isOpen || active ? 'text-brand-500' : 'text-gray-500'}`}>
@@ -233,10 +234,11 @@ const AppSidebar: React.FC = () => {
                 nav.path && (
                   <Link
                     href={nav.path}
-                    className={`menu-item group flex items-center gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm transition-colors ${active
-                      ? 'bg-brand-50 text-brand-500 dark:bg-brand-500/10 dark:text-brand-400'
-                      : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5'
-                      }`}
+                    className={`menu-item group flex items-center gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm transition-colors ${
+                      active
+                        ? 'bg-brand-50 text-brand-500 dark:bg-brand-500/10 dark:text-brand-400'
+                        : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5'
+                    }`}
                   >
                     {nav.icon && (
                       <span
