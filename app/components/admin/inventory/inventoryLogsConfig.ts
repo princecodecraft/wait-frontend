@@ -23,6 +23,13 @@ export interface FormFieldConfig {
 export const inventoryLogsConfig = {
   gateIn: [
     {
+      name: 'challanNo',
+      label: 'Challan / DO / PO No',
+      type: 'input',
+      placeholder: 'Enter reference number',
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
       name: 'vehicleNumber',
       label: 'Vehicle Number',
       type: 'input',
@@ -62,13 +69,6 @@ export const inventoryLogsConfig = {
       label: 'Driver Mobile',
       type: 'input',
       placeholder: 'Enter 10-digit mobile',
-      colSpan: { xs: 24, sm: 12 },
-    },
-    {
-      name: 'challanNo',
-      label: 'Challan / DO / PO No',
-      type: 'input',
-      placeholder: 'Enter reference number',
       colSpan: { xs: 24, sm: 12 },
     },
     {

@@ -67,6 +67,7 @@ interface FormValues {
   mobile?: string;
   inchargeDesignation?: string;
   cameraIds: string[];
+  mapImages: string[];
 }
 
 const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
@@ -475,15 +476,26 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
 
             {/* Media & Description Section */}
             <div>
-              <FileInput
-                name="whImageAndVideo"
-                label="Warehouse Images & Videos"
-                accept="image/*,video/*"
-                multiple
-                disabled={isDisabled}
-                isEditMode={mode === 'update'}
-                folder="warehouse-images"
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FileInput
+                  name="whImageAndVideo"
+                  label="Warehouse Images & Videos"
+                  accept="image/*,video/*"
+                  multiple
+                  disabled={isDisabled}
+                  isEditMode={mode === 'update'}
+                  folder="warehouse-images"
+                />
+                <FileInput
+                  name="mapImages"
+                  label="Map Images"
+                  accept="image/*"
+                  multiple
+                  disabled={isDisabled}
+                  isEditMode={mode === 'update'}
+                  folder="warehouse-maps"
+                />
+              </div>
               <div className="mt-4">
                 <RichTextInput
                   name="aboutWarehouse"

@@ -8,10 +8,10 @@ const CreateModelPage = () => {
   return (
     <>
       <PageBreadCrumb
-        pageTitle="Add New Model"
+        pageTitle="Add Make/Model Name"
         breadcrumbs={[
           { label: 'Settings', href: '/admin/settings' },
-          { label: 'Models', href: '/admin/models' },
+          { label: 'Make/Model Name', href: '/admin/make-model' },
         ]}
       />
       <div className="mt-4 w-full max-w-6xl mx-auto">

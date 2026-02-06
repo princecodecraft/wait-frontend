@@ -40,10 +40,10 @@ const UpdateModelPage = () => {
   return (
     <>
       <PageBreadCrumb
-        pageTitle="Update Model"
+        pageTitle="Update Make/Model Name"
         breadcrumbs={[
           { label: 'Settings', href: '/admin' },
-          { label: 'Models', href: '/admin/models' },
+          { label: 'Make/Model Name', href: '/admin/make-model' },
         ]}
       />
       <div className="mt-4 w-full max-w-6xl mx-auto">

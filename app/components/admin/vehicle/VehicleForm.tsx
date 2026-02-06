@@ -168,8 +168,8 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
               />
               <SelectInput
                 name="model"
-                label="Model"
-                placeholder={formik.values.make ? 'Select model' : 'Select make first'}
+                label="Make/Model Name"
+                placeholder={formik.values.make ? 'Select Make/Model Name' : 'Select make first'}
                 disabled={!formik.values.make}
                 options={filteredModelOptions}
                 onChange={value => {

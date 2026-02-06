@@ -32,6 +32,7 @@ export interface WarehouseFormValues {
   mobile?: string;
   inchargeDesignation?: string;
   cameraIds: string[]; // Added
+  mapImages: string[];
 }
 
 const num = Yup.number()
@@ -112,6 +113,7 @@ export const buildWarehouseSchema = () =>
     inchargeUserId: Yup.number().optional(),
 
     cameraIds: Yup.array().of(Yup.string()).default([]),
+    mapImages: Yup.array().of(Yup.string()),
   });
 
 export const normalizeWarehouseToFormValues = (
@@ -144,6 +146,7 @@ export const normalizeWarehouseToFormValues = (
   mobile: (warehouse as any)?.incharges?.mobile ?? undefined,
   inchargeDesignation: (warehouse as any)?.incharges?.designation ?? undefined,
   cameraIds: (warehouse as any)?.cameras?.map((c: any) => c.id || c.cameraId) ?? [],
+  mapImages: (warehouse as any)?.mapImages ?? [],
 });
 
 export const buildWarehousePayload = (
@@ -173,5 +176,6 @@ export const buildWarehousePayload = (
     commissionaryId: values.commissionaryId ?? null,
     inchargeUserId: values.inchargeUserId ?? null,
     cameraIds: values.cameraIds ?? [],
+    mapImages: values.mapImages?.length ? values.mapImages : null,
   } as any;
 };

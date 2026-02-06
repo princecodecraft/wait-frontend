@@ -56,7 +56,7 @@ const ModelList = () => {
         width: 60,
       },
       {
-        title: 'Model Name',
+        title: 'Make/Model Name',
         dataIndex: 'name',
         key: 'name',
         render: text => <span className="font-semibold">{text}</span>,
@@ -81,7 +81,7 @@ const ModelList = () => {
             <Button
               type="text"
               icon={<EditOutlined className="text-blue-500" />}
-              onClick={() => router.push(`/admin/models/form/${record.id}`)}
+              onClick={() => router.push(`/admin/make-model/form/${record.id}`)}
             />
             <Popconfirm
               title="Are you sure to delete this model?"
@@ -101,7 +101,7 @@ const ModelList = () => {
   return (
     <div className="w-full bg-white rounded-xl p-4 shadow-sm border border-gray-100">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-gray-800">Vehicle Models</h2>
+        <h2 className="text-lg font-semibold text-gray-800">Make/Model Name</h2>
         <div className="flex gap-2">
           <Button icon={<ReloadOutlined />} onClick={fetchData} loading={loading}>
             Refresh
@@ -110,7 +110,7 @@ const ModelList = () => {
             type="primary"
             icon={<PlusOutlined />}
             className="bg-secondary hover:!bg-primary"
-            onClick={() => router.push('/admin/models/form')}
+            onClick={() => router.push('/admin/make-model/form')}
           >
             Add New
           </Button>

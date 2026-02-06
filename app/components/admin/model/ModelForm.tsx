@@ -65,7 +65,7 @@ const ModelForm = ({ mode, data }: Props) => {
           }
           toasts.success('Model updated successfully');
         }
-        router.push('/admin/models');
+        router.push('/admin/make-model');
       } catch (e) {
         handleApiError(e, toasts);
       } finally {
@@ -82,7 +82,7 @@ const ModelForm = ({ mode, data }: Props) => {
           <div className="flex items-center gap-2 py-2">
             <Truck className="text-secondary" size={20} />
             <span className="text-lg font-bold text-gray-800">
-              {mode === 'create' ? 'Add New Model' : 'Model Details'}
+              {mode === 'create' ? 'Add Make/Model Name' : 'Make/Model Name Details'}
             </span>
           </div>
         }
@@ -92,7 +92,7 @@ const ModelForm = ({ mode, data }: Props) => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <TextInput
                 name="name"
-                label="Model Name"
+                label="Make/Model Name"
                 required
                 placeholder="e.g. 360E"
                 prefix={<Tag size={16} />}
@@ -127,7 +127,7 @@ const ModelForm = ({ mode, data }: Props) => {
                   disabled={!formik.isValid || formik.isSubmitting}
                   loading={loading || formik.isSubmitting}
                 >
-                  {mode === 'create' ? 'Save Model' : 'Update Model'}
+                  {mode === 'create' ? 'Save Make/Model Name' : 'Update Make/Model Name'}
                 </Button>
               </div>
             </div>

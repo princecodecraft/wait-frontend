@@ -26,6 +26,7 @@ export interface Warehouse {
   districtId: number;
   commissionaryId?: number | null;
   inchargeUserId: number;
+  mapImages?: string[] | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -52,9 +53,10 @@ export interface CreateWarehousePayload {
   districtId: number;
   commissionaryId?: number | null;
   inchargeUserId: number | null;
+  mapImages?: string[] | null;
 }
 
-export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> {}
+export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> { }
 
 export interface WarehouseQuery {
   page?: number;
