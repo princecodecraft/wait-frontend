@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import PageBreadCrumb from '@/components/common/PageBreadCrumb';
-import OperationsLogList from '@/components/inventory/OperationsLogList';
+import OperationsLogList from '@/components/admin/inventory/OperationsLogList';
 
 const OperationsListingPage = () => {
   return (

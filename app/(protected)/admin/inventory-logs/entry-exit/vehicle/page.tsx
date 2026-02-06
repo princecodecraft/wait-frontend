@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import PageBreadCrumb from '@/components/common/PageBreadCrumb';
-import VehicleLogList from '@/components/inventory/VehicleLogList';
+import VehicleLogList from '@/components/admin/inventory/VehicleLogList';
 
 const VehicleListingPage = () => {
   return (

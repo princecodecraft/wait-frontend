@@ -3,8 +3,8 @@ import React from 'react';
 import { Card, Typography, message, Form } from 'antd';
 import { BaggageClaim } from 'lucide-react';
 import PageBreadCrumb from '@/components/common/PageBreadCrumb';
-import { ConfigForm } from '@/components/inventory/ConfigForm';
-import { inventoryLogsConfig } from '@/components/inventory/inventoryLogsConfig';
+import { ConfigForm } from '@/components/admin/inventory/ConfigForm';
+import { inventoryLogsConfig } from '@/components/admin/inventory/inventoryLogsConfig';
 
 const { Title } = Typography;
 

@@ -69,8 +69,8 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
   }, []);
 
   const initialValues: FormValues = {
-    // Navigate nested object safely: data?.warehouse?.id -> data?.warehouseId -> null
-    warehouseId: data?.warehouse?.id ?? data?.warehouseId ?? null,
+    // Navigate nested object safely: data?.warehouse?.id -> data?.warehouseId -> data?.warehouse_id -> null
+    warehouseId: data?.warehouse?.id ?? data?.warehouseId ?? data?.warehouse_id ?? null,
     location: data?.location || '',
     floorNumber: data?.floorNumber ?? null,
     section: data?.section || '',
