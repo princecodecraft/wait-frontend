@@ -30,10 +30,10 @@ const CardGrid = () => {
       {cards.map((card, index) => (
         <div
           key={index}
-          className="group bg-white rounded-2xl border border-gray-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.08)] transition-all duration-300 ease-in-out flex flex-row h-48 overflow-hidden"
+          className="group flex h-48 flex-row overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-all duration-300 ease-in-out hover:shadow-[0_12px_24px_rgba(0,0,0,0.08)]"
         >
           {/* Image Section - 40% width */}
-          <div className="w-2/5 relative overflow-hidden bg-gray-100">
+          <div className="relative w-2/5 overflow-hidden bg-app-elevated">
             <img
               src={card.image}
               alt={card.title}
@@ -45,15 +45,15 @@ const CardGrid = () => {
           {/* Content Section - 60% width */}
           <div className="w-3/5 p-6 flex flex-col justify-between">
             <div>
-              <h3 className="text-lg font-bold text-gray-900 group-hover:text-emerald-600 transition-colors duration-300 leading-tight mb-2 line-clamp-2">
+              <h3 className="mb-2 line-clamp-2 text-lg font-bold leading-tight text-[var(--color-app-text-primary)] transition-colors duration-300 group-hover:text-app-primary">
                 {card.title}
               </h3>
-              <p className="text-gray-500 text-xs leading-relaxed line-clamp-3 font-medium">
+              <p className="line-clamp-3 text-xs font-medium leading-relaxed text-app-muted">
                 {card.content}
               </p>
             </div>
 
-            <div className="mt-2 flex items-center text-sm font-semibold text-emerald-600 group/btn cursor-pointer">
+            <div className="group/btn mt-2 flex cursor-pointer items-center text-sm font-semibold text-app-primary">
               <span>Read more</span>
               <svg
                 className="w-4 h-4 ml-2 transform transition-transform duration-300 group-hover/btn:translate-x-1"

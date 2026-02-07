@@ -40,11 +40,11 @@ const Banner = () => {
           >
             <div className="absolute inset-y-0 left-0 w-full md:w-1/2 flex items-center p-4 md:p-6">
               <h1
-                className="text-gray-900 text-2xl md:text-3xl font-bold bg-white/95 backdrop-blur-sm p-6 rounded-r-xl border-l-8 border-emerald-500 shadow-lg max-w-2xl"
+                className="max-w-2xl rounded-r-xl border-l-8 border-app-primary bg-white/95 p-6 text-2xl font-bold text-[var(--color-app-text-primary)] shadow-lg backdrop-blur-sm md:text-3xl"
                 style={{ textAlign: 'left' }}
               >
                 Advanced Warehouse and Inventory Monitoring <br className="hidden md:block" />{' '}
-                <span className="text-emerald-600">Powered by CCTV, IoT, and AI</span>
+                <span className="text-app-primary">Powered by CCTV, IoT, and AI</span>
               </h1>
             </div>
           </div>
@@ -56,11 +56,11 @@ const Banner = () => {
           >
             <div className="absolute inset-y-0 left-0 w-full md:w-1/2 flex items-center p-4 md:p-6">
               <h1
-                className="text-gray-900 text-2xl md:text-3xl font-bold bg-white/95 backdrop-blur-sm p-6 rounded-r-xl border-l-8 border-emerald-500 shadow-lg max-w-2xl"
+                className="max-w-2xl rounded-r-xl border-l-8 border-app-primary bg-white/95 p-6 text-2xl font-bold text-[var(--color-app-text-primary)] shadow-lg backdrop-blur-sm md:text-3xl"
                 style={{ textAlign: 'left' }}
               >
                 Advanced Warehouse and Inventory Monitoring <br className="hidden md:block" />{' '}
-                <span className="text-emerald-600">Powered by CCTV, IoT, and AI</span>
+                <span className="text-app-primary">Powered by CCTV, IoT, and AI</span>
               </h1>
             </div>
           </div>
@@ -72,24 +72,24 @@ const Banner = () => {
           >
             <div className="absolute inset-y-0 left-0 w-full md:w-1/2 flex items-center p-4 md:p-6">
               <h1
-                className="text-gray-900 text-2xl md:text-3xl font-bold bg-white/95 backdrop-blur-sm p-6 rounded-r-xl border-l-8 border-emerald-500 shadow-lg max-w-2xl"
+                className="max-w-2xl rounded-r-xl border-l-8 border-app-primary bg-white/95 p-6 text-2xl font-bold text-[var(--color-app-text-primary)] shadow-lg backdrop-blur-sm md:text-3xl"
                 style={{ textAlign: 'left' }}
               >
                 Advanced Warehouse and Inventory Monitoring <br className="hidden md:block" />{' '}
-                <span className="text-emerald-600">Powered by CCTV, IoT, and AI</span>
+                <span className="text-app-primary">Powered by CCTV, IoT, and AI</span>
               </h1>
             </div>
           </div>
         </SwiperSlide>
       </Swiper>
       <button
-        className="swiper-button-prev-custom absolute top-1/2 left-4 z-10 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-sm border border-emerald-100 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 shadow-xl transition-all duration-300 group"
+        className="swiper-button-prev-custom group absolute top-1/2 left-4 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-app-default bg-white/90 text-app-primary shadow-xl backdrop-blur-sm transition-all duration-300 hover:border-app-primary hover:bg-app-primary hover:text-white md:h-12 md:w-12"
         aria-label="Previous Slide"
       >
         <ChevronLeft className="w-6 h-6 md:w-8 md:h-8 group-hover:scale-110 transition-transform" />
       </button>
       <button
-        className="swiper-button-next-custom absolute top-1/2 right-4 z-10 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-white/90 backdrop-blur-sm border border-emerald-100 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 shadow-xl transition-all duration-300 group"
+        className="swiper-button-next-custom group absolute top-1/2 right-4 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-app-default bg-white/90 text-app-primary shadow-xl backdrop-blur-sm transition-all duration-300 hover:border-app-primary hover:bg-app-primary hover:text-white md:h-12 md:w-12"
         aria-label="Next Slide"
       >
         <ChevronRight className="w-6 h-6 md:w-8 md:h-8 group-hover:scale-110 transition-transform" />
@@ -111,8 +111,8 @@ const Banner = () => {
         } */}
       <style>
         {`
-            .swiper-pagination-bullet { width: 6px !important; height: 6px !important; border-radius: .2rem !important; background: var(--bg-color) !important; opacity: 1 !important; }
-.swiper-pagination-bullet-active { width: 1.5rem !important; background: var(--color-secondary) !important; }
+            .swiper-pagination-bullet { width: 6px !important; height: 6px !important; border-radius: .2rem !important; background: var(--color-app-border-strong) !important; opacity: 1 !important; }
+.swiper-pagination-bullet-active { width: 1.5rem !important; background: var(--color-app-primary) !important; }
           .custom-dot {
             display: inline-block;
             width: 8px;

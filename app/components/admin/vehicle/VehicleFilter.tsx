@@ -79,7 +79,7 @@ const VehicleFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
     >
       <FormikProvider value={formik}>
         <Form>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 dark:bg-gray-800 p-4 rounded-lg">
+          <div className="grid grid-cols-1 gap-4 rounded-lg bg-app-elevated p-4 md:grid-cols-4">
             <TextInput
               name="search"
               label="Search"
@@ -128,7 +128,7 @@ const VehicleFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
               type="primary"
               htmlType="submit"
               disabled={loading}
-              className="!bg-secondary hover:!bg-primary !border-none"
+              className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)]"
             >
               Apply
             </Button>

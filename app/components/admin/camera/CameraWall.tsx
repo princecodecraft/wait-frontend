@@ -52,12 +52,12 @@ export default function CameraWall({ cameras }: CameraWallProps) {
   const dummyCameras = Array.from({ length: dummyCount });
 
   return (
-    <div className="w-full border bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 rounded-xl p-4">
+    <div className="w-full rounded-xl border border-app-default bg-app-surface p-4">
       {/* HEADER */}
       <div
         className="
-    mb-6 rounded-2xl border border-gray-200 dark:border-gray-800
-    bg-white dark:bg-gray-900 shadow-sm
+    mb-6 rounded-2xl border border-app-default
+    bg-app-surface shadow-theme-xs
   "
       >
         <div
@@ -68,10 +68,10 @@ export default function CameraWall({ cameras }: CameraWallProps) {
         >
           {/* LEFT : TITLE */}
           <div className="flex flex-col">
-            <h3 className="text-lg md:text-xl font-semibold text-gray-800 dark:text-gray-100">
+            <h3 className="text-lg font-semibold text-[var(--color-app-text-primary)] md:text-xl">
               Live Camera Monitoring
             </h3>
-            <p className="text-xs md:text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-app-muted md:text-sm">
               Real-time feeds from warehouses
             </p>
           </div>
@@ -81,8 +81,8 @@ export default function CameraWall({ cameras }: CameraWallProps) {
             className="
           self-start md:self-center
           text-xs font-medium
-          text-gray-700 dark:text-gray-300
-          bg-gray-100 dark:bg-gray-800
+          text-app-muted
+          bg-app-elevated
           px-3 py-1.5 rounded-full
         "
           >
@@ -98,8 +98,7 @@ export default function CameraWall({ cameras }: CameraWallProps) {
           >
             {/* GRID SWITCH */}
             <div
-              className="flex w-full sm:w-auto rounded-lg border overflow-hidden
-          bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+              className="flex w-full overflow-hidden rounded-lg border border-app-default bg-app-elevated sm:w-auto"
             >
               {[2, 3, 4].map(size => (
                 <button
@@ -110,8 +109,8 @@ export default function CameraWall({ cameras }: CameraWallProps) {
                 px-4 py-2 text-sm font-medium transition
                 ${
                   gridView === size
-                    ? 'bg-blue-600 text-white'
-                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                    ? 'bg-blue-light-700 text-[var(--color-app-text-inverse)]'
+                    : 'text-app-muted hover:bg-app-surface'
                 }
               `}
                 >
@@ -169,13 +168,15 @@ export default function CameraWall({ cameras }: CameraWallProps) {
 
                 {/* STATUS */}
                 <span
-                  className={`absolute top-2 left-2 flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full backdrop-blur ${
-                    isLive ? 'bg-red-600/90 text-white' : 'bg-gray-700/90 text-gray-200'
+                  className={`absolute top-2 left-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] backdrop-blur ${
+                    isLive
+                      ? 'bg-[var(--color-app-status-danger)]/90 text-[var(--color-app-text-inverse)]'
+                      : 'bg-[var(--color-app-text-subtle)]/90 text-[var(--color-app-text-inverse)]'
                   }`}
                 >
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      isLive ? 'bg-white animate-pulse' : 'bg-gray-400'
+                      isLive ? 'bg-white animate-pulse' : 'bg-[var(--color-app-surface-muted)]'
                     }`}
                   />
                   {isLive ? 'LIVE' : 'OFFLINE'}
@@ -189,11 +190,11 @@ export default function CameraWall({ cameras }: CameraWallProps) {
               </div>
 
               {/* FOOTER */}
-              <div className="bg-white dark:bg-gray-900 px-3 py-2 text-xs flex justify-between items-center">
-                <span className="font-semibold text-gray-800 dark:text-gray-100 truncate">
+              <div className="flex items-center justify-between bg-app-surface px-3 py-2 text-xs">
+                <span className="truncate font-semibold text-[var(--color-app-text-primary)]">
                   {camera.camera}
                 </span>
-                <span className="text-gray-500 dark:text-gray-400 truncate">
+                <span className="truncate text-app-muted">
                   {camera.warehouse}
                 </span>
               </div>
@@ -205,10 +206,9 @@ export default function CameraWall({ cameras }: CameraWallProps) {
             key={`dummy-${idx}`}
             className="
       group relative rounded-2xl overflow-hidden
-      border border-dashed border-gray-300 dark:border-gray-700
-      bg-gradient-to-br from-gray-50 to-gray-100
-      dark:from-gray-800 dark:to-gray-900
-      hover:border-blue-500 hover:shadow-md
+      border border-dashed border-app-default
+      bg-gradient-to-br from-app-surface-default to-app-surface-elevated
+      hover:border-blue-light-500 hover:shadow-theme-sm
       transition
     "
           >
@@ -218,18 +218,17 @@ export default function CameraWall({ cameras }: CameraWallProps) {
                 className="
           h-12 w-12 rounded-full
           flex items-center justify-center
-          bg-blue-50 text-blue-600
-          dark:bg-blue-900/30 dark:text-blue-400
+          bg-blue-light-100 text-blue-light-700
         "
               >
                 <VideoCameraOutlined className="text-xl" />
               </div>
 
-              <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+              <span className="text-sm font-medium text-app-muted">
                 No Camera Connected
               </span>
 
-              <span className="text-xs text-gray-400">Slot Available</span>
+              <span className="text-xs text-[var(--color-app-text-subtle)]">Slot Available</span>
             </div>
 
             {/* FOOTER */}
@@ -237,11 +236,11 @@ export default function CameraWall({ cameras }: CameraWallProps) {
               className="
         px-3 py-2 text-xs
         flex items-center justify-between
-        bg-white/60 dark:bg-black/30
+        bg-app-surface
         backdrop-blur
       "
             >
-              <span className="italic text-gray-400">Empty Slot</span>
+              <span className="italic text-[var(--color-app-text-subtle)]">Empty Slot</span>
 
               {/* CTA (future ready) */}
             </div>
@@ -251,19 +250,19 @@ export default function CameraWall({ cameras }: CameraWallProps) {
 
       {/* MODAL */}
       {isModalOpen && selectedCamera && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-3 sm:items-center sm:p-4">
           {/* BACKDROP */}
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={closeModal} />
 
           {/* MODAL */}
-          <div className="relative z-10 w-full max-w-6xl mx-4 bg-white dark:bg-gray-900 rounded-2xl shadow-xl overflow-hidden">
+          <div className="relative z-10 w-full max-w-6xl overflow-hidden rounded-2xl bg-app-surface shadow-theme-lg max-h-[calc(100vh-1.5rem)] sm:max-h-[90vh]">
             {/* HEADER */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-800">
+            <div className="flex items-center justify-between border-b border-app-default px-4 py-3 sm:px-5 sm:py-4">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                <h3 className="text-lg font-semibold text-[var(--color-app-text-primary)]">
                   {selectedCamera.camera}
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-app-muted">
                   {selectedCamera.warehouse}
                 </p>
               </div>
@@ -271,14 +270,14 @@ export default function CameraWall({ cameras }: CameraWallProps) {
               {/* CLOSE */}
               <button
                 onClick={closeModal}
-                className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                className="text-[var(--color-app-text-subtle)] transition-colors hover:text-[var(--color-app-text-primary)]"
               >
                 ✕
               </button>
             </div>
 
             {/* VIDEO BODY */}
-            <div className="p-4">
+            <div className="p-3 sm:p-4">
               <div className="relative aspect-video bg-black rounded-xl overflow-hidden">
                 {/* LIVE VIDEO */}
                 {isOnline && selectedCamera.videoURL && !streamError && (
@@ -298,7 +297,7 @@ export default function CameraWall({ cameras }: CameraWallProps) {
                 >
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      isOnline && !streamError ? 'bg-red-500 animate-pulse' : 'bg-gray-400'
+                      isOnline && !streamError ? 'bg-error-500 animate-pulse' : 'bg-app-surface-muted'
                     }`}
                   />
                   {isOnline && !streamError ? 'LIVE' : 'OFFLINE'}

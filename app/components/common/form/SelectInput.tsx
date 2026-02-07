@@ -7,10 +7,10 @@ interface SelectInputProps {
   name: string;
   label: string;
   required?: boolean;
-  options: { label: string; value: string | number | boolean }[];
+  options: { label: string; value: string | number | boolean | null | undefined }[];
   disabled?: boolean;
   placeholder?: string;
-  defaultValue?: string | number | boolean;
+  defaultValue?: string | number | boolean | null;
   searchEnabled?: boolean;
   loading?: boolean;
   allowClear?: boolean;
@@ -33,16 +33,20 @@ const SelectInput = ({
 }: SelectInputProps) => {
   const [field, meta] = useField(name);
   const { setFieldValue } = useFormikContext();
+  const normalizedOptions = options.map((option, index) => ({
+    ...option,
+    key: `${name}-${String(option.value)}-${index}`,
+  }));
 
   return (
     <FormFieldWrapper label={label} error={meta.error} touched={meta.touched} required={required}>
       <Select
-        value={field.value || defaultValue}
+        value={field.value ?? defaultValue}
         onChange={val => {
           setFieldValue(name, val);
           if (onChange) onChange(val);
         }}
-        options={options}
+        options={normalizedOptions}
         disabled={disabled}
         placeholder={placeholder}
         className="w-full"

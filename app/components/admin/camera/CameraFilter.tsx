@@ -10,7 +10,7 @@ import { Button } from 'antd';
 export interface CameraFilterValues {
   search: string;
   deviceType: string;
-  isActive: boolean | undefined;
+  isActive: boolean | '';
   sortBy: string;
   sortOrder: string;
   limit: number;
@@ -19,7 +19,7 @@ export interface CameraFilterValues {
 const validationSchema = Yup.object({
   search: Yup.string().max(100),
   deviceType: Yup.string().oneOf(['', ...DEVICE_TYPES.map(t => t.value)]),
-  isActive: Yup.string().oneOf(['', 'true', 'false']),
+  isActive: Yup.mixed<boolean | ''>().oneOf(['', true, false]),
   sortBy: Yup.string().oneOf(['', ...DEVICE_SORT_FIELDS]),
   sortOrder: Yup.string().oneOf(['', 'ASC', 'DESC']),
   limit: Yup.number().min(5).max(100),
@@ -66,7 +66,7 @@ const CameraFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }:
             name="isActive"
             label="Status"
             options={[
-              { label: 'All', value: undefined as any },
+              { label: 'All', value: '' },
               { label: 'Active', value: true },
               { label: 'Inactive', value: false },
             ]}
@@ -97,7 +97,12 @@ const CameraFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }:
             disabled={loading}
           />
           <div className="flex items-end gap-2">
-            <Button type="primary" htmlType="submit" disabled={loading}>
+            <Button
+              type="primary"
+              htmlType="submit"
+              disabled={loading}
+              className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)]"
+            >
               Apply
             </Button>
             <Button
@@ -106,7 +111,7 @@ const CameraFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }:
                 onApply({
                   search: '',
                   deviceType: '',
-                  isActive: undefined,
+                  isActive: '',
                   sortBy: '',
                   sortOrder: 'DESC',
                   limit: 10,

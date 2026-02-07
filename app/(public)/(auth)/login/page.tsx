@@ -37,9 +37,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen w-full flex bg-white">
+    <div className="flex min-h-screen w-full bg-[var(--color-app-surface-canvas)]">
       {/* Left Panel - Branding & Image */}
-      <div className="hidden lg:flex w-3/5 relative bg-emerald-900 overflow-hidden items-center justify-center">
+      <div className="relative hidden w-3/5 items-center justify-center overflow-hidden bg-[var(--color-app-secondary)] lg:flex">
         <div className="absolute inset-0 z-0">
           <Image
             src="/images/banners/warehouse-b.webp"
@@ -48,7 +48,13 @@ export default function LoginPage() {
             className="object-fill opacity-40 mix-blend-overlay"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/90 to-teal-900/80" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(135deg, color-mix(in srgb, var(--color-app-secondary) 92%, black), color-mix(in srgb, var(--color-app-primary) 74%, black))',
+            }}
+          />
         </div>
 
         <div className="relative z-10 text-center p-12 max-w-xl">
@@ -64,19 +70,19 @@ export default function LoginPage() {
           <h1 className="text-4xl font-bold text-white mb-4 tracking-wide leading-tight">
             West Bengal State <br /> Warehousing Corporation
           </h1>
-          <p className="text-emerald-100 text-lg font-light tracking-wider uppercase border-t border-emerald-500/50 pt-4 mt-4 inline-block">
+          <p className="inline-block border-t border-white/30 pt-4 mt-4 text-lg font-light tracking-wider uppercase text-white/90">
             Government of West Bengal Undertaking
           </p>
-          <p className="text-gray-300 mt-8 text-sm leading-relaxed max-w-sm mx-auto">
+          <p className="mt-8 mx-auto max-w-sm text-sm leading-relaxed text-white/75">
             Secure, efficient, and AI-powered warehouse management system for a smarter future.
           </p>
         </div>
       </div>
 
       {/* Right Panel - Login Form */}
-      <div className="w-full lg:w-2/5 flex flex-col justify-center items-center p-8 md:p-12 relative">
+      <div className="relative flex w-full flex-col items-center justify-center p-8 md:p-12 lg:w-2/5">
         {/* Mobile Header */}
-        <div className="lg:hidden absolute top-0 left-0 w-full p-4 flex items-center justify-center bg-gray-50 border-b border-gray-100">
+        <div className="absolute top-0 left-0 flex w-full items-center justify-center border-b border-app-default bg-app-surface p-4 lg:hidden">
           <Image
             width={40}
             height={40}
@@ -84,13 +90,15 @@ export default function LoginPage() {
             alt="Logo"
             className="mr-3"
           />
-          <span className="font-bold text-gray-800 text-sm">WBSWC</span>
+          <span className="text-sm font-bold text-[var(--color-app-text-primary)]">WBSWC</span>
         </div>
 
         <div className="w-full max-w-md space-y-8">
           <div className="text-center lg:text-left">
-            <h2 className="text-3xl font-bold text-gray-900 tracking-tight">Welcome Back</h2>
-            <p className="mt-2 text-gray-500 text-sm">Please login to access your dashboard</p>
+            <h2 className="text-3xl font-bold tracking-tight text-[var(--color-app-text-primary)]">
+              Welcome Back
+            </h2>
+            <p className="mt-2 text-sm text-app-muted">Please login to access your dashboard</p>
           </div>
 
           <Form
@@ -103,7 +111,11 @@ export default function LoginPage() {
           >
             <Form.Item
               name="email"
-              label={<span className="text-gray-700 font-semibold text-sm">Email Address</span>}
+              label={
+                <span className="text-sm font-semibold text-[var(--color-app-text-primary)]">
+                  Email Address
+                </span>
+              }
               rules={[
                 { required: true, message: 'Please enter your email' },
                 { type: 'email', message: 'Please enter a valid email' },
@@ -111,15 +123,19 @@ export default function LoginPage() {
               className="mb-6"
             >
               <Input
-                prefix={<UserOutlined className="text-emerald-600 mr-2" />}
+                prefix={<UserOutlined className="mr-2 text-app-primary" />}
                 placeholder="name@example.com"
-                className="rounded-lg py-2.5 border-gray-300 hover:border-emerald-500 focus:border-emerald-500 hover:shadow-sm transition-all"
+                className="rounded-lg border-app-default py-2.5 transition-all hover:!border-[var(--color-app-primary)] hover:shadow-sm focus:!border-[var(--color-app-primary)]"
               />
             </Form.Item>
 
             <Form.Item
               name="password"
-              label={<span className="text-gray-700 font-semibold text-sm">Password</span>}
+              label={
+                <span className="text-sm font-semibold text-[var(--color-app-text-primary)]">
+                  Password
+                </span>
+              }
               rules={[
                 { required: true, message: 'Please enter your password' },
                 { min: 6, message: 'Password must be at least 6 characters' },
@@ -127,23 +143,23 @@ export default function LoginPage() {
               className="mb-6"
             >
               <Input.Password
-                prefix={<LockOutlined className="text-emerald-600 mr-2" />}
+                prefix={<LockOutlined className="mr-2 text-app-primary" />}
                 placeholder="••••••••"
                 iconRender={v =>
                   v ? (
-                    <EyeTwoTone twoToneColor="#10b981" />
+                    <EyeTwoTone twoToneColor="#2f7d67" />
                   ) : (
                     <EyeInvisibleOutlined className="text-gray-400" />
                   )
                 }
-                className="rounded-lg py-2.5 border-gray-300 hover:border-emerald-500 focus:border-emerald-500 hover:shadow-sm transition-all"
+                className="rounded-lg border-app-default py-2.5 transition-all hover:!border-[var(--color-app-primary)] hover:shadow-sm focus:!border-[var(--color-app-primary)]"
               />
             </Form.Item>
 
             <div className="flex items-center justify-end mb-6">
               <Link
                 href="/forgot-password"
-                className="text-emerald-600 hover:text-emerald-700 text-sm font-medium hover:underline transition-colors"
+                className="text-sm font-medium text-app-primary transition-colors hover:text-[var(--color-app-secondary)] hover:underline"
               >
                 Forgot Password?
               </Link>
@@ -162,17 +178,19 @@ export default function LoginPage() {
 
             <div className="relative my-8">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200"></div>
+                <div className="w-full border-t border-app-default"></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-400 font-light">Secure Login</span>
+                <span className="px-2 font-light text-[var(--color-app-text-subtle)] bg-[var(--color-app-surface-canvas)]">
+                  Secure Login
+                </span>
               </div>
             </div>
 
             <div className="text-center">
               <Link
                 href="/"
-                className="inline-flex items-center text-gray-500 hover:text-emerald-600 text-sm font-medium transition-colors group"
+                className="group inline-flex items-center text-sm font-medium text-app-muted transition-colors hover:text-app-primary"
               >
                 <svg
                   className="w-4 h-4 mr-2 transform group-hover:-translate-x-1 transition-transform"
@@ -193,7 +211,7 @@ export default function LoginPage() {
           </Form>
 
           <div className="mt-8 lg:absolute bottom-6 text-center">
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-[var(--color-app-text-subtle)]">
               © {new Date().getFullYear()} West Bengal State Warehousing Corporation
             </p>
           </div>

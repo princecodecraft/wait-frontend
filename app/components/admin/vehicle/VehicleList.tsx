@@ -117,7 +117,9 @@ const VehicleList = () => {
         title: 'Truck Number',
         dataIndex: 'truckNumber',
         key: 'truckNumber',
-        render: (text: string) => <span className="font-semibold text-gray-800">{text}</span>,
+        render: (text: string) => (
+          <span className="font-semibold text-[var(--color-app-text-primary)]">{text}</span>
+        ),
       },
       {
         title: 'Make',
@@ -201,7 +203,7 @@ const VehicleList = () => {
         loading={loading}
       />
       <div className="flex justify-between items-center">
-        <div className="text-sm text-gray-600">
+        <div className="text-sm text-app-muted">
           Showing {start}-{end} of {safeTotal}
         </div>
         <div className="flex gap-2">
@@ -209,7 +211,7 @@ const VehicleList = () => {
             icon={<ReloadOutlined />}
             onClick={() => fetchData()}
             disabled={loading}
-            className="!border-gray-300"
+            className="!border-app-default !text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-app-primary"
           >
             Refresh
           </Button>
@@ -217,13 +219,13 @@ const VehicleList = () => {
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => router.push('/admin/vehicles/form')}
-            className="!bg-secondary hover:!bg-primary !border-none"
+            className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)]"
           >
             Add Vehicle
           </Button>
         </div>
       </div>
-      <div className="bg-white dark:bg-gray-900 rounded-md border border-gray-200 dark:border-gray-800 p-4">
+      <div className="rounded-xl border border-app-default bg-app-surface p-4 shadow-theme-xs">
         {loading ? (
           <div className="flex justify-center py-10">
             <Spin size="large" />

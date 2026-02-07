@@ -1,9 +1,52 @@
 'use client';
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { Table, Button, Space, Tag, Input, Card, Spin, Pagination } from 'antd';
 import { EyeOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Search, Filter } from 'lucide-react';
+
+const MOCK_VEHICLE_DATA = [
+  {
+    key: '1',
+    visitId: 'V-4491',
+    vehNo: 'WB 23 A 1234',
+    transporter: 'Global Logistics',
+    driver: 'Rajesh Kumar',
+    status: 'In Gate',
+    entryTime: '2026-02-05 10:30',
+    type: 'Inbound',
+  },
+  {
+    key: '2',
+    visitId: 'V-4492',
+    vehNo: 'BR 01 B 5678',
+    transporter: 'Express Freight',
+    driver: 'Sunil Singh',
+    status: 'Weighing',
+    entryTime: '2026-02-05 11:15',
+    type: 'Outbound',
+  },
+  {
+    key: '3',
+    visitId: 'V-4489',
+    vehNo: 'JH 05 C 9012',
+    transporter: 'North Carriers',
+    driver: 'Manoj Roy',
+    status: 'Completed',
+    entryTime: '2026-02-05 09:45',
+    type: 'Transfer',
+  },
+  {
+    key: '4',
+    visitId: 'V-4501',
+    vehNo: 'OD 02 D 3456',
+    transporter: 'East India Cargo',
+    driver: 'Deepak Das',
+    status: 'In Gate',
+    entryTime: '2026-02-05 12:00',
+    type: 'Inbound',
+  },
+];
 
 const VehicleLogList = () => {
   const router = useRouter();
@@ -14,52 +57,6 @@ const VehicleLogList = () => {
   const [searchText, setSearchText] = useState(searchParams.get('search') || '');
   const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
   const [limit] = useState(10);
-
-  // Mock data source
-  const allData = [
-    {
-      key: '1',
-      visitId: 'V-4491',
-      vehNo: 'WB 23 A 1234',
-      transporter: 'Global Logistics',
-      driver: 'Rajesh Kumar',
-      status: 'In Gate',
-      entryTime: '2026-02-05 10:30',
-      type: 'Inbound',
-    },
-    {
-      key: '2',
-      visitId: 'V-4492',
-      vehNo: 'BR 01 B 5678',
-      transporter: 'Express Freight',
-      driver: 'Sunil Singh',
-      status: 'Weighing',
-      entryTime: '2026-02-05 11:15',
-      type: 'Outbound',
-    },
-    {
-      key: '3',
-      visitId: 'V-4489',
-      vehNo: 'JH 05 C 9012',
-      transporter: 'North Carriers',
-      driver: 'Manoj Roy',
-      status: 'Completed',
-      entryTime: '2026-02-05 09:45',
-      type: 'Transfer',
-    },
-    {
-      key: '4',
-      visitId: 'V-4501',
-      vehNo: 'OD 02 D 3456',
-      transporter: 'East India Cargo',
-      driver: 'Deepak Das',
-      status: 'In Gate',
-      entryTime: '2026-02-05 12:00',
-      type: 'Inbound',
-    },
-  ];
-
-  const [displayData, setDisplayData] = useState(allData);
 
   const syncQuery = useCallback(
     (nextSearch: string, nextPage: number) => {
@@ -72,23 +69,19 @@ const VehicleLogList = () => {
     [router, pathname],
   );
 
-  const fetchData = useCallback(() => {
+  const runRefresh = useCallback(() => {
     setLoading(true);
-    // Simulate API delay
     setTimeout(() => {
-      const filtered = allData.filter(
-        item =>
-          item.visitId.toLowerCase().includes(searchText.toLowerCase()) ||
-          item.vehNo.toLowerCase().includes(searchText.toLowerCase()),
-      );
-      setDisplayData(filtered);
       setLoading(false);
-    }, 500);
-  }, [searchText]);
+    }, 350);
+  }, []);
 
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  const displayData = useMemo(() => {
+    const term = searchText.toLowerCase();
+    return MOCK_VEHICLE_DATA.filter(
+      item => item.visitId.toLowerCase().includes(term) || item.vehNo.toLowerCase().includes(term),
+    );
+  }, [searchText]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -109,7 +102,7 @@ const VehicleLogList = () => {
         dataIndex: 'visitId',
         key: 'visitId',
         render: (text: string) => (
-          <span className="font-bold text-brand-600 font-mono tracking-wider">{text}</span>
+          <span className="font-mono font-bold tracking-wider text-app-primary">{text}</span>
         ),
       },
       {
@@ -149,7 +142,7 @@ const VehicleLogList = () => {
         title: 'Entry Time',
         dataIndex: 'entryTime',
         key: 'entryTime',
-        render: (text: string) => <span className="text-gray-500 text-xs">{text}</span>,
+        render: (text: string) => <span className="text-xs text-app-muted">{text}</span>,
       },
       {
         title: 'Actions',
@@ -161,12 +154,12 @@ const VehicleLogList = () => {
             <Button
               icon={<EyeOutlined />}
               size="small"
-              className="hover:!text-brand-500 hover:!border-brand-500"
+              className="hover:!text-app-primary hover:!border-[var(--color-app-primary)]"
             />
             <Button
               icon={<EditOutlined />}
               size="small"
-              className="hover:!text-brand-500 hover:!border-brand-500"
+              className="hover:!text-app-primary hover:!border-[var(--color-app-primary)]"
             />
           </Space>
         ),
@@ -180,9 +173,9 @@ const VehicleLogList = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="relative w-full sm:w-96">
           <Input
-            prefix={<Search className="w-4 h-4 text-gray-400 mr-2" />}
+            prefix={<Search className="mr-2 h-4 w-4 text-[var(--color-app-text-subtle)]" />}
             placeholder="Search by Visit ID or Vehicle No..."
-            className="rounded-xl h-11 shadow-sm border-gray-200"
+            className="h-11 rounded-xl border-app-default shadow-theme-xs"
             value={searchText}
             onChange={handleSearchChange}
             allowClear
@@ -191,20 +184,20 @@ const VehicleLogList = () => {
         <div className="flex gap-3 w-full sm:w-auto">
           <Button
             icon={<ReloadOutlined className={loading ? 'animate-spin' : ''} />}
-            onClick={fetchData}
+            onClick={runRefresh}
             disabled={loading}
-            className="h-11 px-4 rounded-xl border-gray-200"
+            className="h-11 rounded-xl border-app-default px-4"
           />
           <Button
             icon={<Filter className="w-4 h-4" />}
-            className="h-11 px-6 rounded-xl border-gray-200"
+            className="h-11 rounded-xl border-app-default px-6"
           >
             Filters
           </Button>
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            className="h-11 px-6 rounded-xl bg-secondary hover:!bg-primary border-none shadow-md flex items-center gap-2 font-semibold"
+            className="flex h-11 items-center gap-2 rounded-xl border-none bg-app-primary px-6 font-semibold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
             onClick={() => router.push('/admin/inventory-logs/entry-exit/vehicle/form')}
           >
             New Entry
@@ -213,7 +206,7 @@ const VehicleLogList = () => {
       </div>
 
       <Card
-        className="shadow-lg border-none rounded-2xl overflow-hidden bg-white dark:bg-gray-900"
+        className="overflow-hidden rounded-2xl border-none bg-app-surface shadow-theme-lg"
         styles={{ body: { padding: 0 } }}
       >
         <Spin spinning={loading} tip="Loading data...">
@@ -223,11 +216,11 @@ const VehicleLogList = () => {
             pagination={false}
             scroll={{ x: 'max-content' }}
             className="custom-table"
-            rowClassName={() => 'hover:bg-gray-50/50 transition-colors'}
+            rowClassName={() => 'transition-colors hover:bg-app-elevated'}
           />
         </Spin>
-        <div className="flex justify-between items-center p-6 border-t border-gray-50 dark:border-gray-800">
-          <span className="text-sm text-gray-500">
+        <div className="flex items-center justify-between border-t border-app-default p-6">
+          <span className="text-sm text-app-muted">
             Showing {displayData.length > 0 ? (page - 1) * limit + 1 : 0}-
             {Math.min(page * limit, displayData.length)} of {displayData.length} records
           </span>

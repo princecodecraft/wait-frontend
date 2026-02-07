@@ -326,14 +326,14 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
   const isDisabled = mode === 'update' && !isEditMode;
 
   return (
-    <div className="min-h-full w-full bg-white rounded-2xl px-4 sm:px-6 py-4 my-2 shadow-sm border border-gray-100">
+    <div className="my-2 min-h-full w-full rounded-2xl border border-app-default bg-app-surface px-4 py-4 shadow-theme-xs sm:px-6">
       <FormikProvider value={formik}>
         <Form>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-gray-100 p-4">
+            <div className="rounded-xl border border-app-default p-4">
               <div className="flex items-center gap-2 mb-3">
-                <Layers className="h-4 w-4 text-gray-700" />
-                <div className="text-sm font-semibold text-gray-800">Role Details</div>
+                <Layers className="h-4 w-4 text-app-muted" />
+                <div className="text-sm font-semibold text-[var(--color-app-text-primary)]">Role Details</div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -348,9 +348,9 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                     pattern="^[a-z0-9-]*$"
                     transform={(v: string) => v.toLowerCase().replace(/[^a-z0-9-]/g, '')}
                   />
-                  <p className="text-xs text-gray-500 leading-relaxed">
+                  <p className="text-xs text-app-muted leading-relaxed">
                     Unique identifier used internally (lowercase, numbers, hyphen). Example:{' '}
-                    <span className="font-medium text-gray-700">warehouse-admin</span>
+                    <span className="font-medium text-app-muted">warehouse-admin</span>
                   </p>
                 </div>
 
@@ -363,7 +363,7 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                     placeholder="e.g. Warehouse Admin"
                     maxLength={255}
                   />
-                  <p className="text-xs text-gray-500 leading-relaxed">
+                  <p className="text-xs text-app-muted leading-relaxed">
                     UI label only (what users see in the app).
                   </p>
                 </div>
@@ -381,19 +381,19 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                     placeholder="e.g. 10"
                     maxLength={6}
                   />
-                  <p className="text-xs text-gray-500 leading-relaxed">
+                  <p className="text-xs text-app-muted leading-relaxed">
                     Higher number = higher priority (e.g. 1, 2, 3… or 10, 20, 30…).
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-xl border border-gray-100 p-4">
+            <div className="rounded-xl border border-app-default p-4">
               <div className="flex items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-gray-700" />
-                  <div className="text-sm font-semibold text-gray-800">Selected Permissions</div>
-                  <span className="text-xs text-gray-500">({selectedIdsSorted.length})</span>
+                  <CheckCircle2 className="h-4 w-4 text-app-muted" />
+                  <div className="text-sm font-semibold text-[var(--color-app-text-primary)]">Selected Permissions</div>
+                  <span className="text-xs text-app-muted">({selectedIdsSorted.length})</span>
                 </div>
 
                 <Link href="/admin/permissions/form" scroll={false}>
@@ -409,7 +409,7 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
               </div>
 
               {selectedIdsSorted.length === 0 ? (
-                <div className="rounded-xl bg-gray-50 border border-gray-100 p-4 text-sm text-gray-500">
+                <div className="rounded-xl bg-app-elevated border border-app-default p-4 text-sm text-app-muted">
                   No permissions selected yet.
                 </div>
               ) : (
@@ -421,34 +421,34 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                     return (
                       <div
                         key={id}
-                        className="group flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 shadow-sm hover:border-gray-300"
+                        className="group flex items-center gap-2 rounded-full border border-app-default bg-app-surface px-3 py-1.5 shadow-theme-xs hover:border-app-strong"
                         title={key}
                       >
-                        <span className="text-xs text-gray-600 flex items-center gap-1">
-                          <span className="inline-flex items-center gap-1 text-gray-700">
+                        <span className="text-xs text-app-muted flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1 text-app-muted">
                             {iconForType(meta?.type)}
                           </span>
-                          <span className="font-medium text-gray-800">{info.subject || key}</span>
+                          <span className="font-medium text-[var(--color-app-text-primary)]">{info.subject || key}</span>
                           {info.action ? (
                             <>
-                              <span className="text-gray-400">:</span>
-                              <span className="text-gray-700">{info.action}</span>
+                              <span className="text-[var(--color-app-text-subtle)]">:</span>
+                              <span className="text-app-muted">{info.action}</span>
                             </>
                           ) : null}
                           {info.scope ? (
                             <>
-                              <span className="text-gray-400">:</span>
-                              <span className="text-gray-700">{info.scope}</span>
+                              <span className="text-[var(--color-app-text-subtle)]">:</span>
+                              <span className="text-app-muted">{info.scope}</span>
                             </>
                           ) : null}
                         </span>
                         <button
                           type="button"
                           onClick={() => removeSelected(id)}
-                          className="ml-1 inline-flex items-center justify-center rounded-full h-6 w-6 hover:bg-gray-100"
+                          className="ml-1 inline-flex items-center justify-center rounded-full h-6 w-6 hover:bg-app-elevated"
                           disabled={isDisabled}
                         >
-                          <X className="h-4 w-4 text-gray-500" />
+                          <X className="h-4 w-4 text-app-muted" />
                         </button>
                       </div>
                     );
@@ -458,17 +458,17 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
             </div>
           </div>
 
-          <div className="mt-4 rounded-2xl border border-gray-100 p-4">
+          <div className="mt-4 rounded-2xl border border-app-default p-4">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-gray-700" />
-                <div className="text-sm font-semibold text-gray-800">Permissions</div>
-                <span className="text-xs text-gray-500">({permissions.length})</span>
+                <Shield className="h-4 w-4 text-app-muted" />
+                <div className="text-sm font-semibold text-[var(--color-app-text-primary)]">Permissions</div>
+                <span className="text-xs text-app-muted">({permissions.length})</span>
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full md:w-auto">
                 <div className="relative w-full sm:w-[360px]">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-app-text-subtle)]">
                     <Search className="h-4 w-4" />
                   </span>
                   <Input
@@ -494,7 +494,7 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                   <Link href="/admin/permissions/form" scroll={false}>
                     <Button
                       type="primary"
-                      className="!rounded-xl !bg-secondary hover:!bg-primary !border-none"
+                      className="!rounded-xl !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)] !border-none"
                       icon={<Plus className="h-4 w-4" />}
                     >
                       Create
@@ -504,7 +504,7 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
               </div>
             </div>
 
-            <div className="mt-3 rounded-2xl border border-gray-100 overflow-hidden">
+            <div className="mt-3 rounded-2xl border border-app-default overflow-hidden">
               {loading ? (
                 <div className="flex items-center justify-center py-10">
                   <Spin />
@@ -514,7 +514,7 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                   <Empty description="No permissions found" />
                 </div>
               ) : (
-                <div className="divide-y divide-gray-100">
+                <div className="divide-y divide-app-border-default">
                   {permissions.map(p => {
                     const selected = selectedIdSet.has(p.id);
                     const keyParts = splitKey(p.permissionKey);
@@ -525,7 +525,7 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                         key={p.id}
                         onClick={() => !isDisabled && togglePermission(p.id)}
                         className={`w-full text-left px-4 py-3 transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${
-                          selected ? 'bg-green-50' : 'bg-white hover:bg-gray-50'
+                          selected ? 'bg-green-50' : 'bg-app-surface hover:bg-app-elevated'
                         } ${isDisabled ? 'opacity-70 cursor-not-allowed' : ''}`}
                         disabled={isDisabled}
                       >
@@ -535,7 +535,7 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                               className={`inline-flex items-center gap-2 rounded-lg px-2.5 py-1 border text-xs ${
                                 selected
                                   ? 'border-green-200 bg-green-100 text-green-800'
-                                  : 'border-gray-200 bg-gray-50 text-gray-700'
+                                  : 'border-app-default bg-app-elevated text-app-muted'
                               }`}
                             >
                               {iconForType(p.type)}
@@ -545,8 +545,8 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                             </span>
 
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="inline-flex items-center gap-2 text-gray-900 font-semibold truncate">
-                                <KeyRound className="h-4 w-4 text-gray-400" />
+                              <span className="inline-flex items-center gap-2 text-[var(--color-app-text-primary)] font-semibold truncate">
+                                <KeyRound className="h-4 w-4 text-[var(--color-app-text-subtle)]" />
                                 <span className="truncate">{p.permissionKey}</span>
                               </span>
                               <div className="hidden md:flex items-center gap-1">
@@ -555,26 +555,26 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                             </div>
                           </div>
 
-                          <div className="mt-1 flex items-center gap-2 text-xs text-gray-500 flex-wrap">
+                          <div className="mt-1 flex items-center gap-2 text-xs text-app-muted flex-wrap">
                             <span className="inline-flex items-center gap-1">
                               {iconForAction(p.action)}
-                              <span className="font-medium text-gray-700">
+                              <span className="font-medium text-app-muted">
                                 {keyParts.action || p.action}
                               </span>
                             </span>
-                            <span className="text-gray-300">•</span>
+                            <span className="text-[var(--color-app-border-strong)]">•</span>
                             <span className="truncate">
-                              <span className="text-gray-500">Subject:</span>{' '}
-                              <span className="text-gray-700 font-medium">
+                              <span className="text-app-muted">Subject:</span>{' '}
+                              <span className="text-app-muted font-medium">
                                 {keyParts.subject || p.subject}
                               </span>
                             </span>
                             {p.scope ? (
                               <>
-                                <span className="text-gray-300">•</span>
+                                <span className="text-[var(--color-app-border-strong)]">•</span>
                                 <span className="inline-flex items-center gap-1">
-                                  <span className="text-gray-500">Scope:</span>
-                                  <span className="text-gray-700 font-medium">{p.scope}</span>
+                                  <span className="text-app-muted">Scope:</span>
+                                  <span className="text-app-muted font-medium">{p.scope}</span>
                                 </span>
                               </>
                             ) : null}
@@ -592,7 +592,7 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                               Selected
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-gray-500 text-xs">
+                            <span className="inline-flex items-center gap-1 text-app-muted text-xs">
                               <Plus className="h-4 w-4" />
                               Select
                             </span>
@@ -611,7 +611,7 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
               <button
                 type="button"
                 onClick={() => setIsEditMode(true)}
-                className="bg-secondary text-white px-4 py-2 rounded hover:bg-primary transition-colors"
+                className="bg-app-primary text-white px-4 py-2 rounded hover:bg-[var(--color-app-secondary)] transition-colors"
               >
                 Edit
               </button>
@@ -620,7 +620,7 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
               <Button
                 type="primary"
                 htmlType="submit"
-                className="!bg-secondary hover:!bg-primary !border-none !shadow-sm px-6 py-2 min-w-32 !rounded-xl"
+                className="!bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)] !border-none !shadow-sm px-6 py-2 min-w-32 !rounded-xl"
                 size="large"
                 disabled={!formik.isValid || formik.isSubmitting}
                 loading={formik.isSubmitting}

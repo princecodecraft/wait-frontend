@@ -19,14 +19,14 @@ const FilterBox = ({
 }: FilterBoxProps) => {
   return (
     <div
-      className="rounded-xl shadow-md bg-white dark:bg-gray-700"
+      className="rounded-xl border border-app-default bg-app-surface shadow-theme-xs"
       style={{
         transition: 'all 0.3s ease-in-out',
       }}
     >
       <div className="flex justify-between items-center cursor-pointer" onClick={toggleFilter}>
         <button
-          className={`bg-secondary text-white border border-primary px-[30px] py-[10px] font-medium rounded-br-[50px] transition-all duration-300 ease-in-out ${
+          className={`rounded-br-[50px] border border-app-primary bg-app-primary px-[30px] py-[10px] font-medium text-white transition-all duration-300 ease-in-out ${
             isFilterOpen ? 'py-[20px]' : ''
           }`}
         >
@@ -42,10 +42,10 @@ const FilterBox = ({
           </div>
         </button>
 
-        <p className="text-secondary hidden md:block">{isFilterOpen ? '' : hint}</p>
+        <p className="hidden text-app-muted md:block">{isFilterOpen ? '' : hint}</p>
 
         <ArrowBigDown
-          className={`text-secondary mr-4 transition-transform duration-300 ease-in-out ${
+          className={`mr-4 text-app-primary transition-transform duration-300 ease-in-out ${
             isFilterOpen ? 'rotate-180' : 'rotate-0'
           }`}
         />

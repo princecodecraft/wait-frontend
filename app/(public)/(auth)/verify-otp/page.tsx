@@ -54,9 +54,9 @@ function VerifyOtpPageContent() {
   }, [otpToken]);
 
   return (
-    <div className="min-h-screen w-full flex bg-white">
+    <div className="flex min-h-screen w-full bg-[var(--color-app-surface-canvas)]">
       {/* Left Panel - Branding & Image */}
-      <div className="hidden lg:flex w-3/5 relative bg-emerald-900 overflow-hidden items-center justify-center">
+      <div className="relative hidden w-3/5 items-center justify-center overflow-hidden bg-[var(--color-app-secondary)] lg:flex">
         <div className="absolute inset-0 z-0">
           <Image
             src="/images/banners/warehouse-b.webp"
@@ -65,7 +65,13 @@ function VerifyOtpPageContent() {
             className="object-fill opacity-40 mix-blend-overlay"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/90 to-teal-900/80" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(135deg, color-mix(in srgb, var(--color-app-secondary) 92%, black), color-mix(in srgb, var(--color-app-primary) 74%, black))',
+            }}
+          />
         </div>
 
         <div className="relative z-10 text-center p-12 max-w-xl">
@@ -81,19 +87,19 @@ function VerifyOtpPageContent() {
           <h1 className="text-4xl font-bold text-white mb-4 tracking-wide leading-tight">
             West Bengal State <br /> Warehousing Corporation
           </h1>
-          <p className="text-emerald-100 text-lg font-light tracking-wider uppercase border-t border-emerald-500/50 pt-4 mt-4 inline-block">
+          <p className="inline-block border-t border-white/30 pt-4 mt-4 text-lg font-light tracking-wider uppercase text-white/90">
             Government of West Bengal Undertaking
           </p>
-          <p className="text-gray-300 mt-8 text-sm leading-relaxed max-w-sm mx-auto">
+          <p className="mt-8 mx-auto max-w-sm text-sm leading-relaxed text-white/75">
             Secure, efficient, and AI-powered warehouse management system for a smarter future.
           </p>
         </div>
       </div>
 
       {/* Right Panel - Verify OTP Form */}
-      <div className="w-full lg:w-2/5 flex flex-col justify-center items-center p-8 md:p-12 relative">
+      <div className="relative flex w-full flex-col items-center justify-center p-8 md:p-12 lg:w-2/5">
         {/* Mobile Header */}
-        <div className="lg:hidden absolute top-0 left-0 w-full p-4 flex items-center justify-center bg-gray-50 border-b border-gray-100">
+        <div className="absolute top-0 left-0 flex w-full items-center justify-center border-b border-app-default bg-app-surface p-4 lg:hidden">
           <Image
             width={40}
             height={40}
@@ -101,20 +107,23 @@ function VerifyOtpPageContent() {
             alt="Logo"
             className="mr-3"
           />
-          <span className="font-bold text-gray-800 text-sm">WBSWC</span>
+          <span className="text-sm font-bold text-[var(--color-app-text-primary)]">WBSWC</span>
         </div>
 
         <div className="w-full max-w-md space-y-8">
           <div className="text-center">
-            <div className="bg-emerald-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl">
+            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-app-elevated text-2xl">
               🔐
             </div>
-            <h2 className="text-3xl font-bold text-gray-900 tracking-tight">
+            <h2 className="text-3xl font-bold tracking-tight text-[var(--color-app-text-primary)]">
               Two-Step Verification
             </h2>
-            <p className="mt-2 text-gray-500 text-sm">
+            <p className="mt-2 text-sm text-app-muted">
               We sent a 6-digit code to{' '}
-              <span className="font-semibold text-gray-800">{maskedEmail || 'your email'}</span>.
+              <span className="font-semibold text-[var(--color-app-text-primary)]">
+                {maskedEmail || 'your email'}
+              </span>
+              .
             </p>
           </div>
 
@@ -131,7 +140,7 @@ function VerifyOtpPageContent() {
                 inputMode="numeric"
                 maxLength={6}
                 placeholder="• • • • • •"
-                className="h-14 text-center text-2xl tracking-[1em] font-bold rounded-lg border-gray-300 hover:border-emerald-500 focus:border-emerald-500 hover:shadow-sm transition-all text-gray-800"
+                className="h-14 rounded-lg border-app-default text-center text-2xl font-bold tracking-[1em] text-[var(--color-app-text-primary)] transition-all hover:!border-[var(--color-app-primary)] hover:shadow-sm focus:!border-[var(--color-app-primary)]"
               />
             </Form.Item>
 
@@ -150,7 +159,7 @@ function VerifyOtpPageContent() {
           <div className="text-center">
             <Link
               href="/login"
-              className="inline-flex items-center text-gray-500 hover:text-emerald-600 text-sm font-medium transition-colors group"
+              className="group inline-flex items-center text-sm font-medium text-app-muted transition-colors hover:text-app-primary"
             >
               <svg
                 className="w-4 h-4 mr-2 transform group-hover:-translate-x-1 transition-transform"
@@ -170,7 +179,7 @@ function VerifyOtpPageContent() {
           </div>
 
           <div className="mt-8 lg:absolute bottom-6 left-0 w-full text-center">
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-[var(--color-app-text-subtle)]">
               © {new Date().getFullYear()} West Bengal State Warehousing Corporation
             </p>
           </div>

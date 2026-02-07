@@ -22,7 +22,7 @@ import { isCanceledError } from '@/lib/error-handler';
 const defaultFilters: CameraFilterValues = {
   search: '',
   deviceType: '',
-  isActive: undefined,
+  isActive: '',
   sortBy: '',
   sortOrder: 'DESC',
   limit: 10,
@@ -44,7 +44,7 @@ const CameraList = () => {
     f.search = searchParams.get('search') || '';
     f.deviceType = searchParams.get('deviceType') || '';
     const isActiveParam = searchParams.get('isActive');
-    f.isActive = isActiveParam === 'true' ? true : isActiveParam === 'false' ? false : undefined;
+    f.isActive = isActiveParam === 'true' ? true : isActiveParam === 'false' ? false : '';
     f.sortBy = searchParams.get('sortBy') || '';
     f.sortOrder = searchParams.get('sortOrder') || 'DESC';
     f.limit = Number(searchParams.get('limit')) || 10;
@@ -57,7 +57,9 @@ const CameraList = () => {
       const sp = new URLSearchParams();
       if (f.search) sp.set('search', f.search);
       if (f.deviceType) sp.set('deviceType', f.deviceType);
-      if (f.isActive !== undefined) sp.set('isActive', f.isActive === true ? 'true' : 'false');
+      if (typeof f.isActive === 'boolean') {
+        sp.set('isActive', f.isActive ? 'true' : 'false');
+      }
       if (f.sortBy) sp.set('sortBy', f.sortBy);
       if (f.sortOrder) sp.set('sortOrder', f.sortOrder);
       if (f.limit !== defaultFilters.limit) sp.set('limit', String(f.limit));
@@ -219,7 +221,7 @@ const CameraList = () => {
         ),
       },
     ],
-    [router],
+    [handleDelete, router],
   );
 
   const safePage = Number(page) || 1;
@@ -238,7 +240,7 @@ const CameraList = () => {
         loading={loading}
       />
       <div className="flex justify-between items-center">
-        <div className="text-sm text-gray-600">
+        <div className="text-sm text-app-muted">
           Showing {start}-{end} of {safeTotal}
         </div>
         <div className="flex gap-2">
@@ -246,7 +248,7 @@ const CameraList = () => {
             icon={<ReloadOutlined />}
             onClick={() => fetchData()}
             disabled={loading}
-            className="!border-gray-300"
+            className="!border-app-default !text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-app-primary"
           >
             Refresh
           </Button>
@@ -254,13 +256,13 @@ const CameraList = () => {
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => router.push('/admin/cameras/form')}
-            className="!bg-secondary hover:!bg-primary !border-none"
+            className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)]"
           >
             Add Device
           </Button>
         </div>
       </div>
-      <div className="bg-white dark:bg-gray-900 rounded-md border border-gray-200 dark:border-gray-800 p-4">
+      <div className="rounded-xl border border-app-default bg-app-surface p-4 shadow-theme-xs">
         {loading ? (
           <div className="flex justify-center py-10">
             <Spin size="large" />

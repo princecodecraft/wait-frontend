@@ -174,7 +174,7 @@ const WarehouseFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading
               type="primary"
               htmlType="submit"
               disabled={loading}
-              className="!bg-secondary hover:!bg-primary !border-none"
+              className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)]"
             >
               Apply
             </Button>

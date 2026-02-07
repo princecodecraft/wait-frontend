@@ -191,7 +191,7 @@ const AppSidebar: React.FC = () => {
 
   const renderMenuItems = (items: NavItem[], level = 0) => (
     <ul
-      className={`flex flex-col gap-1 ${level > 0 ? 'mt-1 ml-4 border-l border-gray-100 dark:border-gray-800' : 'gap-4'}`}
+      className={`flex flex-col gap-1 ${level > 0 ? 'mt-1 ml-4 border-l border-app-default pl-2' : 'gap-4'}`}
     >
       {items
         .filter(nav => canAccess(nav.roles, nav.permission))
@@ -205,12 +205,16 @@ const AppSidebar: React.FC = () => {
                 <div>
                   <button
                     onClick={() => toggleSubmenu(nav.name)}
-                    className={`menu-item group w-full flex items-center gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm transition-colors ${
-                      isOpen ? 'text-brand-500' : 'text-gray-700 dark:text-gray-300'
-                    } hover:bg-gray-100 dark:hover:bg-white/5`}
+                    className={`menu-item group w-full flex items-center gap-3 px-3 py-2 font-medium rounded-xl text-theme-sm transition-all ${
+                      isOpen
+                        ? 'bg-app-elevated text-app-primary'
+                        : 'text-app-muted hover:bg-app-elevated'
+                    }`}
                   >
                     {nav.icon && (
-                      <span className={`${isOpen || active ? 'text-brand-500' : 'text-gray-500'}`}>
+                      <span
+                        className={`${isOpen || active ? 'text-app-primary' : 'text-app-muted'}`}
+                      >
                         {nav.icon}
                       </span>
                     )}
@@ -234,16 +238,14 @@ const AppSidebar: React.FC = () => {
                 nav.path && (
                   <Link
                     href={nav.path}
-                    className={`menu-item group flex items-center gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm transition-colors ${
+                    className={`menu-item group flex items-center gap-3 px-3 py-2 font-medium rounded-xl text-theme-sm transition-all ${
                       active
-                        ? 'bg-brand-50 text-brand-500 dark:bg-brand-500/10 dark:text-brand-400'
-                        : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5'
+                        ? 'bg-app-elevated text-app-primary shadow-theme-xs'
+                        : 'text-app-muted hover:bg-app-elevated'
                     }`}
                   >
                     {nav.icon && (
-                      <span
-                        className={`${active ? 'text-brand-500 dark:text-brand-400' : 'text-gray-500'}`}
-                      >
+                      <span className={`${active ? 'text-app-primary' : 'text-app-muted'}`}>
                         {nav.icon}
                       </span>
                     )}
@@ -266,7 +268,7 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 left-0 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 
+      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 left-0 border-r border-app-default bg-app-surface text-[var(--color-app-text-primary)] h-screen transition-all duration-300 ease-in-out z-50 
         ${isExpanded || isMobileOpen ? 'w-[260px]' : isHovered ? 'w-[260px]' : 'w-[80px]'}
         ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}
         lg:translate-x-0`}
@@ -278,13 +280,13 @@ const AppSidebar: React.FC = () => {
       >
         <Link href="/">
           {isExpanded || isHovered || isMobileOpen ? (
-            <div className="dark:text-gray-300 flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <img src="/images/logo/wb-logo.png" alt="Logo" className="h-6 w-auto" />
               <div>
-                <p className="text-sm font-bold leading-tight uppercase tracking-tight text-gray-800 dark:text-gray-100">
+                <p className="text-sm font-bold leading-tight uppercase tracking-tight text-[var(--color-app-text-primary)]">
                   West Bengal
                 </p>
-                <p className="text-[10px] opacity-70 leading-none text-gray-500 dark:text-gray-400">
+                <p className="text-[10px] opacity-70 leading-none text-app-muted">
                   State Warehousing Corp.
                 </p>
               </div>
@@ -298,7 +300,7 @@ const AppSidebar: React.FC = () => {
       <div className="flex-1 overflow-y-auto custom-scrollbar px-3">
         <div className="mb-4">
           <p
-            className={`px-4 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest transition-all duration-300 ${!isExpanded && !isHovered ? 'text-center px-0 opacity-0 h-0 overflow-hidden' : 'opacity-100'}`}
+            className={`px-4 mb-2 text-[10px] font-bold text-[var(--color-app-text-subtle)] uppercase tracking-widest transition-all duration-300 ${!isExpanded && !isHovered ? 'text-center px-0 opacity-0 h-0 overflow-hidden' : 'opacity-100'}`}
           >
             Main Menu
           </p>
@@ -306,9 +308,9 @@ const AppSidebar: React.FC = () => {
         </div>
 
         {showOthers && (
-          <div className="mt-6 border-t border-gray-100 dark:border-gray-800 pt-6">
+          <div className="mt-6 border-t border-app-default pt-6">
             <p
-              className={`px-4 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest transition-all duration-300 ${!isExpanded && !isHovered ? 'text-center px-0 opacity-0 h-0 overflow-hidden' : 'opacity-100'}`}
+              className={`px-4 mb-2 text-[10px] font-bold text-[var(--color-app-text-subtle)] uppercase tracking-widest transition-all duration-300 ${!isExpanded && !isHovered ? 'text-center px-0 opacity-0 h-0 overflow-hidden' : 'opacity-100'}`}
             >
               Others
             </p>

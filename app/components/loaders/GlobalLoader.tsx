@@ -32,14 +32,14 @@ const GlobalLoader = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-gradient-to-br from-white via-emerald-50 to-white transition-opacity duration-1000 ease-in-out"
+      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-gradient-to-br from-app-surface-default via-app-surface-elevated to-app-surface-default transition-opacity duration-1000 ease-in-out"
       style={{ opacity: loading ? 1 : 0, pointerEvents: loading ? 'auto' : 'none' }}
     >
       {/* Background Pattern */}
       <div className="absolute inset-0 bg-grid-pattern opacity-5 pointer-events-none" />
 
       <div className="relative mb-10 animate-breathe">
-        <div className="bg-white rounded-full p-8 shadow-2xl border border-emerald-100 ring-4 ring-emerald-50/50">
+        <div className="rounded-full border border-app-default bg-app-surface p-8 shadow-theme-lg ring-4 ring-app-surface-elevated">
           <Image
             src="/images/logo/wb-logo.png"
             alt="West Bengal Government Logo"
@@ -52,17 +52,23 @@ const GlobalLoader = () => {
       </div>
 
       <div className="text-center relative z-10">
-        <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-3 tracking-wide drop-shadow-sm">
+        <h1 className="mb-3 text-3xl font-bold tracking-wide text-[var(--color-app-text-primary)] drop-shadow-sm md:text-4xl">
           West Bengal State <br /> Warehousing Corporation
         </h1>
-        <p className="text-emerald-700 font-semibold uppercase tracking-widest text-xs md:text-sm mb-10 border-b border-emerald-200 pb-2 inline-block">
+        <p className="mb-10 inline-block border-b border-app-default pb-2 text-xs font-semibold uppercase tracking-widest text-app-primary md:text-sm">
           Government of West Bengal Undertaking
         </p>
 
-        <div className="relative w-72 h-2 bg-gray-200 rounded-full overflow-hidden mx-auto shadow-inner">
-          <div className="absolute top-0 left-0 h-full bg-gradient-to-r from-emerald-400 to-teal-600 rounded-full animate-loader-progress w-full origin-left shadow-md"></div>
+        <div className="relative mx-auto h-2 w-72 overflow-hidden rounded-full bg-app-elevated shadow-inner">
+          <div
+            className="absolute top-0 left-0 h-full w-full origin-left animate-loader-progress rounded-full shadow-theme-sm"
+            style={{
+              background:
+                'linear-gradient(90deg, var(--color-app-primary) 0%, var(--color-app-secondary) 100%)',
+            }}
+          />
         </div>
-        <p className="mt-4 text-xs font-medium text-gray-500 animate-pulse tracking-wider">
+        <p className="mt-4 animate-pulse text-xs font-medium tracking-wider text-app-muted">
           LOADING APPLICATION...
         </p>
       </div>
@@ -70,8 +76,8 @@ const GlobalLoader = () => {
       <style jsx>{`
         .bg-grid-pattern {
           background-image:
-            linear-gradient(#10b981 1px, transparent 1px),
-            linear-gradient(90deg, #10b981 1px, transparent 1px);
+            linear-gradient(var(--color-app-primary) 1px, transparent 1px),
+            linear-gradient(90deg, var(--color-app-primary) 1px, transparent 1px);
           background-size: 24px 24px;
         }
         @keyframes loader-progress {

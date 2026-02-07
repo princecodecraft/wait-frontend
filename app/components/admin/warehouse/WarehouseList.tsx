@@ -208,7 +208,7 @@ const WarehouseList = () => {
         loading={loading}
       />
       <div className="flex justify-between items-center">
-        <div className="text-sm text-gray-600">
+        <div className="text-sm text-app-muted">
           Showing {(result.page - 1) * result.limit + 1}-
           {Math.min(result.page * result.limit, result.total)} of {result.total}
         </div>
@@ -217,7 +217,7 @@ const WarehouseList = () => {
             icon={<ReloadOutlined />}
             onClick={() => fetchData()}
             disabled={loading}
-            className="!border-gray-300"
+            className="!border-app-default !text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-app-primary"
           >
             Refresh
           </Button>
@@ -225,13 +225,13 @@ const WarehouseList = () => {
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => router.push('/admin/warehouse/form')}
-            className="!bg-secondary hover:!bg-primary !border-none"
+            className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)]"
           >
             Add Warehouse
           </Button>
         </div>
       </div>
-      <div className="bg-white rounded-md p-3 border border-gray-200">
+      <div className="rounded-xl border border-app-default bg-app-surface p-3 shadow-theme-xs">
         <Spin spinning={loading}>
           <Table
             columns={columns as any}

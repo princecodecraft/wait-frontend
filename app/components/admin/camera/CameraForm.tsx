@@ -180,7 +180,7 @@ const CameraForm = ({ mode, device }: Props) => {
   const isManual = cameraMode === 'manual';
 
   return (
-    <div className="p-6 border rounded bg-white">
+    <div className="rounded-xl border border-app-default bg-app-surface p-6 shadow-theme-xs">
       <FormikProvider value={formik}>
         <Form className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <SelectInput
@@ -230,6 +230,7 @@ const CameraForm = ({ mode, device }: Props) => {
                   setCameraMode('nvr');
                   setIsNvrModalOpen(true);
                 }}
+                className="!border-app-default !text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-app-primary"
               >
                 Fetch Cameras from NVR
               </Button>
@@ -258,6 +259,7 @@ const CameraForm = ({ mode, device }: Props) => {
               htmlType="submit"
               loading={formik.isSubmitting}
               disabled={!formik.isValid}
+              className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)]"
             >
               {mode === 'create' ? 'Create Device' : 'Save Changes'}
             </Button>

@@ -1,9 +1,34 @@
 'use client';
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { Table, Button, Space, Tag, Input, Card, Spin, Pagination } from 'antd';
 import { EyeOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Search, Filter } from 'lucide-react';
+
+const MOCK_OPERATIONS_DATA = [
+  {
+    key: '1',
+    visitId: 'V-4491',
+    vehNo: 'WB 23 A 1234',
+    type: 'Unloading',
+    commodity: 'Rice',
+    qty: '450 Bags',
+    supervisor: 'Amit Das',
+    status: 'In-Progress',
+    time: '2026-02-05 10:45',
+  },
+  {
+    key: '2',
+    visitId: 'V-4492',
+    vehNo: 'BR 01 B 5678',
+    type: 'Loading',
+    commodity: 'Wheat',
+    qty: '22.5 MT',
+    supervisor: 'S. K. Paul',
+    status: 'Completed',
+    time: '2026-02-05 11:30',
+  },
+];
 
 const OperationsLogList = () => {
   const router = useRouter();
@@ -14,33 +39,6 @@ const OperationsLogList = () => {
   const [searchText, setSearchText] = useState(searchParams.get('search') || '');
   const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
   const [limit] = useState(10);
-
-  const allData = [
-    {
-      key: '1',
-      visitId: 'V-4491',
-      vehNo: 'WB 23 A 1234',
-      type: 'Unloading',
-      commodity: 'Rice',
-      qty: '450 Bags',
-      supervisor: 'Amit Das',
-      status: 'In-Progress',
-      time: '2026-02-05 10:45',
-    },
-    {
-      key: '2',
-      visitId: 'V-4492',
-      vehNo: 'BR 01 B 5678',
-      type: 'Loading',
-      commodity: 'Wheat',
-      qty: '22.5 MT',
-      supervisor: 'S. K. Paul',
-      status: 'Completed',
-      time: '2026-02-05 11:30',
-    },
-  ];
-
-  const [displayData, setDisplayData] = useState(allData);
 
   const syncQuery = useCallback(
     (nextSearch: string, nextPage: number) => {
@@ -53,23 +51,22 @@ const OperationsLogList = () => {
     [router, pathname],
   );
 
-  const fetchData = useCallback(() => {
+  const runRefresh = useCallback(() => {
     setLoading(true);
     setTimeout(() => {
-      const filtered = allData.filter(
-        item =>
-          item.visitId.toLowerCase().includes(searchText.toLowerCase()) ||
-          item.vehNo.toLowerCase().includes(searchText.toLowerCase()) ||
-          item.commodity.toLowerCase().includes(searchText.toLowerCase()),
-      );
-      setDisplayData(filtered);
       setLoading(false);
-    }, 500);
-  }, [searchText]);
+    }, 350);
+  }, []);
 
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  const displayData = useMemo(() => {
+    const term = searchText.toLowerCase();
+    return MOCK_OPERATIONS_DATA.filter(
+      item =>
+        item.visitId.toLowerCase().includes(term) ||
+        item.vehNo.toLowerCase().includes(term) ||
+        item.commodity.toLowerCase().includes(term),
+    );
+  }, [searchText]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -90,7 +87,7 @@ const OperationsLogList = () => {
         dataIndex: 'visitId',
         key: 'visitId',
         render: (text: string) => (
-          <span className="font-bold text-brand-600 font-mono">{text}</span>
+          <span className="font-mono font-bold text-app-primary">{text}</span>
         ),
       },
       {
@@ -151,9 +148,9 @@ const OperationsLogList = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="relative w-full sm:w-96">
           <Input
-            prefix={<Search className="w-4 h-4 text-gray-400 mr-2" />}
+            prefix={<Search className="mr-2 h-4 w-4 text-[var(--color-app-text-subtle)]" />}
             placeholder="Search by ID, Vehicle, or Commodity..."
-            className="rounded-xl h-11 shadow-sm border-gray-200"
+            className="h-11 rounded-xl border-app-default shadow-theme-xs"
             value={searchText}
             onChange={handleSearchChange}
             allowClear
@@ -162,20 +159,20 @@ const OperationsLogList = () => {
         <div className="flex gap-3 w-full sm:w-auto">
           <Button
             icon={<ReloadOutlined className={loading ? 'animate-spin' : ''} />}
-            onClick={fetchData}
+            onClick={runRefresh}
             disabled={loading}
-            className="h-11 px-4 rounded-xl border-gray-200"
+            className="h-11 rounded-xl border-app-default px-4"
           />
           <Button
             icon={<Filter className="w-4 h-4" />}
-            className="h-11 px-6 rounded-xl border-gray-200"
+            className="h-11 rounded-xl border-app-default px-6"
           >
             Filters
           </Button>
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            className="h-11 px-6 rounded-xl bg-secondary hover:!bg-primary border-none shadow-md flex items-center gap-2 font-semibold"
+            className="flex h-11 items-center gap-2 rounded-xl border-none bg-app-primary px-6 font-semibold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
             onClick={() => router.push('/admin/inventory-logs/loading-unloading/form')}
           >
             Record Operation
@@ -184,7 +181,7 @@ const OperationsLogList = () => {
       </div>
 
       <Card
-        className="shadow-lg border-none rounded-2xl overflow-hidden bg-white dark:bg-gray-900"
+        className="overflow-hidden rounded-2xl border-none bg-app-surface shadow-theme-lg"
         styles={{ body: { padding: 0 } }}
       >
         <Spin spinning={loading} tip="Fetching operations...">
@@ -194,11 +191,11 @@ const OperationsLogList = () => {
             pagination={false}
             scroll={{ x: 'max-content' }}
             className="custom-table"
-            rowClassName={() => 'hover:bg-gray-50/50 transition-colors'}
+            rowClassName={() => 'transition-colors hover:bg-app-elevated'}
           />
         </Spin>
-        <div className="flex justify-between items-center p-6 border-t border-gray-50 dark:border-gray-800">
-          <span className="text-sm text-gray-500">Showing {displayData.length} records</span>
+        <div className="flex items-center justify-between border-t border-app-default p-6">
+          <span className="text-sm text-app-muted">Showing {displayData.length} records</span>
           <Pagination
             current={page}
             pageSize={limit}
