@@ -16,7 +16,7 @@ const OperationsPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
+    <div className="min-h-screen">
       <PageBreadCrumb
         pageTitle="Loading / Unloading"
         breadcrumbs={[

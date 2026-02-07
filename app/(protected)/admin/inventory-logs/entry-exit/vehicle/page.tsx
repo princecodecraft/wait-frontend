@@ -5,7 +5,7 @@ import VehicleLogList from '@/components/admin/inventory/VehicleLogList';
 
 const VehicleListingPage = () => {
   return (
-    <div className="min-h-screen bg-gray-50/50">
+    <div className="min-h-screen">
       <PageBreadCrumb
         isTablePage
         pageTitle="Vehicle Logs"

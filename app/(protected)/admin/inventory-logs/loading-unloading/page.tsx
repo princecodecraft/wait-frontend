@@ -5,7 +5,7 @@ import OperationsLogList from '@/components/admin/inventory/OperationsLogList';
 
 const OperationsListingPage = () => {
   return (
-    <div className="min-h-screen bg-gray-50/50">
+    <div className="min-h-screen">
       <PageBreadCrumb
         isTablePage
         pageTitle="Operation Logs"

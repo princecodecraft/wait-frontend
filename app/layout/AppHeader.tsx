@@ -10,7 +10,7 @@ import React, { useState, useEffect, useRef } from 'react';
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
 
-  const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
+  const { isExpanded, isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
 
   const handleToggle = () => {
     if (window.innerWidth >= 1024) {
@@ -48,6 +48,8 @@ const AppHeader: React.FC = () => {
             className="z-99999 h-10 w-10 items-center justify-center rounded-xl border border-app-default text-app-muted transition-colors hover:bg-app-elevated lg:flex lg:h-11 lg:w-11"
             onClick={handleToggle}
             aria-label="Toggle Sidebar"
+            aria-controls="app-sidebar"
+            aria-expanded={isMobileOpen || isExpanded}
           >
             {isMobileOpen ? (
               <svg

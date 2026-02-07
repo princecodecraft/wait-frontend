@@ -186,7 +186,7 @@ const InventoryLogsSummaryPage = () => {
   );
 
   return (
-    <div className="min-h-screen space-y-6 bg-gray-50/50 p-4 lg:p-6 dark:bg-black/5">
+    <div className="min-h-screen space-y-6 p-4 lg:p-6">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <Title

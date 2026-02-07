@@ -287,7 +287,7 @@ export default function AdminPage() {
   }, []);
 
   return (
-    <div className="w-full space-y-4 rounded-2xl border border-app-default bg-[var(--color-app-surface-canvas)] p-3 text-[var(--color-app-text-primary)] sm:space-y-6 sm:p-5">
+    <div className="w-full space-y-4 text-[var(--color-app-text-primary)] sm:space-y-6">
       <h2 className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">Video.js HLS Test</h2>
 
       <div className="flex flex-col gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 shadow-theme-xs sm:flex-row sm:items-center sm:justify-between">

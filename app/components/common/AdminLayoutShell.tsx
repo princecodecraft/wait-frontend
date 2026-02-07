@@ -25,7 +25,9 @@ export default function AdminLayoutShell({ children }: { children: React.ReactNo
       <Backdrop />
 
       {/* Main Content Area */}
-      <div className={`flex-1 transition-all  duration-300 ease-in-out ${mainContentMargin}`}>
+      <div
+        className={`flex-1 min-h-screen bg-app-surface transition-all duration-300 ease-in-out ${mainContentMargin}`}
+      >
         {/* Header */}
         <AppHeader />
         {/* Page Content */}

@@ -15,6 +15,8 @@ type SidebarContextType = {
 };
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
+const SIDEBAR_EXPANDED_STORAGE_KEY = 'wait.sidebar.expanded';
+const MOBILE_BREAKPOINT_PX = 1024;
 
 export const useSidebar = () => {
   const context = useContext(SidebarContext);
@@ -25,7 +27,11 @@ export const useSidebar = () => {
 };
 
 export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    const saved = window.localStorage.getItem(SIDEBAR_EXPANDED_STORAGE_KEY);
+    return saved === null ? true : saved === '1';
+  });
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -33,11 +39,17 @@ export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
 
   useEffect(() => {
+    window.localStorage.setItem(SIDEBAR_EXPANDED_STORAGE_KEY, isExpanded ? '1' : '0');
+  }, [isExpanded]);
+
+  useEffect(() => {
     const handleResize = () => {
-      const mobile = window.innerWidth < 768;
+      const mobile = window.innerWidth < MOBILE_BREAKPOINT_PX;
       setIsMobile(mobile);
       if (!mobile) {
         setIsMobileOpen(false);
+      } else {
+        setIsHovered(false);
       }
     };
 
