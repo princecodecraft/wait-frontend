@@ -4,7 +4,7 @@ import VehicleForm from '@/components/admin/vehicle/VehicleForm';
 
 const VehicleCreateFormPage = () => {
   return (
-    <div className="p-6">
+    <>
       <PageBreadCrumb
         pageTitle="Add Vehicle"
         breadcrumbs={[
@@ -12,8 +12,10 @@ const VehicleCreateFormPage = () => {
           { label: 'Vehicles', href: '/admin/vehicles' },
         ]}
       />
-      <VehicleForm mode="create" />
-    </div>
+      <div className="w-full">
+        <VehicleForm mode="create" />
+      </div>
+    </>
   );
 };
 

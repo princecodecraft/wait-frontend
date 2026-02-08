@@ -361,7 +361,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
   }, [formik.values.maximumCapacity, formik.values.currentCapacity]);
 
   return (
-    <div className="my-2 min-h-full w-full rounded-xl border border-app-default bg-app-surface px-4 py-2 shadow-theme-xs">
+    <div className="app-form-surface min-h-full">
       <FormikProvider value={formik}>
         <Form>
           <div className="space-y-8">
@@ -659,12 +659,12 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
             disabled={isDisabled}
           /> */}
 
-          <div className="flex justify-end my-4">
+          <div className="app-form-actions">
             {mode === 'update' && !isEditMode && (
               <button
                 type="button"
                 onClick={() => setIsEditMode(true)}
-                className="mb-4 rounded bg-app-primary px-4 py-2 text-white transition-colors hover:bg-[var(--color-app-secondary)]"
+                className="rounded bg-app-primary px-4 py-2 text-white transition-colors hover:bg-[var(--color-app-secondary)]"
               >
                 Edit
               </button>

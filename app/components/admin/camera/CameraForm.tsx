@@ -180,7 +180,7 @@ const CameraForm = ({ mode, device }: Props) => {
   const isManual = cameraMode === 'manual';
 
   return (
-    <div className="rounded-xl border border-app-default bg-app-surface p-6 shadow-theme-xs">
+    <div className="app-form-surface">
       <FormikProvider value={formik}>
         <Form className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <SelectInput

@@ -62,7 +62,7 @@ const RowActionsMenu = ({ entityLabel, onView, onEdit, onDelete }: RowActionsMen
       trigger={['click']}
       placement="bottomRight"
       menu={{ items, onClick: handleMenuClick }}
-      overlayClassName="row-actions-menu"
+      classNames={{ root: 'row-actions-menu' }}
     >
       <Button
         icon={<EllipsisOutlined />}

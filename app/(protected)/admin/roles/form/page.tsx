@@ -12,7 +12,7 @@ export default function RoleCreatePage() {
           { label: 'Roles', href: '/admin/roles' },
         ]}
       />
-      <div className="w-full bg-gray-100 rounded-xl p-4">
+      <div className="w-full">
         <RoleForm mode="create" />
       </div>
     </>

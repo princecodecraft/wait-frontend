@@ -61,7 +61,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { Spin, Tag, Card, Descriptions, Input, Button, Divider } from 'antd';
+import { Spin, Card, Descriptions, Input, Button, Divider } from 'antd';
 import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 import { CameraDeviceService } from '@/services/cameras/camera.service';
 import { CameraDevice } from '@/types/camera.types';
@@ -150,71 +150,104 @@ const CameraDetailsPage = () => {
         ]}
       />
 
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-500">
-            {device.deviceCode} • {device.deviceType}
-          </p>
-        </div>
-        <Tag color={device.isActive ? 'green' : 'red'}>
-          {device.isActive ? 'Active' : 'Inactive'}
-        </Tag>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card title="Camera Preview">
-          <div className="h-[220px] bg-black rounded overflow-hidden">
-            <HlsPlayer src={StreamingService.getHlsUrl(device.deviceName)} />
-          </div>
-        </Card>
-
-        <Card title="Camera Info">
-          <Descriptions column={1} size="small">
-            <Descriptions.Item label="Location">{device.location || '-'}</Descriptions.Item>
-            <Descriptions.Item label="Firmware">{device.firmwareVersion || '-'}</Descriptions.Item>
-            <Descriptions.Item label="IP Address">{device.ipAddress || '-'}</Descriptions.Item>
-            <Descriptions.Item label="Warehouse ID">{device.warehouseId ?? '-'}</Descriptions.Item>
-          </Descriptions>
-        </Card>
-      </div>
-
-      <Divider />
-
-      <Card title="Update Camera">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input
-            placeholder="Location"
-            value={form.location}
-            onChange={e => setForm({ ...form, location: e.target.value })}
-          />
-
-          <Input
-            placeholder="Firmware Version"
-            value={form.firmwareVersion}
-            onChange={e => setForm({ ...form, firmwareVersion: e.target.value })}
-          />
-
-          <Input
-            placeholder="IP Address"
-            value={form.ipAddress}
-            onChange={e => setForm({ ...form, ipAddress: e.target.value })}
-          />
-
-          <Input.TextArea
-            rows={4}
-            placeholder="Description"
-            value={form.description}
-            onChange={e => setForm({ ...form, description: e.target.value })}
-            className="md:col-span-2"
-          />
-
-          <div className="md:col-span-2 flex justify-end">
-            <Button type="primary" loading={saving} onClick={handleUpdate}>
-              Update Camera
-            </Button>
+      <div className="w-full space-y-4">
+        <div className="rounded-xl border border-app-default bg-app-surface px-4 py-3 shadow-theme-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-sm">
+              <span className="font-semibold text-[var(--color-app-text-primary)]">
+                {device.deviceCode}
+              </span>
+              <span className="text-[var(--color-app-text-subtle)]">•</span>
+              <span className="capitalize text-app-muted">{device.deviceType}</span>
+            </div>
+            <span
+              className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                device.isActive
+                  ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
+                  : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
+              }`}
+            >
+              {device.isActive ? 'Active' : 'Inactive'}
+            </span>
           </div>
         </div>
-      </Card>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Card
+            title="Camera Preview"
+            className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs"
+          >
+            <div className="h-[220px] overflow-hidden rounded bg-black">
+              <HlsPlayer src={StreamingService.getHlsUrl(device.deviceName)} />
+            </div>
+          </Card>
+
+          <Card
+            title="Camera Info"
+            className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs"
+          >
+            <Descriptions column={1} size="small">
+              <Descriptions.Item label="Location">{device.location || '-'}</Descriptions.Item>
+              <Descriptions.Item label="Firmware">
+                {device.firmwareVersion || '-'}
+              </Descriptions.Item>
+              <Descriptions.Item label="IP Address">{device.ipAddress || '-'}</Descriptions.Item>
+              <Descriptions.Item label="Warehouse ID">
+                {device.warehouseId ?? '-'}
+              </Descriptions.Item>
+            </Descriptions>
+          </Card>
+        </div>
+
+        <Divider className="my-2 border-app-default" />
+
+        <Card
+          title="Update Camera"
+          className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs"
+        >
+          <div className="app-form-grid-2">
+            <Input
+              placeholder="Location"
+              value={form.location}
+              onChange={e => setForm({ ...form, location: e.target.value })}
+              className="!rounded-xl !border-app-default !bg-app-surface !text-[var(--color-app-text-primary)] placeholder:!text-[var(--color-app-text-subtle)]"
+            />
+
+            <Input
+              placeholder="Firmware Version"
+              value={form.firmwareVersion}
+              onChange={e => setForm({ ...form, firmwareVersion: e.target.value })}
+              className="!rounded-xl !border-app-default !bg-app-surface !text-[var(--color-app-text-primary)] placeholder:!text-[var(--color-app-text-subtle)]"
+            />
+
+            <Input
+              placeholder="IP Address"
+              value={form.ipAddress}
+              onChange={e => setForm({ ...form, ipAddress: e.target.value })}
+              className="!rounded-xl !border-app-default !bg-app-surface !text-[var(--color-app-text-primary)] placeholder:!text-[var(--color-app-text-subtle)]"
+            />
+
+            <Input.TextArea
+              rows={4}
+              placeholder="Description"
+              value={form.description}
+              onChange={e => setForm({ ...form, description: e.target.value })}
+              className="!rounded-xl !border-app-default !bg-app-surface !text-[var(--color-app-text-primary)] placeholder:!text-[var(--color-app-text-subtle)] md:col-span-2"
+            />
+
+            <div className="app-form-actions md:col-span-2">
+              <Button
+                type="primary"
+                loading={saving}
+                onClick={handleUpdate}
+                className="!border-none !bg-[var(--color-app-primary)] px-6 hover:!bg-[var(--color-app-secondary)]"
+              >
+                Update Camera
+              </Button>
+            </div>
+          </div>
+        </Card>
+      </div>
 
       {/* NVR MODAL */}
       <NvrConnectModal

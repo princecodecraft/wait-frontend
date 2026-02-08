@@ -33,6 +33,9 @@ const SelectInput = ({
 }: SelectInputProps) => {
   const [field, meta] = useField(name);
   const { setFieldValue } = useFormikContext();
+  const selectorClasses = isMulti
+    ? '[&_.ant-select-selector]:!rounded-xl [&_.ant-select-selector]:!border-app-default [&_.ant-select-selector]:!bg-app-surface hover:[&_.ant-select-selector]:!border-[var(--color-app-border-strong)] [&_.ant-select-selection-placeholder]:!text-[var(--color-app-text-subtle)] [&_.ant-select-selection-item]:!text-[var(--color-app-text-primary)]'
+    : '[&_.ant-select-selector]:!h-11 [&_.ant-select-selector]:!rounded-xl [&_.ant-select-selector]:!border-app-default [&_.ant-select-selector]:!bg-app-surface hover:[&_.ant-select-selector]:!border-[var(--color-app-border-strong)] [&_.ant-select-selection-item]:!leading-[2.5rem] [&_.ant-select-selection-item]:!text-[var(--color-app-text-primary)] [&_.ant-select-selection-placeholder]:!leading-[2.5rem] [&_.ant-select-selection-placeholder]:!text-[var(--color-app-text-subtle)]';
   const normalizedOptions = options.map((option, index) => ({
     ...option,
     key: `${name}-${String(option.value)}-${index}`,
@@ -49,7 +52,7 @@ const SelectInput = ({
         options={normalizedOptions}
         disabled={disabled}
         placeholder={placeholder}
-        className="w-full"
+        className={`w-full ${selectorClasses}`}
         size="large"
         showSearch={searchEnabled}
         mode={isMulti ? 'multiple' : undefined}

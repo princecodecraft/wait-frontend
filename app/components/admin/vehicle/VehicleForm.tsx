@@ -134,7 +134,7 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto pb-10">
+    <div className="w-full pb-10">
       <Card
         className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-md"
         title={

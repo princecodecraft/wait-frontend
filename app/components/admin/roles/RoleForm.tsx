@@ -326,14 +326,16 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
   const isDisabled = mode === 'update' && !isEditMode;
 
   return (
-    <div className="my-2 min-h-full w-full rounded-2xl border border-app-default bg-app-surface px-4 py-4 shadow-theme-xs sm:px-6">
+    <div className="app-form-surface min-h-full">
       <FormikProvider value={formik}>
         <Form>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="rounded-xl border border-app-default p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Layers className="h-4 w-4 text-app-muted" />
-                <div className="text-sm font-semibold text-[var(--color-app-text-primary)]">Role Details</div>
+                <div className="text-sm font-semibold text-[var(--color-app-text-primary)]">
+                  Role Details
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -392,7 +394,9 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
               <div className="flex items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-app-muted" />
-                  <div className="text-sm font-semibold text-[var(--color-app-text-primary)]">Selected Permissions</div>
+                  <div className="text-sm font-semibold text-[var(--color-app-text-primary)]">
+                    Selected Permissions
+                  </div>
                   <span className="text-xs text-app-muted">({selectedIdsSorted.length})</span>
                 </div>
 
@@ -428,7 +432,9 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
                           <span className="inline-flex items-center gap-1 text-app-muted">
                             {iconForType(meta?.type)}
                           </span>
-                          <span className="font-medium text-[var(--color-app-text-primary)]">{info.subject || key}</span>
+                          <span className="font-medium text-[var(--color-app-text-primary)]">
+                            {info.subject || key}
+                          </span>
                           {info.action ? (
                             <>
                               <span className="text-[var(--color-app-text-subtle)]">:</span>
@@ -462,7 +468,9 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Shield className="h-4 w-4 text-app-muted" />
-                <div className="text-sm font-semibold text-[var(--color-app-text-primary)]">Permissions</div>
+                <div className="text-sm font-semibold text-[var(--color-app-text-primary)]">
+                  Permissions
+                </div>
                 <span className="text-xs text-app-muted">({permissions.length})</span>
               </div>
 
@@ -606,7 +614,7 @@ const RoleForm = ({ mode, role }: RoleFormProps) => {
             </div>
           </div>
 
-          <div className="flex justify-end mt-4 gap-3">
+          <div className="app-form-actions mt-4 gap-3">
             {mode === 'update' && !isEditMode && (
               <button
                 type="button"

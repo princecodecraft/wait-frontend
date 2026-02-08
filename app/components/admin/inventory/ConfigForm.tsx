@@ -25,6 +25,12 @@ export const ConfigForm: React.FC<ConfigFormProps> = ({
   submitButtonProps = {},
   extra,
 }) => {
+  const { className: submitButtonClassName, ...restSubmitButtonProps } = submitButtonProps;
+  const isDangerButton = Boolean(restSubmitButtonProps?.danger);
+  const submitButtonBaseClass = isDangerButton
+    ? '!border-none !bg-[var(--color-app-status-danger)] px-8 hover:!bg-[#b91c1c]'
+    : '!border-none !bg-[var(--color-app-primary)] px-8 hover:!bg-[var(--color-app-secondary)]';
+
   const renderField = (field: FormFieldConfig) => {
     const commonProps = {
       placeholder: field.placeholder,
@@ -62,7 +68,11 @@ export const ConfigForm: React.FC<ConfigFormProps> = ({
         );
       case 'readonly':
         return (
-          <Input {...commonProps} disabled className="bg-gray-50 border-none dark:bg-gray-800/50" />
+          <Input
+            {...commonProps}
+            disabled
+            className="!border-app-default !bg-app-elevated !text-app-muted"
+          />
         );
       case 'date-range':
         // Note: For simplicity, ignoring RangePicker specialized props for now
@@ -73,7 +83,13 @@ export const ConfigForm: React.FC<ConfigFormProps> = ({
   };
 
   return (
-    <Form form={form} layout="vertical" onFinish={onFinish} initialValues={initialValues}>
+    <Form
+      form={form}
+      layout="vertical"
+      onFinish={onFinish}
+      initialValues={initialValues}
+      className="[&_.ant-form-item-label>label]:!text-[var(--color-app-text-primary)] [&_.ant-form-item-label>label]:!font-medium"
+    >
       <Row gutter={20}>
         {config.map(field => (
           <Col key={field.name} {...(field.colSpan || { xs: 24 })}>
@@ -89,9 +105,15 @@ export const ConfigForm: React.FC<ConfigFormProps> = ({
           </Col>
         ))}
       </Row>
-      <div className="flex items-center justify-between mt-4">
+      <div className="app-form-actions">
         {extra}
-        <Button type="primary" htmlType="submit" size="large" {...submitButtonProps}>
+        <Button
+          type="primary"
+          htmlType="submit"
+          size="large"
+          className={`${submitButtonBaseClass} ${submitButtonClassName || ''}`}
+          {...restSubmitButtonProps}
+        >
           {submitButtonText}
         </Button>
       </div>

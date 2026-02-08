@@ -160,6 +160,30 @@
   border-color: var(--color-app-border-strong);
 }
 
+@utility app-form-page-shell {
+  @apply w-full rounded-2xl border border-app-default bg-app-elevated p-4 sm:p-5;
+}
+
+@utility app-form-surface {
+  @apply w-full rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-6;
+}
+
+@utility app-form-grid-2 {
+  @apply grid grid-cols-1 gap-4 md:grid-cols-2;
+}
+
+@utility app-form-grid-3 {
+  @apply grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3;
+}
+
+@utility app-form-grid-4 {
+  @apply grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4;
+}
+
+@utility app-form-actions {
+  @apply mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-app-default pt-4;
+}
+
 @utility no-scrollbar {
   /* Chrome, Safari and Opera */
   &::-webkit-scrollbar {

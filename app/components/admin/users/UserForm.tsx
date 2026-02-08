@@ -166,9 +166,9 @@ const UserForm = ({ mode, user }: Props) => {
   }, [allowedPermissionIds]);
 
   return (
-    <div className="bg-white rounded-xl p-6 border border-gray-200">
+    <div className="app-form-surface">
       <FormikProvider value={formik}>
-        <Form className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Form className="app-form-grid-2">
           <TextInput name="fullName" label="Full Name" disabled={isView} />
           <TextInput name="email" label="Email" disabled={isView} />
           <TextInput name="username" label="Username" disabled={mode !== 'create'} />
@@ -207,8 +207,14 @@ const UserForm = ({ mode, user }: Props) => {
           />
 
           {mode !== 'view' && (
-            <div className="md:col-span-2 flex justify-end pt-4">
-              <Button type="primary" htmlType="submit" loading={formik.isSubmitting}>
+            <div className="app-form-actions md:col-span-2">
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={formik.isSubmitting}
+                size="large"
+                className="!border-none !bg-[var(--color-app-primary)] px-6 hover:!bg-[var(--color-app-secondary)]"
+              >
                 {mode === 'create' ? 'Create User' : 'Update User'}
               </Button>
             </div>
