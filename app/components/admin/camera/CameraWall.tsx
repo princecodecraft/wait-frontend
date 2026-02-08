@@ -54,9 +54,9 @@ export default function CameraWall({ cameras }: CameraWallProps) {
     <div className="w-full rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
       <div className="mb-5 flex flex-col gap-4 border-b border-app-default pb-4 md:flex-row md:items-end md:justify-between">
         <div className="space-y-1">
-          <h3 className="text-lg font-semibold text-[var(--color-app-text-primary)] md:text-xl">
+          <h2 className="text-lg font-semibold text-[var(--color-app-text-primary)] md:text-xl">
             Live Camera Monitoring
-          </h3>
+          </h2>
           <p className="text-theme-xs text-app-muted md:text-sm">Real-time feeds from warehouses</p>
         </div>
 
@@ -70,10 +70,13 @@ export default function CameraWall({ cameras }: CameraWallProps) {
               {[2, 3, 4].map(size => (
                 <button
                   key={size}
+                  type="button"
                   onClick={() => setGridView(size as 2 | 3 | 4)}
+                  aria-pressed={gridView === size}
+                  aria-label={`Switch camera grid to ${size} by ${size}`}
                   className={`
                 flex-1 sm:flex-none
-                px-4 py-2 text-sm font-medium transition
+                px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)] focus-visible:ring-offset-1
                 ${
                   gridView === size
                     ? 'bg-app-primary text-[var(--color-app-text-inverse)]'
@@ -120,10 +123,17 @@ export default function CameraWall({ cameras }: CameraWallProps) {
           const isLive = mounted && isOnline && camera.videoURL;
 
           return (
-            <div
+            <button
               key={camera.id}
+              type="button"
               onClick={() => isLive && openModal(camera)}
-              className="group relative cursor-pointer overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs transition-all hover:-translate-y-0.5 hover:shadow-theme-md"
+              disabled={!isLive}
+              aria-label={`Open ${camera.camera} stream for ${camera.warehouse}`}
+              className={`group relative overflow-hidden rounded-2xl border border-app-default bg-app-surface text-left shadow-theme-xs transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)] focus-visible:ring-offset-2 ${
+                isLive
+                  ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-theme-md'
+                  : 'cursor-not-allowed opacity-95'
+              }`}
             >
               <div className="relative aspect-video bg-black">
                 {mounted && isLive && <HlsPlayer src={camera.videoURL!} />}
@@ -161,7 +171,7 @@ export default function CameraWall({ cameras }: CameraWallProps) {
                   {camera.warehouse}
                 </span>
               </div>
-            </div>
+            </button>
           );
         })}
         {dummyCameras.map((_, idx) => (
@@ -202,7 +212,9 @@ export default function CameraWall({ cameras }: CameraWallProps) {
               </div>
 
               <button
+                type="button"
                 onClick={closeModal}
+                aria-label="Close camera preview modal"
                 className="text-[var(--color-app-text-subtle)] transition-colors hover:text-[var(--color-app-text-primary)]"
               >
                 ✕

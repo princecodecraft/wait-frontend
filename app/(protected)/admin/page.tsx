@@ -145,7 +145,11 @@ const ValueTile = ({
 const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
   <section className="border-b border-app-default p-4 last:border-b-0 sm:p-5">
     <div className="mb-2">
-      <DatePicker placeholder={rangeLabel} className="w-full rounded-lg sm:w-56" />
+      <DatePicker
+        placeholder={rangeLabel}
+        aria-label={`${rangeLabel} operational snapshot range`}
+        className="w-full rounded-lg sm:w-56"
+      />
     </div>
 
     <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
@@ -241,12 +245,14 @@ export default function AdminPage() {
     }
 
     const computedStyles = getComputedStyle(document.documentElement);
-    const brandPrimary = computedStyles.getPropertyValue('--color-app-primary').trim() || '#2f7d67';
-    const brandAccent = computedStyles.getPropertyValue('--color-app-accent').trim() || '#2563eb';
-    const textSubtle =
-      computedStyles.getPropertyValue('--color-app-text-subtle').trim() || '#64748b';
-    const borderDefault =
-      computedStyles.getPropertyValue('--color-app-border-default').trim() || '#e2e8f0';
+    const getTokenColor = (primaryToken: string, fallbackToken: string) =>
+      computedStyles.getPropertyValue(primaryToken).trim() ||
+      computedStyles.getPropertyValue(fallbackToken).trim();
+
+    const brandPrimary = getTokenColor('--color-app-primary', '--color-app-secondary');
+    const brandAccent = getTokenColor('--color-app-accent', '--color-app-status-info');
+    const textSubtle = getTokenColor('--color-app-text-subtle', '--color-app-text-muted');
+    const borderDefault = getTokenColor('--color-app-border-default', '--color-app-border-strong');
 
     const chart = new Chart(ctx, {
       type: 'bar',
@@ -329,7 +335,7 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 sm:flex-row sm:justify-between items-center">
             <p className="text-sm leading-relaxed text-[var(--color-app-text-primary)]">
               <WarningOutlined className="mr-2 text-base text-app-danger" />
               <span className="font-semibold">Warning 1 -</span>{' '}
@@ -348,10 +354,10 @@ export default function AdminPage() {
       </section>
 
       <div className="space-y-4 sm:space-y-5">
-        <div className="grid w-full grid-cols-1 gap-5 xl:grid-cols-2">
-          <div className="flex h-full flex-col rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
+        <div className="grid w-full grid-cols-1 gap-5 xl:grid-cols-2 xl:items-stretch">
+          <div className="flex flex-col rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
             <div className="mb-4 space-y-1">
-              <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">Warehouse Capacity</h3>
+              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Warehouse Capacity</h2>
               <p className="text-theme-xs text-app-muted">Planned vs current capacity snapshot</p>
             </div>
 
@@ -361,8 +367,8 @@ export default function AdminPage() {
               </p>
             </div>
 
-            <div className="mt-4 grid flex-1 grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="flex h-full flex-col rounded-xl border border-app-default bg-app-surface p-4 shadow-theme-xs">
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="rounded-xl border border-app-default bg-app-surface p-4 shadow-theme-xs">
                 <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)]">
                   Planned Capacity
                 </h5>
@@ -379,7 +385,7 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="flex h-full flex-col rounded-xl border border-app-default bg-app-surface p-4 shadow-theme-xs">
+              <div className="rounded-xl border border-app-default bg-app-surface p-4 shadow-theme-xs">
                 <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)]">
                   Current Status
                 </h5>
@@ -398,24 +404,28 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="flex h-full flex-col rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
+          <div className="flex flex-col rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
             <div className="mb-4 space-y-1">
-              <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">ICT Devices</h3>
+              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">ICT Devices</h2>
               <p className="text-theme-xs text-app-muted">
                 Total connected devices vs currently working devices
               </p>
             </div>
-            <div className="relative mt-4 min-h-[300px] w-full flex-1 rounded-xl border border-app-default bg-app-elevated p-3 sm:min-h-[340px] sm:p-4">
-              <canvas ref={chartRef} />
+            <div className="relative mt-4 min-h-[300px] w-full flex-1 rounded-xl border border-app-default bg-app-elevated p-3 sm:min-h-[340px] sm:p-4 lg:min-h-[380px]">
+              <canvas
+                ref={chartRef}
+                role="img"
+                aria-label="Bar chart comparing connected and working ICT devices by category"
+              />
             </div>
           </div>
         </div>
 
         <div className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs">
           <div className="border-b border-app-default p-4 sm:p-5">
-            <h5 className="text-lg font-semibold tracking-tight sm:text-xl">
+            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
               Vehicle Entry Exit and Operational Efficiency
-            </h5>
+            </h2>
           </div>
           {operationRanges.map(range => (
             <OperationalSnapshot key={range} rangeLabel={range} />
@@ -425,9 +435,9 @@ export default function AdminPage() {
         <div className="w-full rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
           <div className="mb-4 flex flex-col gap-3 border-b border-app-default pb-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-0.5">
-              <h4 className="text-lg font-semibold text-[var(--color-app-text-primary)] sm:text-xl">
+              <h2 className="text-lg font-semibold text-[var(--color-app-text-primary)] sm:text-xl">
                 Recent Alerts (2)
-              </h4>
+              </h2>
               <p className="text-theme-xs text-app-muted">
                 Latest critical and operational notifications
               </p>
@@ -480,10 +490,13 @@ export default function AdminPage() {
                     <div className="text-sm text-app-muted">{alert.type}</div>
                     <div className="text-sm text-app-muted">{alert.message}</div>
                     <div className="flex justify-center">
-                      <LinkOutlined
-                        aria-label="Open alert media"
-                        className="cursor-pointer text-base text-app-muted transition-colors hover:text-[var(--color-app-accent)]"
-                      />
+                      <button
+                        type="button"
+                        aria-label={`Open alert media for ${alert.location}`}
+                        className="rounded-md p-1 text-app-muted transition-colors hover:bg-app-surface hover:text-[var(--color-app-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-app-surface)]"
+                      >
+                        <LinkOutlined className="text-base" />
+                      </button>
                     </div>
                     <div className="text-sm text-app-muted">{alert.dateTime}</div>
                     <div className="text-sm text-app-muted">{alert.accountablePerson}</div>

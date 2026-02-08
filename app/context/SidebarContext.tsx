@@ -1,5 +1,5 @@
 'use client';
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 
 type SidebarContextType = {
   isExpanded: boolean;
@@ -27,11 +27,9 @@ export const useSidebar = () => {
 };
 
 export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isExpanded, setIsExpanded] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    const saved = window.localStorage.getItem(SIDEBAR_EXPANDED_STORAGE_KEY);
-    return saved === null ? true : saved === '1';
-  });
+  // Keep server and first client render identical to avoid hydration mismatch.
+  const [isExpanded, setIsExpanded] = useState<boolean>(true);
+  const hasLoadedSidebarPref = useRef(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -39,6 +37,16 @@ export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
 
   useEffect(() => {
+    const saved = window.localStorage.getItem(SIDEBAR_EXPANDED_STORAGE_KEY);
+    if (saved !== null) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setIsExpanded(saved === '1');
+    }
+    hasLoadedSidebarPref.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!hasLoadedSidebarPref.current) return;
     window.localStorage.setItem(SIDEBAR_EXPANDED_STORAGE_KEY, isExpanded ? '1' : '0');
   }, [isExpanded]);
 
