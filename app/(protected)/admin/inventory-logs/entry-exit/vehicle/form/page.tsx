@@ -36,8 +36,8 @@ const VehicleEntryExitPage = () => {
         </span>
       ),
       children: (
-        <Card className="shadow-none border-gray-100 dark:bg-gray-900 dark:border-gray-800">
-          <Title level={4} className="mb-4 dark:text-gray-100">
+        <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs">
+          <Title level={4} className="mb-4 !text-[var(--color-app-text-primary)]">
             Vehicle Entry (Gate In)
           </Title>
           <ConfigForm
@@ -45,9 +45,8 @@ const VehicleEntryExitPage = () => {
             config={inventoryLogsConfig.gateIn}
             onFinish={handleGateInFinish}
             submitButtonText="Save Entry (PROVISIONAL)"
-            submitButtonProps={{ className: 'bg-brand-500 px-10 rounded-lg h-12' }}
             extra={
-              <span className="text-gray-400 text-xs italic">
+              <span className="text-xs italic text-app-muted">
                 ✳️ Visit ID will be generated automatically
               </span>
             }
@@ -68,8 +67,8 @@ const VehicleEntryExitPage = () => {
         </span>
       ),
       children: (
-        <Card className="shadow-none border-gray-100 dark:bg-gray-900 dark:border-gray-800">
-          <Title level={4} className="mb-4 dark:text-gray-100">
+        <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs">
+          <Title level={4} className="mb-4 !text-[var(--color-app-text-primary)]">
             Weight & Verification
           </Title>
           <ConfigForm
@@ -80,7 +79,6 @@ const VehicleEntryExitPage = () => {
               setActiveTab('3');
             }}
             submitButtonText="Save Weight Data"
-            submitButtonProps={{ className: 'bg-brand-500 px-10 rounded-lg h-12' }}
           />
         </Card>
       ),
@@ -93,13 +91,13 @@ const VehicleEntryExitPage = () => {
         </span>
       ),
       children: (
-        <Card className="shadow-none border-gray-100 dark:bg-gray-900 dark:border-gray-800">
-          <Title level={4} className="mb-4 dark:text-gray-100">
+        <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs">
+          <Title level={4} className="mb-4 !text-[var(--color-app-text-primary)]">
             Final Confirmation (Gate Out)
           </Title>
-          <div className="p-4 bg-orange-50 dark:bg-orange-900/10 border border-orange-100 dark:border-orange-800 rounded-lg flex gap-3 mb-6">
-            <AlertCircle className="w-5 h-5 text-orange-500 mt-1" />
-            <div className="text-sm text-orange-700 dark:text-orange-300">
+          <div className="mb-6 flex gap-3 rounded-lg border border-warning-100 bg-warning-25 p-4">
+            <AlertCircle className="mt-1 h-5 w-5 text-[var(--color-app-status-warning)]" />
+            <div className="text-sm text-[var(--color-app-status-warning)]">
               <strong>Warning:</strong> Confirming exit will close the visit cycle for this vehicle.
             </div>
           </div>
@@ -108,7 +106,7 @@ const VehicleEntryExitPage = () => {
             config={inventoryLogsConfig.gateOut}
             onFinish={() => message.success('Vehicle Exit Finalized!')}
             submitButtonText="Confirm Exit (CONFIRMED)"
-            submitButtonProps={{ danger: true, className: 'px-10 rounded-lg h-12 font-semibold' }}
+            submitButtonProps={{ danger: true, className: 'font-semibold' }}
             initialValues={{ exitTime: new Date().toLocaleString() }}
           />
         </Card>
@@ -117,7 +115,7 @@ const VehicleEntryExitPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
+    <>
       <PageBreadCrumb
         pageTitle="Vehicle Entry / Exit"
         breadcrumbs={[
@@ -126,8 +124,8 @@ const VehicleEntryExitPage = () => {
           { label: 'Vehicle', href: '/admin/inventory-logs/entry-exit/vehicle' },
         ]}
       />
-      <div className="max-w-6xl mx-auto p-4 lg:p-6">
-        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm p-6 border border-gray-100 dark:border-gray-800">
+      <div className="w-full">
+        <div className="rounded-2xl border border-app-default bg-app-surface p-6 shadow-theme-xs">
           <Tabs
             activeKey={activeTab}
             onChange={setActiveTab}
@@ -136,7 +134,7 @@ const VehicleEntryExitPage = () => {
           />
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

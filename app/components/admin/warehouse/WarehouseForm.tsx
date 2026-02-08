@@ -361,7 +361,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
   }, [formik.values.maximumCapacity, formik.values.currentCapacity]);
 
   return (
-    <div className="min-h-full w-full bg-white rounded-xl px-4 py-2 my-2">
+    <div className="app-form-surface min-h-full">
       <FormikProvider value={formik}>
         <Form>
           <div className="space-y-8">
@@ -427,7 +427,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               </div>
             </div>
 
-            <div className="border-t border-gray-100" />
+            <div className="border-t border-app-default" />
 
             {/* Location Details Section */}
             <div>
@@ -472,7 +472,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               </div>
             </div>
 
-            <div className="border-t border-gray-100" />
+            <div className="border-t border-app-default" />
 
             {/* Media & Description Section */}
             <div>
@@ -507,7 +507,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               </div>
             </div>
 
-            <div className="border-t border-gray-100" />
+            <div className="border-t border-app-default" />
 
             {/* Dimensions Section */}
             <div>
@@ -555,14 +555,14 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               </div>
             </div>
 
-            <div className="border-t border-gray-100" />
+            <div className="border-t border-app-default" />
 
             {/* Capacity Information Section */}
             <div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* Max Storage */}
-                <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-                  <h4 className="font-medium text-gray-700 mb-3 text-sm">Max Storage Capacity</h4>
+                <div className="bg-app-elevated p-4 rounded-lg border border-app-default">
+                  <h4 className="font-medium text-app-muted mb-3 text-sm">Max Storage Capacity</h4>
                   <div className="grid grid-cols-1 gap-4">
                     <TextInput
                       name="maximumCapacity"
@@ -588,8 +588,8 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
                 </div>
 
                 {/* Current Storage */}
-                <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-                  <h4 className="font-medium text-gray-700 mb-3 text-sm">
+                <div className="bg-app-elevated p-4 rounded-lg border border-app-default">
+                  <h4 className="font-medium text-app-muted mb-3 text-sm">
                     Current Storage Capacity
                   </h4>
                   <div className="grid grid-cols-1 gap-4">
@@ -617,7 +617,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               </div>
             </div>
 
-            <div className="border-t border-gray-100" />
+            <div className="border-t border-app-default" />
 
             {/* Incharge Details Section */}
             <div>
@@ -659,12 +659,12 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
             disabled={isDisabled}
           /> */}
 
-          <div className="flex justify-end my-4">
+          <div className="app-form-actions">
             {mode === 'update' && !isEditMode && (
               <button
                 type="button"
                 onClick={() => setIsEditMode(true)}
-                className="mb-4 bg-secondary text-white px-4 py-2 rounded hover:bg-primary transition-colors"
+                className="rounded bg-app-primary px-4 py-2 text-white transition-colors hover:bg-[var(--color-app-secondary)]"
               >
                 Edit
               </button>
@@ -673,11 +673,11 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               <Button
                 type="primary"
                 htmlType="submit"
-                className="!bg-secondary hover:!bg-primary !border-none !shadow-sm px-6 py-2 min-w-30"
+                className="min-w-30 !border-none !bg-[var(--color-app-primary)] px-6 py-2 !shadow-sm hover:!bg-[var(--color-app-secondary)]"
                 size="large"
                 disabled={!formik.isValid || formik.isSubmitting}
                 style={{
-                  color: !formik.isValid || formik.isSubmitting ? 'white' : 'gray-100',
+                  color: !formik.isValid || formik.isSubmitting ? 'white' : '#f8fafc',
                 }}
               >
                 {mode === 'create' ? 'Save' : 'Update'}

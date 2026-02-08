@@ -1,4 +1,3 @@
-import { JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { SidebarProvider } from '@/context/SidebarContext';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -15,9 +14,6 @@ import GlobalLoader from './components/loaders/GlobalLoader';
 export const viewport: Viewport = {
   themeColor: 'red',
 };
-const outfit = JetBrains_Mono({
-  subsets: ['latin'],
-});
 export const metadata = {
   title: 'WareHouse Monitoring Admin Panel - West Bengal Government',
   description:
@@ -84,7 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <html lang="en" suppressHydrationWarning>
-        <body className={`${outfit.className} dark:bg-gray-900`} suppressHydrationWarning>
+        <body className="dark:bg-gray-900" suppressHydrationWarning>
           <AntdRegistry>
             <ToastProvider>
               <ConfigProvider theme={theme} prefixCls="wait">

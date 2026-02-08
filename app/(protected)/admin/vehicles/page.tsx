@@ -14,12 +14,13 @@ const VehicleList = dynamic(() => import('@/components/admin/vehicle/VehicleList
 
 export default function VehiclesPage() {
   return (
-    <div className="p-6">
+    <>
       <PageBreadCrumb
         pageTitle="Registered Vehicles"
-        breadcrumbs={[{ label: 'Dashboard', href: '/admin' }]}
+        pageDescription="View, search, and manage registered vehicle records."
+        breadcrumbs={[{ label: 'Admin', href: '/admin' }]}
       />
       <VehicleList />
-    </div>
+    </>
   );
 }

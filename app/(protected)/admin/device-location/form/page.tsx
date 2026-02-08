@@ -13,7 +13,7 @@ const CreateDeviceLocationPage = () => {
           { label: 'Device Locations', href: '/admin/device-location' },
         ]}
       />
-      <div className="mt-4 max-w-6xl">
+      <div className="w-full mt-4">
         <DeviceLocationForm mode="create" />
       </div>
     </>

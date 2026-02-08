@@ -38,7 +38,7 @@ const VehicleUpdateFormPage = () => {
   }, [vehicleId, router]);
 
   return (
-    <div className="p-6">
+    <>
       <PageBreadCrumb
         pageTitle="Update Vehicle"
         breadcrumbs={[
@@ -46,14 +46,16 @@ const VehicleUpdateFormPage = () => {
           { label: 'Vehicles', href: '/admin/vehicles' },
         ]}
       />
-      {loading ? (
-        <div className="flex justify-center py-14">
-          <Spin size="large" />
-        </div>
-      ) : (
-        <VehicleForm mode="update" vehicle={vehicle} vehicleId={vehicleId} />
-      )}
-    </div>
+      <div className="w-full">
+        {loading ? (
+          <div className="flex justify-center py-14">
+            <Spin size="large" />
+          </div>
+        ) : (
+          <VehicleForm mode="update" vehicle={vehicle} vehicleId={vehicleId} />
+        )}
+      </div>
+    </>
   );
 };
 

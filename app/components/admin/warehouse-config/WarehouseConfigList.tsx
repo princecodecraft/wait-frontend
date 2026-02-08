@@ -1,8 +1,9 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Table, Button, Space, Spin, Pagination } from 'antd';
-import { EyeOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { Button, Pagination, Table } from 'antd';
+import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+
 import WarehouseConfigFilter, { WarehouseConfigFilterValues } from './WarehouseConfigFilter';
 import {
   WarehouseConfigService,
@@ -10,6 +11,15 @@ import {
 } from '@/services/warehouse/warehouse-config.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
+import RowActionsMenu from '@/components/common/RowActionsMenu';
+
+type WarehouseConfigListResult = {
+  data: WarehouseConfig[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
 
 const defaultFilters: WarehouseConfigFilterValues = {
   search: '',
@@ -19,6 +29,14 @@ const defaultFilters: WarehouseConfigFilterValues = {
   warehouseId: null,
 };
 
+const defaultResult: WarehouseConfigListResult = {
+  data: [],
+  total: 0,
+  page: 1,
+  limit: defaultFilters.limit,
+  totalPages: 0,
+};
+
 const WarehouseConfigList = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -26,13 +44,7 @@ const WarehouseConfigList = () => {
   const [filters, setFilters] = useState<WarehouseConfigFilterValues>(defaultFilters);
   const [page, setPage] = useState<number>(1);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<any>({
-    data: [],
-    total: 0,
-    page: 1,
-    limit: defaultFilters.limit,
-    totalPages: 0,
-  });
+  const [result, setResult] = useState<WarehouseConfigListResult>(defaultResult);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   useEffect(() => {
@@ -67,7 +79,7 @@ const WarehouseConfigList = () => {
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname);
     },
-    [router, pathname],
+    [pathname, router],
   );
 
   const fetchData = useCallback(async () => {
@@ -82,9 +94,16 @@ const WarehouseConfigList = () => {
         sortOrder: filters.sortOrder || undefined,
       };
       const res = await WarehouseConfigService.fetchList(query);
-      setResult(res);
+      setResult({
+        data: res?.data || [],
+        total: res?.total || 0,
+        page: res?.page || 1,
+        limit: res?.limit || filters.limit,
+        totalPages: res?.totalPages || 0,
+      });
     } catch (e) {
       handleApiError(e, toasts);
+      setResult(defaultResult);
     } finally {
       setLoading(false);
     }
@@ -99,10 +118,13 @@ const WarehouseConfigList = () => {
     setPage(1);
     syncQuery(v, 1);
   };
+
   const handlePageChange = (p: number) => {
     setPage(p);
     syncQuery(filters, p);
   };
+
+  const showInitialLoadingState = loading && result.data.length === 0;
 
   const columns = useMemo(
     () => [
@@ -111,45 +133,49 @@ const WarehouseConfigList = () => {
         dataIndex: 'id',
         key: 'id',
         width: 80,
+        render: (value: number) => <span className="text-app-muted">{value}</span>,
       },
       {
-        title: 'Warehouse ID',
+        title: 'Warehouse',
         dataIndex: 'warehouseId',
         key: 'warehouseId',
-        render: (v: number, r: any) => r.warehouse?.warehouseName || r.warehouseName || v, // Show name if available
+        render: (value: number, row: any) => (
+          <span className="font-semibold text-[var(--color-app-text-primary)]">
+            {row.warehouse?.warehouseName || row.warehouseName || value || '-'}
+          </span>
+        ),
       },
       {
         title: 'DB Host',
         dataIndex: 'dbHost',
         key: 'dbHost',
+        render: (value: string) => <span className="text-app-muted">{value || '-'}</span>,
       },
       {
         title: 'DB Name',
         dataIndex: 'dbName',
         key: 'dbName',
+        render: (value: string) => <span className="text-app-muted">{value || '-'}</span>,
       },
       {
         title: 'DB User',
         dataIndex: 'dbUsername',
         key: 'dbUsername',
+        render: (value: string) => <span className="text-app-muted">{value || '-'}</span>,
       },
       {
         title: 'Actions',
         key: 'actions',
+        width: 88,
         fixed: 'right',
-        render: (_: any, record: WarehouseConfig) => (
-          <Space>
-            <Button
-              icon={<EyeOutlined />}
-              size="small"
-              onClick={() => router.push(`/admin/warehouse-config/${record.id}`)}
+        render: (_: unknown, record: WarehouseConfig) => (
+          <div className="flex w-full items-center justify-end">
+            <RowActionsMenu
+              entityLabel={`warehouse config ${record.id}`}
+              onView={() => router.push(`/admin/warehouse-config/${record.id}`)}
+              onEdit={() => router.push(`/admin/warehouse-config/form/${record.id}`)}
             />
-            <Button
-              icon={<EditOutlined />}
-              size="small"
-              onClick={() => router.push(`/admin/warehouse-config/form/${record.id}`)}
-            />
-          </Space>
+          </div>
         ),
       },
     ],
@@ -157,25 +183,15 @@ const WarehouseConfigList = () => {
   );
 
   return (
-    <div className="space-y-4">
-      <WarehouseConfigFilter
-        isFilterOpen={isFilterOpen}
-        toggleFilter={() => setIsFilterOpen(p => !p)}
-        initial={filters}
-        onApply={handleApplyFilters}
-        loading={loading}
-      />
-      <div className="flex justify-between items-center">
-        <div className="text-sm text-gray-600">
-          Showing {(result.page - 1) * result.limit + 1}-
-          {Math.min(result.page * result.limit, result.total)} of {result.total}
-        </div>
-        <div className="flex gap-2">
+    <div className="space-y-4 sm:space-y-5">
+      <section className="px-1 py-1 sm:px-0">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
           <Button
-            icon={<ReloadOutlined />}
-            onClick={() => fetchData()}
+            icon={<ReloadOutlined className={loading ? 'animate-spin' : ''} />}
+            onClick={fetchData}
             disabled={loading}
-            className="!border-gray-300"
+            aria-label="Refresh warehouse config list"
+            className="h-11 rounded-xl border-app-default px-4 text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)]"
           >
             Refresh
           </Button>
@@ -183,33 +199,74 @@ const WarehouseConfigList = () => {
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => router.push('/admin/warehouse-config/form')}
-            className="!bg-secondary hover:!bg-primary !border-none"
+            aria-label="Create warehouse config"
+            className="flex h-11 items-center gap-2 rounded-xl border-none bg-app-primary px-6 font-semibold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
           >
             Add Config
           </Button>
         </div>
-      </div>
-      <div className="bg-white rounded-md p-3 border border-gray-200">
-        <Spin spinning={loading}>
-          <Table
-            columns={columns as any}
-            dataSource={result.data}
-            rowKey="id"
-            pagination={false}
-            scroll={{ x: 'max-content' }}
-            size="middle"
-          />
-        </Spin>
-        <div className="flex justify-end pt-4">
-          <Pagination
-            current={page}
-            pageSize={filters.limit}
-            total={result.total}
-            onChange={handlePageChange}
-            showSizeChanger={false}
-          />
-        </div>
-      </div>
+      </section>
+
+      <WarehouseConfigFilter
+        isFilterOpen={isFilterOpen}
+        toggleFilter={() => setIsFilterOpen(prev => !prev)}
+        initial={filters}
+        onApply={handleApplyFilters}
+        loading={loading}
+      />
+
+      <section
+        className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs"
+        aria-busy={loading}
+      >
+        {showInitialLoadingState ? (
+          <div className="space-y-2 p-4 sm:p-5" role="status" aria-live="polite">
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-11 animate-pulse rounded-lg border border-app-default bg-app-elevated"
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="warehouse-table-modern overflow-x-auto p-3 sm:p-4">
+            <Table
+              columns={columns as any}
+              dataSource={result.data}
+              rowKey="id"
+              loading={loading}
+              pagination={false}
+              scroll={{ x: 'max-content' }}
+              size="middle"
+              locale={{
+                emptyText: (
+                  <div className="py-10 text-center text-sm text-app-muted" role="status">
+                    No warehouse configs found for current filters.
+                  </div>
+                ),
+              }}
+            />
+          </div>
+        )}
+
+        {!showInitialLoadingState && (
+          <div className="border-t border-app-default px-4 py-3 sm:px-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-app-muted" role="status" aria-live="polite">
+                Showing {(result.page - 1) * result.limit + 1}-
+                {Math.min(result.page * result.limit, result.total)} of {result.total}
+              </p>
+              <Pagination
+                current={page}
+                pageSize={filters.limit}
+                total={result.total}
+                onChange={handlePageChange}
+                showSizeChanger={false}
+              />
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   );
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Card, Divider, Spin } from 'antd';
+import { Button, Card, Spin } from 'antd';
 import { FormikProvider, Form, useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useRouter } from 'next/navigation';
@@ -15,7 +15,7 @@ import {
   DeviceLocationService,
   CreateDeviceLocationPayload,
 } from '@/services/deviceLocation/deviceLocation.service';
-import { Save, ArrowLeft, MapPin, Building, Eye, Layers } from 'lucide-react';
+import { Save, MapPin } from 'lucide-react';
 
 export type Mode = 'create' | 'update';
 
@@ -124,13 +124,13 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
   );
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="w-full">
       <Card
-        className="shadow-lg border-none rounded-2xl overflow-hidden"
+        className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs"
         title={
           <div className="flex items-center gap-2 py-2">
-            <MapPin className="text-secondary" size={20} />
-            <span className="text-lg font-bold text-gray-800">
+            <MapPin className="text-app-primary" size={20} />
+            <span className="text-lg font-bold text-[var(--color-app-text-primary)]">
               {mode === 'create' ? 'Add New Location' : 'Location Details'}
             </span>
           </div>
@@ -138,7 +138,12 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
         extra={
           mode === 'update' &&
           !isEditMode && (
-            <Button type="primary" ghost onClick={() => setIsEditMode(true)}>
+            <Button
+              type="primary"
+              ghost
+              onClick={() => setIsEditMode(true)}
+              className="!rounded-xl"
+            >
               Edit Details
             </Button>
           )
@@ -146,13 +151,16 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
       >
         {fetchingWarehouses ? (
           <div className="flex justify-center py-10">
-            <Spin tip="Loading form data..." />
+            <div className="flex flex-col items-center gap-2">
+              <Spin />
+              <span className="text-sm text-app-muted">Loading form data...</span>
+            </div>
           </div>
         ) : (
           <FormikProvider value={formik}>
             <Form className="flex flex-col gap-6">
               {/* Warehouse & Location */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="app-form-grid-2">
                 <SelectInput
                   name="warehouseId"
                   label="Warehouse"
@@ -172,7 +180,7 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
               </div>
 
               {/* Placement Details */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="app-form-grid-2">
                 <TextInput
                   name="floorNumber"
                   label="Floor Number"
@@ -192,7 +200,7 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
               </div>
 
               {/* Configuration */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="app-form-grid-2">
                 <SelectInput
                   name="mountingType"
                   label="Mounting Type"
@@ -228,7 +236,7 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
 
               {/* Actions */}
               {(mode === 'create' || isEditMode) && (
-                <div className="flex justify-end pt-4 border-t border-gray-100 mt-4">
+                <div className="app-form-actions">
                   <div className="flex gap-3">
                     <Button
                       onClick={() => {
@@ -243,7 +251,7 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
                       type="primary"
                       htmlType="submit"
                       icon={<Save size={16} />}
-                      className="bg-secondary hover:!bg-primary shadow-md px-6 border-none"
+                      className="border-none bg-app-primary px-6 shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
                       disabled={!formik.isValid || formik.isSubmitting}
                       loading={loading || formik.isSubmitting}
                     >

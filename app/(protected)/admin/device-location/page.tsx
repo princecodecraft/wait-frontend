@@ -8,12 +8,10 @@ const DeviceLocationListPage = () => {
     <>
       <PageBreadCrumb
         pageTitle="Device Locations"
+        pageDescription="Manage warehouse device placement and mounting metadata."
         breadcrumbs={[{ label: 'Admin', href: '/admin' }]}
       />
-
-      <div className="mt-4">
-        <DeviceLocationList />
-      </div>
+      <DeviceLocationList />
     </>
   );
 };

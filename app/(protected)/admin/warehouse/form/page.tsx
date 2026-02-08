@@ -11,7 +11,7 @@ const WarehouseAddFormPage = () => {
           { label: 'Warehouses', href: '/admin/warehouse' },
         ]}
       />
-      <div className="w-full bg-gray-100 rounded-xl p-4">
+      <div className="w-full">
         <WarehouseForm mode="create" />
       </div>
     </>

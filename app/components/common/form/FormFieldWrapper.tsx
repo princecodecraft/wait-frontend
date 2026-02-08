@@ -10,12 +10,12 @@ interface FormFieldWrapperProps {
 
 const FormFieldWrapper = ({ label, error, touched, required, children }: FormFieldWrapperProps) => {
   return (
-    <div className="flex flex-col gap-1">
-      <label className="font-medium text-gray-700 dark:text-gray-300">
-        {label} {required && <span className="text-red-500 dark:text-red-300">*</span>}
+    <div className="flex flex-col gap-1.5">
+      <label className="text-sm font-medium text-[var(--color-app-text-primary)]">
+        {label} {required && <span className="text-app-danger">*</span>}
       </label>
       {children}
-      {touched && error && <span className="text-red-500 dark:text-red-300 text-sm">{error}</span>}
+      {touched && error && <span className="text-xs font-medium text-app-danger">{error}</span>}
     </div>
   );
 };

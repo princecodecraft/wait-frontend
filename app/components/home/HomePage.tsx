@@ -16,9 +16,9 @@ const HomePage = () => {
   }, []);
   return (
     <>
-      <div className="min-h-screen bg-gray-50 text-gray-800 font-sans">
+      <div className="min-h-screen font-sans text-[var(--color-app-text-primary)] bg-[var(--color-app-surface-canvas)]">
         {/* Navbar */}
-        <header className="sticky top-0 w-full z-50 bg-white border-b-4 border-emerald-600 shadow-sm transition-all duration-300">
+        <header className="sticky top-0 z-50 w-full border-b-4 border-app-primary bg-app-surface shadow-sm transition-all duration-300">
           <div className="container mx-auto px-4 md:px-6 py-3 flex justify-between items-center">
             <div
               className="flex items-center space-x-3 cursor-pointer"
@@ -31,17 +31,17 @@ const HomePage = () => {
                 className="h-12 w-auto drop-shadow-sm"
               />
               <div className="flex flex-col">
-                <span className="text-lg md:text-xl font-bold text-gray-800 leading-tight">
+                <span className="text-lg font-bold leading-tight text-[var(--color-app-text-primary)] md:text-xl">
                   West Bengal State Warehousing Corporation
                 </span>
-                <span className="text-xs text-emerald-700 font-semibold tracking-wide uppercase">
+                <span className="text-xs font-semibold tracking-wide uppercase text-app-primary">
                   Government of West Bengal Undertaking
                 </span>
               </div>
             </div>
             <div>
               <button
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2 rounded shadow-md transition-colors duration-300 flex items-center gap-2"
+                className="flex items-center gap-2 rounded bg-app-primary px-6 py-2 font-semibold text-white shadow-md transition-colors duration-300 hover:bg-[var(--color-app-secondary)]"
                 onClick={() => router.push('/admin')}
               >
                 <span>Login</span>
@@ -68,7 +68,7 @@ const HomePage = () => {
           <Banner />
 
           {/* Ticker Section */}
-          <div className="bg-emerald-800 text-white border-b border-emerald-900 shadow-inner p-1">
+          <div className="border-b border-[var(--color-app-secondary)] bg-[var(--color-app-secondary)] p-1 text-white shadow-inner">
             <Ticker speed={5} mode="chain" move direction="toLeft">
               {({ index }) => (
                 <div className="py-2 px-4 text-sm md:text-base font-medium" key={index}>
@@ -79,9 +79,9 @@ const HomePage = () => {
           </div>
 
           {/* CM & Intro Section */}
-          <section className="py-16 bg-white relative overflow-hidden">
+          <section className="relative overflow-hidden bg-app-surface py-16">
             {/* Decorative pattern */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-50 rounded-bl-full opacity-50 -z-0"></div>
+            <div className="absolute top-0 right-0 h-64 w-64 -z-0 rounded-bl-full bg-app-elevated opacity-70"></div>
 
             <div className="container mx-auto px-4 relative z-10">
               <div className="flex flex-col md:flex-row items-center gap-12">
@@ -90,34 +90,36 @@ const HomePage = () => {
                   className="w-full md:w-1/3 flex justify-center md:justify-end"
                   data-aos="fade-right"
                 >
-                  <div className="bg-white border-t-4 border-emerald-500 rounded-lg shadow-lg p-4 w-72 text-center transform transition hover:-translate-y-1 hover:shadow-xl">
-                    <div className="rounded overflow-hidden mb-4 border border-gray-100">
+                  <div className="w-72 transform rounded-lg border border-app-default border-t-4 border-t-app-primary bg-app-surface p-4 text-center shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
+                    <div className="mb-4 overflow-hidden rounded border border-app-default">
                       <img
                         src="/images/cm.png"
                         alt="Mamata Banerjee"
                         className="w-full h-auto object-cover"
                       />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900">Mamata Banerjee</h3>
-                    <p className="text-emerald-700 font-medium text-sm">
+                    <h3 className="text-xl font-bold text-[var(--color-app-text-primary)]">
+                      Mamata Banerjee
+                    </h3>
+                    <p className="text-sm font-medium text-app-primary">
                       Hon&apos;ble Chief Minister
                     </p>
-                    <p className="text-gray-500 text-xs mt-1">Government of West Bengal</p>
+                    <p className="mt-1 text-xs text-app-muted">Government of West Bengal</p>
                   </div>
                 </div>
 
                 {/* Text Content */}
                 <div className="w-full md:w-2/3 md:pr-12" data-aos="fade-left">
-                  <h4 className="text-emerald-600 font-bold uppercase tracking-widest text-sm mb-2">
+                  <h4 className="mb-2 text-sm font-bold uppercase tracking-widest text-app-primary">
                     Modernizing Infrastructure
                   </h4>
-                  <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-6 leading-tight">
+                  <h1 className="mb-6 text-3xl font-bold leading-tight text-[var(--color-app-text-primary)] md:text-4xl">
                     Transforming Warehousing with{' '}
-                    <span className="text-emerald-600 text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">
+                    <span className="bg-gradient-to-r from-[var(--color-app-primary)] to-[var(--color-app-accent)] bg-clip-text text-transparent">
                       Smart Technology
                     </span>
                   </h1>
-                  <p className="text-gray-600 text-lg leading-relaxed mb-6 border-l-4 border-emerald-200 pl-4">
+                  <p className="mb-6 border-l-4 border-app-default pl-4 text-lg leading-relaxed text-app-muted">
                     Our advanced warehouse management solution integrates AI, IoT, and real-time
                     analytics to revolutionize storage facilities across West Bengal. By automating
                     inventory tracking and optimizing logistics, we ensure seamless operations and
@@ -125,13 +127,13 @@ const HomePage = () => {
                   </p>
 
                   <div className="grid grid-cols-2 gap-4 mt-8">
-                    <div className="bg-emerald-50 p-4 rounded border border-emerald-100">
-                      <div className="text-3xl font-bold text-emerald-700 mb-1">24/7</div>
-                      <div className="text-sm text-gray-600">Real-time Monitoring</div>
+                    <div className="rounded border border-app-default bg-app-elevated p-4">
+                      <div className="mb-1 text-3xl font-bold text-app-primary">24/7</div>
+                      <div className="text-sm text-app-muted">Real-time Monitoring</div>
                     </div>
-                    <div className="bg-emerald-50 p-4 rounded border border-emerald-100">
-                      <div className="text-3xl font-bold text-emerald-700 mb-1">100%</div>
-                      <div className="text-sm text-gray-600">Digital Tracking</div>
+                    <div className="rounded border border-app-default bg-app-elevated p-4">
+                      <div className="mb-1 text-3xl font-bold text-app-primary">100%</div>
+                      <div className="text-sm text-app-muted">Digital Tracking</div>
                     </div>
                   </div>
                 </div>
@@ -140,15 +142,15 @@ const HomePage = () => {
           </section>
 
           {/* Features Section */}
-          <section className="py-16 bg-gray-50">
+          <section className="bg-[var(--color-app-surface-canvas)] py-16">
             <div className="container mx-auto px-4 mb-10 text-center" data-aos="fade-up">
-              <span className="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide">
+              <span className="rounded-full bg-app-elevated px-3 py-1 text-xs font-bold uppercase tracking-wide text-app-primary">
                 Key Features
               </span>
-              <h2 className="text-3xl font-bold text-gray-900 mt-3">
+              <h2 className="mt-3 text-3xl font-bold text-[var(--color-app-text-primary)]">
                 Digital Inventory & Logistics
               </h2>
-              <div className="h-1 w-20 bg-emerald-500 mx-auto mt-4 rounded-full"></div>
+              <div className="mx-auto mt-4 h-1 w-20 rounded-full bg-app-primary"></div>
             </div>
 
             <CardGrid />

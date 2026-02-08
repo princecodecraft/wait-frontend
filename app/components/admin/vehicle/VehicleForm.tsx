@@ -134,13 +134,13 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto pb-10">
+    <div className="w-full pb-10">
       <Card
-        className="shadow-xl border-none rounded-2xl overflow-hidden"
+        className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-md"
         title={
           <div className="flex items-center gap-3 py-1">
-            <Truck className="text-secondary" size={24} />
-            <span className="text-xl font-bold text-gray-800">
+            <Truck className="text-app-primary" size={24} />
+            <span className="text-xl font-bold text-[var(--color-app-text-primary)]">
               {isCreate ? 'Register New Vehicle' : 'Update Vehicle Registration'}
             </span>
           </div>
@@ -249,7 +249,7 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
             </div>
 
             {/* Form Actions */}
-            <div className="flex justify-end gap-4 pt-6 mt-4 border-t border-gray-100">
+            <div className="mt-4 flex justify-end gap-4 border-t border-app-default pt-6">
               <Button
                 size="large"
                 className="px-8 font-medium h-12"
@@ -265,7 +265,7 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
                 loading={submitting}
                 disabled={submitting || !formik.isValid}
                 icon={<Save size={20} />}
-                className="bg-secondary hover:!bg-primary border-none shadow-lg px-10 h-12 font-bold"
+                className="h-12 border-none bg-app-primary px-10 font-bold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
               >
                 {isCreate ? 'Save Vehicle' : 'Update Details'}
               </Button>

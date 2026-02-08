@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, message, Card, Divider, Typography, Tag } from 'antd';
+import { Button, message, Card, Divider, Typography } from 'antd';
 import { useParams, useRouter } from 'next/navigation';
 
 import { PermissionService, Permission } from '@/services/permissions/permission.service';
@@ -11,6 +11,33 @@ import {
 } from '@/validations/permission.validator';
 
 const { Title, Text } = Typography;
+
+const getActionPillTone = (action?: string | null) => {
+  const normalized = (action || '').toLowerCase();
+
+  if (normalized.includes('delete') || normalized.includes('remove')) {
+    return 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]';
+  }
+
+  if (
+    normalized.includes('write') ||
+    normalized.includes('create') ||
+    normalized.includes('update') ||
+    normalized.includes('edit')
+  ) {
+    return 'border-info-200 bg-info-50 text-[var(--color-app-status-info)]';
+  }
+
+  return 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]';
+};
+
+const getScopePillTone = (scope?: string | null) => {
+  const normalized = (scope || 'all').toLowerCase();
+  if (normalized === 'all') {
+    return 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]';
+  }
+  return 'border-warning-200 bg-warning-100 text-[var(--color-app-status-warning)]';
+};
 
 const PermissionDetailsPage = () => {
   const { permissionId } = useParams() as { permissionId: string };
@@ -96,26 +123,22 @@ const PermissionDetailsPage = () => {
           <Text type="secondary" className="text-xs block mb-1">
             Action
           </Text>
-          <Tag
-            color={
-              permission?.action === 'delete'
-                ? 'red'
-                : permission?.action === 'write' || permission?.action === 'create'
-                  ? 'blue'
-                  : 'green'
-            }
+          <span
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${getActionPillTone(permission?.action)}`}
           >
             {permission?.action || '—'}
-          </Tag>
+          </span>
         </div>
 
         <div>
           <Text type="secondary" className="text-xs block mb-1">
             Scope
           </Text>
-          <Tag color={permission?.scope === 'own' ? 'orange' : 'green'}>
+          <span
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${getScopePillTone(permission?.scope)}`}
+          >
             {permission?.scope ?? 'all'}
-          </Tag>
+          </span>
         </div>
 
         <div>
@@ -133,7 +156,7 @@ const PermissionDetailsPage = () => {
           Permission Key
         </Text>
 
-        <div className="bg-gray-100 border border-gray-200 rounded-md px-4 py-3 font-mono text-sm break-all">
+        <div className="break-all rounded-xl border border-app-default bg-app-elevated px-4 py-3 font-mono text-sm text-[var(--color-app-text-primary)]">
           {permissionKeyPreview || '—'}
         </div>
       </div>

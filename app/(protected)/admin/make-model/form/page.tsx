@@ -14,7 +14,7 @@ const CreateModelPage = () => {
           { label: 'Make/Model Name', href: '/admin/make-model' },
         ]}
       />
-      <div className="mt-4 w-full max-w-6xl mx-auto">
+      <div className="w-full mt-4">
         <ModelForm mode="create" />
       </div>
     </>

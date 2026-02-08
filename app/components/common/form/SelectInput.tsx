@@ -7,10 +7,10 @@ interface SelectInputProps {
   name: string;
   label: string;
   required?: boolean;
-  options: { label: string; value: string | number | boolean }[];
+  options: { label: string; value: string | number | boolean | null | undefined }[];
   disabled?: boolean;
   placeholder?: string;
-  defaultValue?: string | number | boolean;
+  defaultValue?: string | number | boolean | null;
   searchEnabled?: boolean;
   loading?: boolean;
   allowClear?: boolean;
@@ -33,19 +33,26 @@ const SelectInput = ({
 }: SelectInputProps) => {
   const [field, meta] = useField(name);
   const { setFieldValue } = useFormikContext();
+  const selectorClasses = isMulti
+    ? '[&_.ant-select-selector]:!rounded-xl [&_.ant-select-selector]:!border-app-default [&_.ant-select-selector]:!bg-app-surface hover:[&_.ant-select-selector]:!border-[var(--color-app-border-strong)] [&_.ant-select-selection-placeholder]:!text-[var(--color-app-text-subtle)] [&_.ant-select-selection-item]:!text-[var(--color-app-text-primary)]'
+    : '[&_.ant-select-selector]:!h-11 [&_.ant-select-selector]:!rounded-xl [&_.ant-select-selector]:!border-app-default [&_.ant-select-selector]:!bg-app-surface hover:[&_.ant-select-selector]:!border-[var(--color-app-border-strong)] [&_.ant-select-selection-item]:!leading-[2.5rem] [&_.ant-select-selection-item]:!text-[var(--color-app-text-primary)] [&_.ant-select-selection-placeholder]:!leading-[2.5rem] [&_.ant-select-selection-placeholder]:!text-[var(--color-app-text-subtle)]';
+  const normalizedOptions = options.map((option, index) => ({
+    ...option,
+    key: `${name}-${String(option.value)}-${index}`,
+  }));
 
   return (
     <FormFieldWrapper label={label} error={meta.error} touched={meta.touched} required={required}>
       <Select
-        value={field.value || defaultValue}
+        value={field.value ?? defaultValue}
         onChange={val => {
           setFieldValue(name, val);
           if (onChange) onChange(val);
         }}
-        options={options}
+        options={normalizedOptions}
         disabled={disabled}
         placeholder={placeholder}
-        className="w-full"
+        className={`w-full ${selectorClasses}`}
         size="large"
         showSearch={searchEnabled}
         mode={isMulti ? 'multiple' : undefined}

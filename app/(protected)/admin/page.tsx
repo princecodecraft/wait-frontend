@@ -16,13 +16,243 @@ import {
 import { DatePicker } from 'antd';
 import CameraWall from '@/components/admin/camera/CameraWall';
 
+Chart.register(BarController, BarElement, CategoryScale, LinearScale, Legend, Tooltip);
+
+interface CameraData {
+  id: number;
+  warehouse: string;
+  camera: string;
+  thumbnail: string;
+  videoURL?: string;
+}
+
+interface AlertItem {
+  location: string;
+  type: string;
+  message: string;
+  dateTime: string;
+  accountablePerson: string;
+  action: string;
+  priority: 'high' | 'medium' | 'normal' | 'low';
+}
+
+const alertRows: AlertItem[] = [
+  {
+    location: 'Warehouse 1',
+    type: 'Fire Alert',
+    message: 'Camera 1 has observed fire in the premise.',
+    dateTime: '22 June | 11:00 PM',
+    accountablePerson: 'ABC Kumar',
+    action: 'Raised',
+    priority: 'high',
+  },
+  {
+    location: 'Warehouse 2',
+    type: 'Vehicle Entry',
+    message: 'ANPR 1 has observed entry of vehicle No. abc123',
+    dateTime: '22 June | 09:00 AM',
+    accountablePerson: 'XYZ Kumar',
+    action: 'Informed',
+    priority: 'medium',
+  },
+  {
+    location: 'Warehouse 4',
+    type: 'Device Failure',
+    message: 'No response from Camera No 1 since 2hr. Installed at Gate no 1',
+    dateTime: '22 June | 11:00 PM',
+    accountablePerson: 'ABC Kumar',
+    action: 'Escalated',
+    priority: 'normal',
+  },
+  {
+    location: 'Warehouse 6',
+    type: 'Human Entry',
+    message: 'Gate camera has observed a human entry from the side gate.',
+    dateTime: '22 June | 11:00 PM',
+    accountablePerson: 'ABC Kumar',
+    action: 'Escalated',
+    priority: 'low',
+  },
+];
+
+const cameraData: CameraData[] = [
+  {
+    id: 1,
+    warehouse: 'Warehouse1',
+    camera: 'Cam 1',
+    thumbnail:
+      'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+    videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
+  },
+  {
+    id: 2,
+    warehouse: 'Warehouse2',
+    camera: 'Cam 2',
+    thumbnail:
+      'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+    videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam2&mp4=flac',
+  },
+  {
+    id: 3,
+    warehouse: 'Warehouse3',
+    camera: 'Cam 3',
+    thumbnail:
+      'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
+    videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam3&mp4=flac',
+  },
+];
+
+const operationRanges = ['Today', 'Last one week', 'Last one month'];
+
+const getPriorityRowTone = (priority: AlertItem['priority']) => {
+  switch (priority) {
+    case 'high':
+      return 'bg-error-100';
+    case 'medium':
+      return 'bg-error-50';
+    case 'low':
+      return 'bg-warning-100';
+    default:
+      return 'bg-app-surface';
+  }
+};
+
+const ValueTile = ({
+  value,
+  tone,
+}: {
+  value: string;
+  tone: 'base' | 'muted' | 'soft-danger' | 'danger';
+}) => {
+  const toneClass =
+    tone === 'danger'
+      ? 'border-error-700 bg-error-700 text-[var(--color-app-text-inverse)]'
+      : tone === 'soft-danger'
+        ? 'border-error-200 bg-error-50 text-[var(--color-app-secondary)]'
+        : tone === 'muted'
+          ? 'border-app-default bg-[var(--color-app-surface-muted)] text-[var(--color-app-secondary)]'
+          : 'border-app-default bg-[var(--color-app-surface-elevated)] text-[var(--color-app-secondary)]';
+
+  return (
+    <div
+      className={`flex aspect-square items-center justify-center rounded-xl border font-semibold ${toneClass}`}
+    >
+      {value}
+    </div>
+  );
+};
+
+const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
+  <section className="border-b border-app-default p-4 last:border-b-0 sm:p-5">
+    <div className="mb-2">
+      <DatePicker
+        placeholder={rangeLabel}
+        aria-label={`${rangeLabel} operational snapshot range`}
+        className="w-full rounded-lg sm:w-56"
+      />
+    </div>
+
+    <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
+      <div className="flex min-w-0 h-full flex-col rounded-xl border border-app-default bg-app-elevated p-4">
+        <h4 className="mb-3 text-center text-theme-xs font-semibold uppercase tracking-[0.14em] text-app-muted">
+          Vehicles
+        </h4>
+        <div className="mt-auto grid grid-cols-2 items-stretch gap-3 text-sm">
+          <div className="flex min-h-[120px] h-full flex-col items-center justify-center rounded-lg border border-app-default bg-app-surface px-3 py-2 text-center">
+            <div className="mb-2 flex items-center justify-center gap-1">
+              <span className="text-theme-xs leading-none text-app-muted">↓</span>
+              <span className="text-theme-xs font-semibold text-app-muted">Entry</span>
+            </div>
+            <span className="text-xl font-bold text-[var(--color-app-text-primary)]">2</span>
+          </div>
+          <div className="flex min-h-[120px] h-full flex-col items-center justify-center rounded-lg border border-app-default bg-app-surface px-3 py-2 text-center">
+            <div className="mb-2 flex items-center justify-center gap-1">
+              <span className="text-theme-xs leading-none text-app-muted">↑</span>
+              <span className="text-theme-xs font-semibold text-app-muted">Exit</span>
+            </div>
+            <span className="text-xl font-bold text-[var(--color-app-text-primary)]">1</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex h-full flex-col rounded-xl border border-app-default bg-app-elevated p-4">
+        <h5 className="mb-3 text-center text-theme-xs font-semibold uppercase tracking-[0.14em] text-app-muted">
+          Grains
+        </h5>
+        <div className="mt-auto grid grid-cols-2 items-stretch gap-3">
+          <div className="flex min-h-[120px] w-full flex-col items-center justify-center rounded-lg border border-warning-200 bg-warning-100 p-3 text-center">
+            <span className="block text-theme-xs font-semibold text-[var(--color-app-secondary)]">
+              Unloading
+            </span>
+            <span className="block text-sm font-bold text-[var(--color-app-secondary)]">
+              50MT | 1000 Bora
+            </span>
+          </div>
+          <div className="flex min-h-[120px] w-full flex-col items-center justify-center rounded-lg border border-success-200 bg-success-100 p-3 text-center">
+            <span className="block text-theme-xs font-semibold text-[var(--color-app-secondary)]">
+              Loading
+            </span>
+            <span className="block text-sm font-bold text-[var(--color-app-secondary)]">
+              50 MT | 1000 Bora
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex h-full flex-col rounded-xl border border-app-default bg-app-elevated p-4">
+        <h5 className="mb-3 text-center text-theme-xs font-semibold uppercase tracking-[0.14em] text-app-muted">
+          Operational Efficiency
+        </h5>
+        <div className="mt-auto grid grid-cols-2 items-stretch gap-3">
+          <div className="flex min-h-[120px] items-center justify-center rounded-lg border border-app-default bg-app-surface p-3 text-center">
+            <div className="flex flex-col items-center justify-center">
+              <h6 className="text-theme-xs font-semibold text-app-muted">Average Entry/Exit</h6>
+              <span className="text-lg font-bold text-[var(--color-app-text-primary)]">2.5 Hrs</span>
+            </div>
+          </div>
+          <div className="relative flex min-h-[120px] items-center justify-center rounded-lg border border-app-default bg-app-surface p-3">
+            <h6 className="absolute left-1/2 top-3 -translate-x-1/2 text-theme-xs font-semibold text-app-muted">
+              Vehicles
+            </h6>
+            <div className="flex items-center justify-center gap-8">
+              <div className="flex flex-col items-center">
+                <span className="mb-1 text-theme-xs font-semibold text-app-muted">Loading</span>
+                <span className="text-sm font-bold text-[var(--color-app-text-primary)]">1.5 Hrs</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="mb-1 text-theme-xs font-semibold text-app-muted">Unloading</span>
+                <span className="text-sm font-bold text-[var(--color-app-text-primary)]">2 Hrs</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
 export default function AdminPage() {
-  Chart.register(BarController, BarElement, CategoryScale, LinearScale, Legend, Tooltip);
   const chartRef = useRef<HTMLCanvasElement>(null);
+  const chartInstanceRef = useRef<Chart<'bar'> | null>(null);
 
   useEffect(() => {
     const ctx = chartRef.current?.getContext('2d');
     if (!ctx) return;
+
+    if (chartInstanceRef.current) {
+      chartInstanceRef.current.destroy();
+      chartInstanceRef.current = null;
+    }
+
+    const computedStyles = getComputedStyle(document.documentElement);
+    const getTokenColor = (primaryToken: string, fallbackToken: string) =>
+      computedStyles.getPropertyValue(primaryToken).trim() ||
+      computedStyles.getPropertyValue(fallbackToken).trim();
+
+    const brandPrimary = getTokenColor('--color-app-primary', '--color-app-secondary');
+    const brandAccent = getTokenColor('--color-app-accent', '--color-app-status-info');
+    const textSubtle = getTokenColor('--color-app-text-subtle', '--color-app-text-muted');
+    const borderDefault = getTokenColor('--color-app-border-default', '--color-app-border-strong');
 
     const chart = new Chart(ctx, {
       type: 'bar',
@@ -32,609 +262,252 @@ export default function AdminPage() {
           {
             label: 'No of devices',
             data: [8, 8, 8, 38, 62, 40, 42],
-            backgroundColor: '#4ade80',
+            backgroundColor: brandPrimary,
+            borderRadius: 6,
           },
           {
             label: 'Working',
             data: [8, 8, 8, 38, 25, 35, 33],
-            backgroundColor: '#2563eb',
+            backgroundColor: brandAccent,
+            borderRadius: 6,
           },
         ],
       },
       options: {
         responsive: true,
-        plugins: { legend: { position: 'top' }, tooltip: { enabled: true } },
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              color: textSubtle,
+              boxWidth: 18,
+              boxHeight: 10,
+              borderRadius: 4,
+            },
+          },
+          tooltip: { enabled: true },
+        },
         scales: {
           y: {
             type: 'linear',
             beginAtZero: true,
             max: 70,
-            ticks: { stepSize: 10 },
+            ticks: { stepSize: 10, color: textSubtle },
+            grid: { color: borderDefault },
           },
-          x: { type: 'category' },
+          x: { type: 'category', ticks: { color: textSubtle }, grid: { display: false } },
         },
       },
     });
+    chartInstanceRef.current = chart;
 
     return () => {
-      chart.destroy();
+      chartInstanceRef.current?.destroy();
+      chartInstanceRef.current = null;
     };
   }, []);
-  interface CameraData {
-    id: number;
-    warehouse: string;
-    camera: string;
-    thumbnail: string;
-    videoURL?: string;
-  }
-
-  // For Alert
-  const alertsData = [
-    {
-      location: 'Warehouse 1',
-      type: 'Fire Alert',
-      message: 'Camera 1 has observed fire in the premise.',
-      dateTime: '22 June | 11:00 PM',
-      accountablePerson: 'ABC Kumar',
-      action: 'Raised',
-      priority: 'high',
-    },
-    {
-      location: 'Warehouse 2',
-      type: 'Vehicle Entry',
-      message: 'ANPR 1 has observed entry of vehicle No. abc123',
-      dateTime: '22 June | 09:00 AM',
-      accountablePerson: 'XYZ Kumar',
-      action: 'Informed',
-      priority: 'medium',
-    },
-    {
-      location: 'Warehouse 4',
-      type: 'Device Failure',
-      message: 'No response from Camera No 1 since 2hr. Installed at Gate no 1',
-      dateTime: '22 June | 11:00 PM',
-      accountablePerson: 'ABC Kumar',
-      action: 'Escalated',
-      priority: 'normal',
-    },
-    {
-      location: 'Warehouse 6',
-      type: 'Human Entry',
-      message: 'Gate camera has observed a human entry from the side gate.',
-      dateTime: '22 June | 11:00 PM',
-      accountablePerson: 'ABC Kumar',
-      action: 'Escalated',
-      priority: 'low',
-    },
-  ];
-
-  // Color for Alert on basis of Priority
-  const getPriorityBg = (priority: string) => {
-    switch (priority) {
-      case 'high':
-        return 'bg-red-300';
-      case 'medium':
-        return 'bg-red-100';
-      case 'low':
-        return 'bg-yellow-100';
-      default:
-        return 'bg-white';
-    }
-  };
-
-  /**
-   *
-   * https://live.indicsoft.com/cameras/add?name=cameraDemoTwo&rtsp=rtsp%3A%2F%2Fadmin%3AIstpl.25%40115.246.131.14%3A554%2Fcam%2Frealmonitor%3Fchannel%3D1%26subtype%3D0
-   *
-   * rtsp://admin:Istpl.25@115.246.131.14:554/cam/realmonitor?channel=1&subtype=0
-   *
-   * https://live.indicsoft.com/cameras/remove/cameraDemo
-   *
-   */
-
-  const cameraData: CameraData[] = [
-    {
-      id: 1,
-      warehouse: 'Warehouse1',
-      camera: 'Cam 1',
-      thumbnail:
-        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
-      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
-    },
-    {
-      id: 2,
-      warehouse: 'Warehouse2',
-      camera: 'Cam 2',
-      thumbnail:
-        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
-      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam2&mp4=flac',
-    },
-    {
-      id: 3,
-      warehouse: 'Warehouse3',
-      camera: 'Cam 3',
-      thumbnail:
-        'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
-      videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam3&mp4=flac',
-    },
-  ];
 
   return (
-    <div className="w-full bg-gray-100 dark:bg-gray-900 dark:text-white rounded-lg p-4">
-      <h2 className="text-center text-xl font-bold my-4">Video.js HLS Test</h2>
+    <div className="w-full space-y-5 text-[var(--color-app-text-primary)] sm:space-y-6">
+      <section className="rounded-2xl border border-app-default bg-app-surface px-4 py-4 shadow-theme-xs sm:px-5 sm:py-5">
+        <div className="space-y-4 sm:space-y-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="space-y-0.5">
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Video.js HLS Test</h1>
+              <p className="text-theme-xs text-app-muted">Overview by selected warehouse</p>
+            </div>
+            <div className="w-full sm:w-36">
+              <Formik initialValues={{ warehouse: 1 }} onSubmit={() => {}}>
+                <Form>
+                  <SelectInput
+                    name="warehouse"
+                    label=""
+                    options={[
+                      { label: '1', value: 1 },
+                      { label: '2', value: 2 },
+                      { label: '3', value: 3 },
+                      { label: '4', value: 4 },
+                    ]}
+                  />
+                </Form>
+              </Formik>
+            </div>
+          </div>
 
-      {/* Alert and Notifications */}
+          <div className="flex flex-col gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 sm:flex-row sm:justify-between items-center">
+            <p className="text-sm leading-relaxed text-[var(--color-app-text-primary)]">
+              <WarningOutlined className="mr-2 text-base text-app-danger" />
+              <span className="font-semibold">Warning 1 -</span>{' '}
+              <span>(Fire alert) - Camera 1 has observed fire in the premises.</span>{' '}
+              <span className="text-app-danger">Immediate attention required!</span>
+            </p>
+            <button
+              type="button"
+              className="self-end rounded-lg p-1 text-app-muted transition-colors hover:bg-app-surface hover:text-[var(--color-app-text-primary)] sm:self-start"
+              aria-label="Dismiss warning"
+            >
+              <CloseOutlined className="text-base" />
+            </button>
+          </div>
+        </div>
+      </section>
 
-      <div className="bg-red-100 p-3 rounded-md flex items-center justify-between">
-        <h2 className="text-sm">
-          <WarningOutlined style={{ fontSize: '20px', color: '#FF0000' }} />{' '}
-          <span className="font-bold dark:text-gray-700">Warning 1 -</span>{' '}
-          <span className="dark:text-gray-700">
-            (Fire alert) - Camera 1 has observed fire in the premises.
-          </span>{' '}
-          <span className="text-red-600">Immediate attention required!</span>
-        </h2>
-        <button>
-          <CloseOutlined className="text-xl text-gray-500" />
-        </button>
-      </div>
+      <div className="space-y-4 sm:space-y-5">
+        <div className="grid w-full grid-cols-1 gap-5 xl:grid-cols-2 xl:items-stretch">
+          <div className="flex flex-col rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
+            <div className="mb-4 space-y-1">
+              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Warehouse Capacity</h2>
+              <p className="text-theme-xs text-app-muted">Planned vs current capacity snapshot</p>
+            </div>
 
-      {/* Dashboard Starts */}
-      <div>
-        <div className="flex items-center justify-between my-2">
-          <h4 className="my-4">Dashboard</h4>
-          <Formik initialValues={{ name: '' }} onSubmit={values => console.log(values)}>
-            <Form>
-              <SelectInput
-                name="warehouse"
-                label=""
-                options={[
-                  { label: '1', value: true },
-                  { label: '2', value: false },
-                  { label: '3', value: false },
-                  { label: '4', value: false },
-                ]}
+            <div className="rounded-xl border border-app-default bg-app-elevated px-4 py-2.5 text-center">
+              <p className="text-base font-semibold text-[var(--color-app-secondary)] sm:text-lg">
+                No. of Warehouses: 5
+              </p>
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="rounded-xl border border-app-default bg-app-surface p-4 shadow-theme-xs">
+                <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)]">
+                  Planned Capacity
+                </h5>
+                <div className="my-4 grid grid-cols-2 gap-3 sm:gap-4">
+                  <ValueTile value="6L (MT)" tone="base" />
+                  <ValueTile value="1,20L Bags" tone="muted" />
+                </div>
+                <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)]">
+                  As per State ERP
+                </h5>
+                <div className="my-4 grid grid-cols-2 gap-3 sm:gap-4">
+                  <ValueTile value="6L (MT)" tone="base" />
+                  <ValueTile value="1,20L Bags" tone="muted" />
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-app-default bg-app-surface p-4 shadow-theme-xs">
+                <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)]">
+                  Current Status
+                </h5>
+                <div className="my-4 grid grid-cols-2 gap-3 sm:gap-4">
+                  <ValueTile value="4.5L (MT)" tone="soft-danger" />
+                  <ValueTile value="90K Bags" tone="danger" />
+                </div>
+                <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)]">
+                  As per State ERP
+                </h5>
+                <div className="my-4 grid grid-cols-2 gap-3 sm:gap-4">
+                  <ValueTile value="5L (MT)" tone="base" />
+                  <ValueTile value="1L Bags" tone="muted" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
+            <div className="mb-4 space-y-1">
+              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">ICT Devices</h2>
+              <p className="text-theme-xs text-app-muted">
+                Total connected devices vs currently working devices
+              </p>
+            </div>
+            <div className="relative mt-4 min-h-[300px] w-full flex-1 rounded-xl border border-app-default bg-app-elevated p-3 sm:min-h-[340px] sm:p-4 lg:min-h-[380px]">
+              <canvas
+                ref={chartRef}
+                role="img"
+                aria-label="Bar chart comparing connected and working ICT devices by category"
               />
-            </Form>
-          </Formik>
-        </div>
-
-        {/* Container -1 with chart */}
-        <div className="grid w-full grid-cols-1 md:grid-cols-2 gap-4 my-2">
-          {/* Left container */}
-          <div className="border bg-white dark:bg-gray-950 border-gray-300 rounded-md p-4">
-            <h5 className="bg-[#D0DD8C] text-gray-800 text-center rounded-md py-2 font-bold">
-              No. of Warehouses: 5
-            </h5>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
-              <div className="border border-gray-300 rounded-md p-4">
-                <h5 className="font-bold">Planned Capacity</h5>
-                <div className="grid grid-cols-2 gap-4 my-4">
-                  <div className="aspect-square flex items-center justify-center border border-gray-300 rounded-md font-bold bg-[#D0DD8C] text-gray-800">
-                    6L (MT)
-                  </div>
-                  <div className="aspect-square flex items-center justify-center border border-gray-300 rounded-md font-bold bg-[#8FCBB6] text-gray-800">
-                    1,20L Bags
-                  </div>
-                </div>
-                <h5 className="font-bold">As per State ERP</h5>
-                <div className="grid grid-cols-2 gap-4 my-4">
-                  <div className="aspect-square flex items-center justify-center border border-gray-300 rounded-md font-bold bg-[#D0DD8C] text-gray-800">
-                    6L (MT)
-                  </div>
-                  <div className="aspect-square flex items-center justify-center border border-gray-300 rounded-md font-bold bg-[#8FCBB6] text-gray-800">
-                    1,20L Bags
-                  </div>
-                </div>
-              </div>
-              <div className="border border-gray-300 rounded-md p-4">
-                <h5 className="font-bold">Current Status</h5>
-                <div className="grid grid-cols-2 gap-4 my-4">
-                  <div className="aspect-square flex items-center justify-center border border-gray-300 rounded-md font-bold bg-red-200 text-gray-800">
-                    4.5L (MT)
-                  </div>
-                  <div className="aspect-square flex items-center justify-center border border-gray-300 rounded-md font-bold bg-red-800 text-white">
-                    90K Bags
-                  </div>
-                </div>
-                <h5 className="font-bold">As per State ERP</h5>
-                <div className="grid grid-cols-2 gap-4 my-4">
-                  <div className="aspect-square flex items-center justify-center border border-gray-300 rounded-md font-bold bg-[#D0DD8C] text-gray-800">
-                    5L (MT)
-                  </div>
-                  <div className="aspect-square flex items-center justify-center border border-gray-300 rounded-md font-bold bg-[#8FCBB6] text-gray-800">
-                    1L Bags
-                  </div>
-                </div>
-              </div>
             </div>
-          </div>
-
-          {/* Right Container with Chart */}
-          <div className="border bg-white dark:bg-gray-950 dark:text-white border-gray-300 rounded-md p-4">
-            <h4 className="my-4">ICT Devices</h4>
-            <canvas ref={chartRef} className="w-full " style={{ height: '80%' }} />
           </div>
         </div>
 
-        {/* Container with Entry Exit and Operational Efficiency */}
-        <div className="border bg-white dark:bg-gray-950 border-gray-300 rounded-md">
-          {/* Today's Data Section */}
-          <div className="border-b border-gray-300 p-4">
-            <h5 className="py-2 font-bold">Vehicle Entry Exit and Operational Efficiency</h5>
-            <div className="my-2">
-              <Formik
-                initialValues={{ deviceName: '', purchaseDate: null }}
-                onSubmit={values => console.log('Submitted:', values)}
-              >
-                <Form className="space-y-4">
-                  <div>
-                    <DatePicker
-                      onChange={(date, dateString) => console.log('purchaseDate', date)}
-                      placeholder="Today"
-                      className="rounded-lg"
-                    />
-                  </div>
-                </Form>
-              </Formik>
+        <div className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs">
+          <div className="border-b border-app-default p-4 sm:p-5">
+            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+              Vehicle Entry Exit and Operational Efficiency
+            </h2>
+          </div>
+          {operationRanges.map(range => (
+            <OperationalSnapshot key={range} rangeLabel={range} />
+          ))}
+        </div>
+
+        <div className="w-full rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
+          <div className="mb-4 flex flex-col gap-3 border-b border-app-default pb-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-0.5">
+              <h2 className="text-lg font-semibold text-[var(--color-app-text-primary)] sm:text-xl">
+                Recent Alerts (2)
+              </h2>
+              <p className="text-theme-xs text-app-muted">
+                Latest critical and operational notifications
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 my-4">
-              {/* Vehicles Section */}
-              <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col items-start min-w-0 md:col-span-1 lg:col-span-1">
-                <h4 className="text-sm font-semibold text-gray-700  dark:text-gray-900 mb-2 text-center w-full">
-                  Vehicles
-                </h4>
-                <div className="flex justify-between items-center text-sm w-full dark:text-gray-900">
-                  <div className="flex flex-col items-center">
-                    <div className="flex items-center">
-                      <span className="text-xl mr-1">↓</span>
-                      <span className="font-semibold">Entry</span>
-                    </div>
-                    <span className="text-xl font-bold">2</span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <div className="flex items-center">
-                      <span className="text-xl mr-1">↑</span>
-                      <span className="font-semibold">Exit</span>
-                    </div>
-                    <span className="text-xl font-bold">1</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Grains Section */}
-              <div className="bg-yellow-100  rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
-                <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
-                  Grains
-                </h5>
-                <div className="flex flex-col md:flex-row justify-center items-center gap-3 w-full">
-                  <div className="bg-orange-200 rounded-md p-2 flex-1 text-center w-full">
-                    <span className="text-xs font-semibold text-gray-700  block">Unloading</span>
-                    <span className="font-bold text-sm block dark:text-gray-900">
-                      50MT | 1000 Bora
-                    </span>
-                  </div>
-                  <div className="bg-green-200 rounded-md p-2 flex-1 text-center w-full">
-                    <span className="text-xs font-semibold text-gray-700 block">Loading</span>
-                    <span className="font-bold text-sm block dark:text-gray-900">
-                      50 MT | 1000 Bora
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Operational Efficiency Section */}
-              <div className="bg-gray-100 dark:bg-gray-400 dark:text-gray-900 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
-                <h5 className="text-sm font-semibold text-gray-700  mb-2 text-center w-full">
-                  Operational Efficiency
-                </h5>
-                <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
-                  <div className="flex flex-1 items-center justify-center bg-white dark:bg-gray-900 border border-gray-200 rounded-md p-3 text-center">
-                    <div className="flex flex-col items-center justify-center">
-                      <h6 className="text-xs font-semibold text-gray-700 dark:text-white">
-                        Average Entry/Exit
-                      </h6>
-                      <span className="font-bold text-lg dark:text-white">2.5 Hrs</span>
-                    </div>
-                  </div>
-                  <div className="bg-white dark:bg-gray-900 dark:text-white border border-gray-200 rounded-md p-3 flex flex-1 flex-col">
-                    <h6 className="text-xs font-semibold text-gray-700 text-center mb-1 dark:text-white">
-                      Vehicles
-                    </h6>
-                    <div className="flex justify-around items-center h-full">
-                      <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">
-                          Loading
-                        </span>
-                        <span className="font-bold text-sm">1.5 Hrs</span>
-                      </div>
-                      <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">
-                          Unloading
-                        </span>
-                        <span className="font-bold text-sm">2 Hrs</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-theme-xs font-medium text-app-muted">Priority</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted">
+                <span className="h-2 w-2 rounded-full bg-error-100" />
+                High
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted">
+                <span className="h-2 w-2 rounded-full bg-error-50" />
+                Medium
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted">
+                <span className="h-2 w-2 rounded-full bg-app-surface-elevated" />
+                Normal
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted">
+                <span className="h-2 w-2 rounded-full bg-warning-100" />
+                Low
+              </span>
             </div>
           </div>
 
-          {/* Last One Week Data Section */}
-          <div className="p-4 border-b border-gray-300">
-            <div className="my-2">
-              <Formik
-                initialValues={{ deviceName: '', purchaseDate: null }}
-                onSubmit={values => console.log('Submitted:', values)}
-              >
-                <Form className="space-y-4">
-                  <div>
-                    <DatePicker
-                      onChange={(date, dateString) => console.log('purchaseDate', date)}
-                      placeholder="Last one week"
-                      className="rounded-lg"
-                    />
-                  </div>
-                </Form>
-              </Formik>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 my-4">
-              {/* Vehicles Section */}
-              <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col items-start min-w-0 md:col-span-1 lg:col-span-1">
-                <h4 className="text-sm font-semibold text-gray-700  dark:text-gray-900 mb-2 text-center w-full">
-                  Vehicles
-                </h4>
-                <div className="flex justify-between items-center text-sm w-full dark:text-gray-900">
-                  <div className="flex flex-col items-center">
-                    <div className="flex items-center">
-                      <span className="text-xl mr-1">↓</span>
-                      <span className="font-semibold">Entry</span>
-                    </div>
-                    <span className="text-xl font-bold">2</span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <div className="flex items-center">
-                      <span className="text-xl mr-1">↑</span>
-                      <span className="font-semibold">Exit</span>
-                    </div>
-                    <span className="text-xl font-bold">1</span>
-                  </div>
+          <div className="overflow-x-auto">
+            <div className="min-w-[980px]">
+              <div className="rounded-lg border border-app-default bg-app-elevated">
+                <div className="grid grid-cols-7 gap-4 px-4 py-3">
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Location</div>
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Type</div>
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Message</div>
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Video/Pic Url</div>
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Date/Time</div>
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Accountable Person</div>
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Action</div>
                 </div>
               </div>
 
-              {/* Grains Section */}
-              <div className="bg-yellow-100  rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
-                <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
-                  Grains
-                </h5>
-                <div className="flex flex-col md:flex-row justify-center items-center gap-3 w-full">
-                  <div className="bg-orange-200 rounded-md p-2 flex-1 text-center w-full">
-                    <span className="text-xs font-semibold text-gray-700  block">Unloading</span>
-                    <span className="font-bold text-sm block dark:text-gray-900">
-                      50MT | 1000 Bora
-                    </span>
-                  </div>
-                  <div className="bg-green-200 rounded-md p-2 flex-1 text-center w-full">
-                    <span className="text-xs font-semibold text-gray-700 block">Loading</span>
-                    <span className="font-bold text-sm block dark:text-gray-900">
-                      50 MT | 1000 Bora
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Operational Efficiency Section */}
-              <div className="bg-gray-100 dark:bg-gray-400 dark:text-gray-900 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
-                <h5 className="text-sm font-semibold text-gray-700  mb-2 text-center w-full">
-                  Operational Efficiency
-                </h5>
-                <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
-                  <div className="flex flex-1 items-center justify-center bg-white dark:bg-gray-900 border border-gray-200 rounded-md p-3 text-center">
-                    <div className="flex flex-col items-center justify-center">
-                      <h6 className="text-xs font-semibold text-gray-700 dark:text-white">
-                        Average Entry/Exit
-                      </h6>
-                      <span className="font-bold text-lg dark:text-white">2.5 Hrs</span>
+              <div className="mt-2 space-y-2">
+                {alertRows.map((alert, index) => (
+                  <div
+                    key={index}
+                    className={`grid grid-cols-7 gap-4 rounded-lg border border-app-default px-4 py-3 ${getPriorityRowTone(alert.priority)}`}
+                  >
+                    <div className="text-sm font-semibold text-[var(--color-app-text-primary)]">
+                      {alert.location}
                     </div>
-                  </div>
-                  <div className="bg-white dark:bg-gray-900 dark:text-white border border-gray-200 rounded-md p-3 flex flex-1 flex-col">
-                    <h6 className="text-xs font-semibold text-gray-700 text-center mb-1 dark:text-white">
-                      Vehicles
-                    </h6>
-                    <div className="flex justify-around items-center h-full">
-                      <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">
-                          Loading
-                        </span>
-                        <span className="font-bold text-sm">1.5 Hrs</span>
-                      </div>
-                      <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">
-                          Unloading
-                        </span>
-                        <span className="font-bold text-sm">2 Hrs</span>
-                      </div>
+                    <div className="text-sm text-app-muted">{alert.type}</div>
+                    <div className="text-sm text-app-muted">{alert.message}</div>
+                    <div className="flex justify-center">
+                      <button
+                        type="button"
+                        aria-label={`Open alert media for ${alert.location}`}
+                        className="rounded-md p-1 text-app-muted transition-colors hover:bg-app-surface hover:text-[var(--color-app-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-app-surface)]"
+                      >
+                        <LinkOutlined className="text-base" />
+                      </button>
                     </div>
+                    <div className="text-sm text-app-muted">{alert.dateTime}</div>
+                    <div className="text-sm text-app-muted">{alert.accountablePerson}</div>
+                    <div className="text-sm text-app-muted">{alert.action}</div>
                   </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Last One Month Data Section */}
-          <div className="p-4">
-            <div className="my-2">
-              <Formik
-                initialValues={{ deviceName: '', purchaseDate: null }}
-                onSubmit={values => console.log('Submitted:', values)}
-              >
-                <Form className="space-y-4">
-                  <div>
-                    <DatePicker
-                      onChange={(date, dateString) => console.log('purchaseDate', date)}
-                      placeholder="Last one month"
-                      className="rounded-lg"
-                    />
-                  </div>
-                </Form>
-              </Formik>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 my-4">
-              {/* Vehicles Section */}
-              <div className="bg-blue-100 rounded-md px-6 py-4 flex flex-col items-start min-w-0 md:col-span-1 lg:col-span-1">
-                <h4 className="text-sm font-semibold text-gray-700  dark:text-gray-900 mb-2 text-center w-full">
-                  Vehicles
-                </h4>
-                <div className="flex justify-between items-center text-sm w-full dark:text-gray-900">
-                  <div className="flex flex-col items-center">
-                    <div className="flex items-center">
-                      <span className="text-xl mr-1">↓</span>
-                      <span className="font-semibold">Entry</span>
-                    </div>
-                    <span className="text-xl font-bold">2</span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <div className="flex items-center">
-                      <span className="text-xl mr-1">↑</span>
-                      <span className="font-semibold">Exit</span>
-                    </div>
-                    <span className="text-xl font-bold">1</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Grains Section */}
-              <div className="bg-yellow-100  rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
-                <h5 className="text-sm font-semibold text-gray-700 mb-2 text-center w-full">
-                  Grains
-                </h5>
-                <div className="flex flex-col md:flex-row justify-center items-center gap-3 w-full">
-                  <div className="bg-orange-200 rounded-md p-2 flex-1 text-center w-full">
-                    <span className="text-xs font-semibold text-gray-700  block">Unloading</span>
-                    <span className="font-bold text-sm block dark:text-gray-900">
-                      50MT | 1000 Bora
-                    </span>
-                  </div>
-                  <div className="bg-green-200 rounded-md p-2 flex-1 text-center w-full">
-                    <span className="text-xs font-semibold text-gray-700 block">Loading</span>
-                    <span className="font-bold text-sm block dark:text-gray-900">
-                      50 MT | 1000 Bora
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Operational Efficiency Section */}
-              <div className="bg-gray-100 dark:bg-gray-400 dark:text-gray-900 rounded-md p-4 flex flex-col items-start md:col-span-2 lg:col-span-2">
-                <h5 className="text-sm font-semibold text-gray-700  mb-2 text-center w-full">
-                  Operational Efficiency
-                </h5>
-                <div className="flex flex-col md:flex-row justify-center items-stretch gap-3 w-full">
-                  <div className="flex flex-1 items-center justify-center bg-white dark:bg-gray-900 border border-gray-200 rounded-md p-3 text-center">
-                    <div className="flex flex-col items-center justify-center">
-                      <h6 className="text-xs font-semibold text-gray-700 dark:text-white">
-                        Average Entry/Exit
-                      </h6>
-                      <span className="font-bold text-lg dark:text-white">2.5 Hrs</span>
-                    </div>
-                  </div>
-                  <div className="bg-white dark:bg-gray-900 dark:text-white border border-gray-200 rounded-md p-3 flex flex-1 flex-col">
-                    <h6 className="text-xs font-semibold text-gray-700 text-center mb-1 dark:text-white">
-                      Vehicles
-                    </h6>
-                    <div className="flex justify-around items-center h-full">
-                      <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">
-                          Loading
-                        </span>
-                        <span className="font-bold text-sm">1.5 Hrs</span>
-                      </div>
-                      <div className="flex flex-col items-center">
-                        <span className="text-xs font-semibold text-gray-700 mb-1 dark:text-white">
-                          Unloading
-                        </span>
-                        <span className="font-bold text-sm">2 Hrs</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Alert Container */}
-        <div className="w-full border bg-white dark:bg-gray-900 dark:text-white border-gray-300 rounded-md p-4 my-2">
-          {/* Header */}
-          <div className="flex items-center justify-between mb-4 ">
-            <h4 className="text-lg font-semibold text-gray-800 dark:text-white">
-              Recent Alerts (2)
-            </h4>
-
-            {/* Priority Legend */}
-            <div className="flex items-center gap-4">
-              <span className="text-sm font-medium text-gray-600 dark:text-white">Priority</span>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-red-300 rounded"></div>
-                <span className="text-xs text-gray-600 dark:text-white">High</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-red-100 rounded"></div>
-                <span className="text-xs text-gray-600 dark:text-white">Medium</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-gray-100 rounded"></div>
-                <span className="text-xs text-gray-600 dark:text-white">Normal</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-yellow-100 rounded"></div>
-                <span className="text-xs text-gray-600 dark:text-white">Low</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Table Container */}
-          <div className="bg-white dark:bg-gray-900">
-            {/* Table Header */}
-            <div className="bg-gray-200 my-2 border border-gray-300 rounded-md">
-              <div className="grid grid-cols-7 gap-4 p-4">
-                <div className="text-sm font-semibold text-gray-700">Location</div>
-                <div className="text-sm font-semibold text-gray-700">Type</div>
-                <div className="text-sm font-semibold text-gray-700">Message</div>
-                <div className="text-sm font-semibold text-gray-700">Video/Pic Url</div>
-                <div className="text-sm font-semibold text-gray-700">Date/Time</div>
-                <div className="text-sm font-semibold text-gray-700">Accountable Person</div>
-                <div className="text-sm font-semibold text-gray-700">Action</div>
-              </div>
-            </div>
-
-            {/* Table Rows */}
-            <div className="divide-y divide-gray-200">
-              {alertsData.map((alert, index) => (
-                <div
-                  key={index}
-                  className={`grid grid-cols-7 gap-4 p-4 my-2 border border-gray-300 rounded-md ${getPriorityBg(alert.priority)}`}
-                >
-                  <div className="text-sm text-gray-800 font-medium">{alert.location}</div>
-                  <div className="text-sm text-gray-700">{alert.type}</div>
-                  <div className="text-sm text-gray-700">{alert.message}</div>
-                  <div className="flex justify-center">
-                    <LinkOutlined className="text-lg text-gray-500 cursor-pointer hover:text-blue-500" />
-                  </div>
-                  <div className="text-sm text-gray-700">{alert.dateTime}</div>
-                  <div className="text-sm text-gray-700">{alert.accountablePerson}</div>
-                  <div className="text-sm text-gray-700">{alert.action}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Live Camera Feeds Container */}
         <CameraWall cameras={cameraData} />
       </div>
     </div>

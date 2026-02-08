@@ -5,19 +5,17 @@ import OperationsLogList from '@/components/admin/inventory/OperationsLogList';
 
 const OperationsListingPage = () => {
   return (
-    <div className="min-h-screen bg-gray-50/50">
+    <>
       <PageBreadCrumb
-        isTablePage
         pageTitle="Operation Logs"
+        pageDescription="Review loading and unloading activities across warehouse operations."
         breadcrumbs={[
           { label: 'Inventory Logs', href: '/admin/inventory-logs' },
           { label: 'Loading / Unloading', href: '#' },
         ]}
       />
-      <div className="max-w-6xl mx-auto p-4 lg:p-6">
-        <OperationsLogList />
-      </div>
-    </div>
+      <OperationsLogList />
+    </>
   );
 };
 

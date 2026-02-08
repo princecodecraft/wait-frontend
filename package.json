@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "sync-design-tokens": "node scripts/sync-design-tokens.mjs && prettier --write app/styles/design-tokens.generated.css",
     "prepare": "husky install",
     "format": "prettier --write ."
   },

@@ -1,6 +1,6 @@
 'use client';
-import React from 'react';
-import { ArrowBigDown, SearchIcon } from 'lucide-react';
+import React, { useId } from 'react';
+import { ChevronDown, SearchIcon } from 'lucide-react';
 
 interface FilterBoxProps {
   isFilterOpen: boolean;
@@ -17,54 +17,49 @@ const FilterBox = ({
   title = 'FILTER BY',
   hint = 'Click to search',
 }: FilterBoxProps) => {
+  const panelId = useId();
+
   return (
-    <div
-      className="rounded-xl shadow-md bg-white dark:bg-gray-700"
-      style={{
-        transition: 'all 0.3s ease-in-out',
-      }}
-    >
-      <div className="flex justify-between items-center cursor-pointer" onClick={toggleFilter}>
-        <button
-          className={`bg-secondary text-white border border-primary px-[30px] py-[10px] font-medium rounded-br-[50px] transition-all duration-300 ease-in-out ${
-            isFilterOpen ? 'py-[20px]' : ''
-          }`}
-        >
-          <div className="flex items-center">
-            {!isFilterOpen && <SearchIcon className="text-white" />}
-            <span
-              className={`${
-                isFilterOpen ? 'font-bold' : 'font-normal ml-2'
-              } transition-all duration-300`}
-            >
-              {isFilterOpen ? title : 'Filter'}
-            </span>
+    <section className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs">
+      <button
+        type="button"
+        onClick={toggleFilter}
+        aria-expanded={isFilterOpen}
+        aria-controls={panelId}
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-app-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-app-surface)] sm:px-5"
+      >
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-app-default bg-app-elevated text-app-muted">
+            <SearchIcon size={16} aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold tracking-tight text-[var(--color-app-text-primary)]">
+              {title}
+            </p>
+            <p className="text-theme-xs text-app-muted">{hint}</p>
           </div>
-        </button>
-
-        <p className="text-secondary hidden md:block">{isFilterOpen ? '' : hint}</p>
-
-        <ArrowBigDown
-          className={`text-secondary mr-4 transition-transform duration-300 ease-in-out ${
+        </div>
+        <span
+          className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border border-app-default bg-app-elevated text-app-muted transition-transform duration-300 ${
             isFilterOpen ? 'rotate-180' : 'rotate-0'
           }`}
-        />
-      </div>
+        >
+          <ChevronDown size={16} aria-hidden="true" />
+        </span>
+      </button>
 
       <div
-        className="transition-all duration-500 ease-in-out"
-        style={{
-          maxHeight: isFilterOpen ? '500px' : '0px',
-          opacity: isFilterOpen ? 1 : 0,
-          overflowY: isFilterOpen ? 'auto' : 'hidden',
-          transform: isFilterOpen ? 'translateY(0)' : 'translateY(-10px)',
-          visibility: isFilterOpen ? 'visible' : 'hidden',
-          padding: isFilterOpen ? '8px' : '0 8px',
-        }}
+        id={panelId}
+        role="region"
+        className={`grid border-t border-app-default transition-all duration-300 ease-out ${
+          isFilterOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+        }`}
       >
-        {children}
+        <div className="overflow-hidden">
+          <div className="max-h-[70vh] overflow-y-auto p-4 sm:p-5">{children}</div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

@@ -16,7 +16,7 @@ const OperationsPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
+    <>
       <PageBreadCrumb
         pageTitle="Loading / Unloading"
         breadcrumbs={[
@@ -24,19 +24,17 @@ const OperationsPage = () => {
           { label: 'Loading / Unloading', href: '/admin/inventory-logs/loading-unloading' },
         ]}
       />
-      <div className="max-w-6xl mx-auto p-4 lg:p-6">
-        <Card className="shadow-sm rounded-xl border-gray-100 dark:bg-gray-900 dark:border-gray-800">
+      <div className="w-full">
+        <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs">
           <div className="flex items-center gap-4 mb-8">
-            <div className="p-3 bg-brand-50 dark:bg-brand-500/10 rounded-xl text-blue-500">
+            <div className="rounded-xl bg-app-elevated p-3 text-app-primary">
               <BaggageClaim className="w-8 h-8" />
             </div>
             <div>
-              <Title level={3} className="!m-0 dark:text-gray-100">
+              <Title level={3} className="!m-0 !text-[var(--color-app-text-primary)]">
                 Operation Record
               </Title>
-              <p className="text-gray-500 dark:text-gray-400 mt-1">
-                Capture loading and unloading activities
-              </p>
+              <p className="mt-1 text-app-muted">Capture loading and unloading activities</p>
             </div>
           </div>
 
@@ -45,11 +43,10 @@ const OperationsPage = () => {
             config={inventoryLogsConfig.operations}
             onFinish={onFinish}
             submitButtonText="Save Record"
-            submitButtonProps={{ className: 'bg-brand-500 mt-4 px-10 rounded-lg h-12' }}
           />
         </Card>
       </div>
-    </div>
+    </>
   );
 };
 

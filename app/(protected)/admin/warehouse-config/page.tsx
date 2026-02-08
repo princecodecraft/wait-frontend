@@ -13,13 +13,11 @@ const WarehouseConfigPage = () => {
   return (
     <>
       <PageBreadCrumb
-        isTablePage
         pageTitle="Warehouse Config"
+        pageDescription="Review and manage warehouse database connection configurations."
         breadcrumbs={[{ label: 'Admin', href: '/admin' }]}
       />
-      <div className="w-full bg-gray-100 rounded-xl p-4">
-        <WarehouseConfigList />
-      </div>
+      <WarehouseConfigList />
     </>
   );
 };

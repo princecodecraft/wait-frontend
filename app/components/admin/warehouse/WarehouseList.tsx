@@ -1,22 +1,30 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Table, Tag, Button, Space, Spin, Pagination } from 'antd';
-import {
-  EyeOutlined,
-  EditOutlined,
-  // DeleteOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-} from '@ant-design/icons';
+import { Button, Modal, Pagination, Table } from 'antd';
+import { ExclamationCircleOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+
 import WarehouseFilter, { WarehouseFilterValues } from './WarehouseFilter';
-import {
-  WarehouseService,
-  // WarehouseListResult,
-  Warehouse,
-} from '@/services/warehouse/warehouse.service';
+import { WarehouseService, Warehouse } from '@/services/warehouse/warehouse.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
+import RowActionsMenu from '@/components/common/RowActionsMenu';
+
+type WarehouseRecord = Warehouse & {
+  warehouseCode?: string | null;
+  isActive?: boolean | string | number | null;
+  status?: string | null;
+};
+
+type WarehouseListResult = {
+  data: WarehouseRecord[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
+
+type WarehouseActiveState = 'active' | 'inactive' | 'unknown';
 
 const defaultFilters: WarehouseFilterValues = {
   search: '',
@@ -29,6 +37,49 @@ const defaultFilters: WarehouseFilterValues = {
   limit: 10,
 };
 
+const defaultResult: WarehouseListResult = {
+  data: [],
+  total: 0,
+  page: 1,
+  limit: defaultFilters.limit,
+  totalPages: 0,
+};
+
+const getTypePillTone = (value?: string) => {
+  const normalized = (value || '').toLowerCase();
+  if (normalized === 'distribution')
+    return 'border-info-200 bg-info-50 text-[var(--color-app-status-info)]';
+  if (normalized === 'storage')
+    return 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]';
+  return 'border-app-default bg-app-elevated text-app-muted';
+};
+
+const toActiveState = (value: unknown): WarehouseActiveState => {
+  if (typeof value === 'boolean') return value ? 'active' : 'inactive';
+  if (typeof value === 'number') {
+    if (value === 1) return 'active';
+    if (value === 0) return 'inactive';
+    return 'unknown';
+  }
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase();
+    if (['active', 'true', '1', 'enabled'].includes(normalized)) return 'active';
+    if (['inactive', 'false', '0', 'disabled'].includes(normalized)) return 'inactive';
+  }
+  return 'unknown';
+};
+
+const resolveWarehouseActive = (record: WarehouseRecord): WarehouseActiveState => {
+  const fromIsActive = toActiveState(record.isActive);
+  if (fromIsActive !== 'unknown') return fromIsActive;
+  return toActiveState(record.status);
+};
+
+const formatMetric = (value?: number | null) => {
+  if (typeof value !== 'number') return '-';
+  return value;
+};
+
 const WarehouseList = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -36,13 +87,7 @@ const WarehouseList = () => {
   const [filters, setFilters] = useState<WarehouseFilterValues>(defaultFilters);
   const [page, setPage] = useState<number>(1);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<any>({
-    data: [],
-    total: 0,
-    page: 1,
-    limit: defaultFilters.limit,
-    totalPages: 0,
-  });
+  const [result, setResult] = useState<WarehouseListResult>(defaultResult);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   useEffect(() => {
@@ -89,8 +134,8 @@ const WarehouseList = () => {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const query: any = {
-        page: page,
+      const query: Record<string, unknown> = {
+        page,
         limit: filters.limit,
         search: filters.search || undefined,
         warehouseType: filters.warehouseType || undefined,
@@ -100,10 +145,18 @@ const WarehouseList = () => {
         sortBy: filters.sortBy || undefined,
         sortOrder: filters.sortOrder || undefined,
       };
+
       const res = await WarehouseService.fetchList(query);
-      setResult(res);
+      setResult({
+        data: res?.data || [],
+        total: res?.total || 0,
+        page: res?.page || 1,
+        limit: res?.limit || filters.limit,
+        totalPages: res?.totalPages || 0,
+      });
     } catch (e) {
       handleApiError(e, toasts);
+      setResult(defaultResult);
     } finally {
       setLoading(false);
     }
@@ -124,100 +177,143 @@ const WarehouseList = () => {
     syncQuery(filters, p);
   };
 
+  const handleDelete = useCallback(
+    (record: WarehouseRecord) => {
+      Modal.confirm({
+        title: 'Delete Warehouse',
+        icon: <ExclamationCircleOutlined />,
+        content: (
+          <span>
+            Are you sure you want to delete warehouse
+            <b className="mx-1">{record.warehouseName}</b>?
+          </span>
+        ),
+        okText: 'Delete',
+        okType: 'danger',
+        cancelText: 'Cancel',
+        async onOk() {
+          try {
+            setLoading(true);
+            const ok = await WarehouseService.delete(record.id);
+            if (ok) {
+              toasts.success('Warehouse deleted');
+              await fetchData();
+            } else {
+              toasts.error('Delete failed');
+            }
+          } catch (e) {
+            handleApiError(e, toasts);
+          } finally {
+            setLoading(false);
+          }
+        },
+      });
+    },
+    [fetchData],
+  );
+
+  const showInitialLoadingState = loading && result.data.length === 0;
+
   const columns = useMemo(
     () => [
       {
         title: 'Name',
         dataIndex: 'warehouseName',
         key: 'warehouseName',
-        render: (text: string) => <span className="font-medium">{text}</span>,
+        render: (text: string) => (
+          <span className="font-semibold text-[var(--color-app-text-primary)]">{text || '-'}</span>
+        ),
       },
       {
         title: 'Code',
         dataIndex: 'warehouseCode',
         key: 'warehouseCode',
+        render: (value: string) => <span className="text-app-muted">{value || '-'}</span>,
       },
       {
         title: 'Type',
         dataIndex: 'warehouseType',
         key: 'warehouseType',
-        render: (v: string) => <Tag color="blue">{v}</Tag>,
+        render: (value: string) => (
+          <span
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${getTypePillTone(value)}`}
+          >
+            {value || 'Unknown'}
+          </span>
+        ),
       },
       {
         title: 'Storage (MT)',
         dataIndex: 'storageCapacity',
         key: 'storageCapacity',
-        render: (v: number) => (v ? v : '-'),
+        render: (value: number) => formatMetric(value),
       },
       {
         title: 'Bags Present',
         dataIndex: 'bagsPresent',
         key: 'bagsPresent',
-        render: (v: number) => (v ? v : '-'),
+        render: (value: number) => formatMetric(value),
       },
       {
         title: 'Max Bags',
         dataIndex: 'maxCapacityBags',
         key: 'maxCapacityBags',
-        render: (v: number) => (v ? v : '-'),
+        render: (value: number) => formatMetric(value),
       },
       {
         title: 'Active',
         key: 'active',
-        render: (_: any, r: Warehouse) => {
-          const active = true;
-          return <Tag color={active ? 'green' : 'red'}>{active ? 'Active' : 'Inactive'}</Tag>;
+        render: (_: unknown, record: WarehouseRecord) => {
+          const activeState = resolveWarehouseActive(record);
+          return (
+            <span
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
+                activeState === 'active'
+                  ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
+                  : activeState === 'inactive'
+                    ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
+                    : 'border-app-default bg-app-elevated text-app-muted'
+              }`}
+            >
+              {activeState === 'active'
+                ? 'Active'
+                : activeState === 'inactive'
+                  ? 'Inactive'
+                  : 'Unknown'}
+            </span>
+          );
         },
       },
       {
         title: 'Actions',
         key: 'actions',
         fixed: 'right',
-        render: (_: any, record: Warehouse) => (
-          <Space>
-            {/* <Button
-              icon={<EyeOutlined />}
-              size="small"
-              onClick={() => router.push(`/admin/warehouse/${record.id}`)}
-            /> */}
-            <Button
-              icon={<EditOutlined />}
-              size="small"
-              onClick={() => router.push(`/admin/warehouse/form/${record.id}`)}
+        width: 88,
+        render: (_: unknown, record: WarehouseRecord) => (
+          <div className="flex w-full items-center justify-end">
+            <RowActionsMenu
+              entityLabel={record.warehouseName || 'warehouse'}
+              onView={() => router.push(`/admin/warehouse/form/${record.id}`)}
+              onEdit={() => router.push(`/admin/warehouse/form/${record.id}`)}
+              onDelete={() => handleDelete(record)}
             />
-            {/* <Button
-              icon={<DeleteOutlined />}
-              danger
-              size="small"
-              onClick={() => toasts.error('Delete not implemented')}
-            /> */}
-          </Space>
+          </div>
         ),
       },
     ],
-    [router],
+    [handleDelete, router],
   );
 
   return (
-    <div className="space-y-4">
-      <WarehouseFilter
-        isFilterOpen={isFilterOpen}
-        toggleFilter={() => setIsFilterOpen(p => !p)}
-        initial={filters}
-        onApply={handleApplyFilters}
-        loading={loading}
-      />
-      <div className="flex justify-between items-center">
-        <div className="text-sm text-gray-600">
-          Showing {(result.page - 1) * result.limit + 1}-
-          {Math.min(result.page * result.limit, result.total)} of {result.total}
-        </div>
-        <div className="flex gap-2">
+    <div className="space-y-4 sm:space-y-5">
+      <section className="px-1 py-1 sm:px-0">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
           <Button
-            icon={<ReloadOutlined />}
-            onClick={() => fetchData()}
+            icon={<ReloadOutlined className={loading ? 'animate-spin' : ''} />}
+            onClick={fetchData}
             disabled={loading}
-            className="!border-gray-300"
+            aria-label="Refresh warehouse list"
+            className="h-11 rounded-xl border-app-default px-4 text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)]"
           >
             Refresh
           </Button>
@@ -225,33 +321,82 @@ const WarehouseList = () => {
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => router.push('/admin/warehouse/form')}
-            className="!bg-secondary hover:!bg-primary !border-none"
+            aria-label="Create new warehouse"
+            className="flex h-11 items-center gap-2 rounded-xl border-none bg-app-primary px-6 font-semibold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
           >
             Add Warehouse
           </Button>
         </div>
-      </div>
-      <div className="bg-white rounded-md p-3 border border-gray-200">
-        <Spin spinning={loading}>
-          <Table
-            columns={columns as any}
-            dataSource={result.data}
-            rowKey="id"
-            pagination={false}
-            scroll={{ x: 'max-content' }}
-            size="middle"
-          />
-        </Spin>
-        <div className="flex justify-end pt-4">
-          <Pagination
-            current={page}
-            pageSize={filters.limit}
-            total={result.total}
-            onChange={handlePageChange}
-            showSizeChanger={false}
-          />
-        </div>
-      </div>
+      </section>
+
+      <WarehouseFilter
+        isFilterOpen={isFilterOpen}
+        toggleFilter={() => setIsFilterOpen(prev => !prev)}
+        initial={filters}
+        onApply={handleApplyFilters}
+        loading={loading}
+      />
+
+      <section
+        className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs"
+        aria-busy={loading}
+      >
+        {showInitialLoadingState ? (
+          <div
+            className="space-y-2 p-4 sm:p-5"
+            role="status"
+            aria-live="polite"
+            aria-label="Loading warehouse list"
+          >
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-11 animate-pulse rounded-lg border border-app-default bg-app-elevated"
+              />
+            ))}
+          </div>
+        ) : (
+          <div
+            className="warehouse-table-modern overflow-x-auto p-3 sm:p-4"
+            role="region"
+            aria-label="Warehouse listing table"
+          >
+            <Table
+              columns={columns as any}
+              dataSource={result.data}
+              loading={loading}
+              rowKey="id"
+              pagination={false}
+              scroll={{ x: 'max-content' }}
+              size="middle"
+              locale={{
+                emptyText: (
+                  <div className="py-10 text-center text-sm text-app-muted" role="status">
+                    No warehouses found for current filters.
+                  </div>
+                ),
+              }}
+            />
+          </div>
+        )}
+        {!showInitialLoadingState && (
+          <div className="border-t border-app-default px-4 py-3 sm:px-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-app-muted" role="status" aria-live="polite">
+                Showing {(result.page - 1) * result.limit + 1}-
+                {Math.min(result.page * result.limit, result.total)} of {result.total}
+              </p>
+              <Pagination
+                current={page}
+                pageSize={filters.limit}
+                total={result.total}
+                onChange={handlePageChange}
+                showSizeChanger={false}
+              />
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   );
 };

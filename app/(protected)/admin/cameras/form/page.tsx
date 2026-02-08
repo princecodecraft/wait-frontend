@@ -11,7 +11,7 @@ const CameraAddFormPage = () => {
           { label: 'Devices', href: '/admin/cameras' },
         ]}
       />
-      <div className="w-full bg-gray-100 rounded-xl p-4">
+      <div className="w-full">
         <CameraForm mode="create" />
       </div>
     </>

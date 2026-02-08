@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Modal } from 'antd';
 import { Formik, Form } from 'formik';
 import SelectInput from '@/components/common/form/SelectInput';
 import HlsPlayer from '@/components/admin/camera/HlsPlayer';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
-import { VideoCameraOutlined, PlusOutlined } from '@ant-design/icons';
+import { VideoCameraOutlined } from '@ant-design/icons';
 
 export interface CameraData {
   id: number;
@@ -52,66 +51,36 @@ export default function CameraWall({ cameras }: CameraWallProps) {
   const dummyCameras = Array.from({ length: dummyCount });
 
   return (
-    <div className="w-full border bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 rounded-xl p-4">
-      {/* HEADER */}
-      <div
-        className="
-    mb-6 rounded-2xl border border-gray-200 dark:border-gray-800
-    bg-white dark:bg-gray-900 shadow-sm
-  "
-      >
-        <div
-          className="
-        flex flex-col gap-4 p-4
-        md:flex-row md:items-center md:justify-between
-      "
-        >
-          {/* LEFT : TITLE */}
-          <div className="flex flex-col">
-            <h3 className="text-lg md:text-xl font-semibold text-gray-800 dark:text-gray-100">
-              Live Camera Monitoring
-            </h3>
-            <p className="text-xs md:text-sm text-gray-500 dark:text-gray-400">
-              Real-time feeds from warehouses
-            </p>
+    <div className="w-full rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
+      <div className="mb-5 flex flex-col gap-4 border-b border-app-default pb-4 md:flex-row md:items-end md:justify-between">
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold text-[var(--color-app-text-primary)] md:text-xl">
+            Live Camera Monitoring
+          </h2>
+          <p className="text-theme-xs text-app-muted md:text-sm">Real-time feeds from warehouses</p>
+        </div>
+
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-end md:w-auto">
+          <div className="inline-flex items-center self-start rounded-full border border-app-default bg-app-elevated px-3 py-1.5 text-theme-xs font-medium text-app-muted sm:self-auto">
+            Showing <span className="ml-1 font-semibold">{visibleCameras.length}</span> cameras
           </div>
 
-          {/* CENTER : COUNT */}
-          <div
-            className="
-          self-start md:self-center
-          text-xs font-medium
-          text-gray-700 dark:text-gray-300
-          bg-gray-100 dark:bg-gray-800
-          px-3 py-1.5 rounded-full
-        "
-          >
-            Showing <span className="font-semibold">{visibleCameras.length}</span> cameras
-          </div>
-
-          {/* RIGHT : CONTROLS */}
-          <div
-            className="
-          flex flex-col gap-3 w-full
-          sm:flex-row sm:items-center sm:w-auto
-        "
-          >
-            {/* GRID SWITCH */}
-            <div
-              className="flex w-full sm:w-auto rounded-lg border overflow-hidden
-          bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-            >
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+            <div className="flex w-full overflow-hidden rounded-lg border border-app-default bg-app-elevated sm:w-auto">
               {[2, 3, 4].map(size => (
                 <button
                   key={size}
+                  type="button"
                   onClick={() => setGridView(size as 2 | 3 | 4)}
+                  aria-pressed={gridView === size}
+                  aria-label={`Switch camera grid to ${size} by ${size}`}
                   className={`
                 flex-1 sm:flex-none
-                px-4 py-2 text-sm font-medium transition
+                px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)] focus-visible:ring-offset-1
                 ${
                   gridView === size
-                    ? 'bg-blue-600 text-white'
-                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                    ? 'bg-app-primary text-[var(--color-app-text-inverse)]'
+                    : 'text-app-muted hover:bg-app-surface'
                 }
               `}
                 >
@@ -120,7 +89,6 @@ export default function CameraWall({ cameras }: CameraWallProps) {
               ))}
             </div>
 
-            {/* FILTER */}
             <div className="w-full sm:w-[180px]">
               <Formik initialValues={{ duration: '' }} onSubmit={() => {}}>
                 <Form>
@@ -141,7 +109,6 @@ export default function CameraWall({ cameras }: CameraWallProps) {
         </div>
       </div>
 
-      {/* ================= GRID ================= */}
       <div
         className={`
           grid gap-4
@@ -156,12 +123,18 @@ export default function CameraWall({ cameras }: CameraWallProps) {
           const isLive = mounted && isOnline && camera.videoURL;
 
           return (
-            <div
+            <button
               key={camera.id}
+              type="button"
               onClick={() => isLive && openModal(camera)}
-              className="group relative rounded-2xl overflow-hidden shadow hover:shadow-xl transition cursor-pointer"
+              disabled={!isLive}
+              aria-label={`Open ${camera.camera} stream for ${camera.warehouse}`}
+              className={`group relative overflow-hidden rounded-2xl border border-app-default bg-app-surface text-left shadow-theme-xs transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)] focus-visible:ring-offset-2 ${
+                isLive
+                  ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-theme-md'
+                  : 'cursor-not-allowed opacity-95'
+              }`}
             >
-              {/* VIDEO */}
               <div className="relative aspect-video bg-black">
                 {mounted && isLive && <HlsPlayer src={camera.videoURL!} />}
 
@@ -169,13 +142,15 @@ export default function CameraWall({ cameras }: CameraWallProps) {
 
                 {/* STATUS */}
                 <span
-                  className={`absolute top-2 left-2 flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full backdrop-blur ${
-                    isLive ? 'bg-red-600/90 text-white' : 'bg-gray-700/90 text-gray-200'
+                  className={`absolute top-2 left-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] backdrop-blur ${
+                    isLive
+                      ? 'bg-[var(--color-app-status-danger)]/90 text-[var(--color-app-text-inverse)]'
+                      : 'bg-[var(--color-app-text-subtle)]/90 text-[var(--color-app-text-inverse)]'
                   }`}
                 >
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      isLive ? 'bg-white animate-pulse' : 'bg-gray-400'
+                      isLive ? 'bg-white animate-pulse' : 'bg-[var(--color-app-surface-muted)]'
                     }`}
                   />
                   {isLive ? 'LIVE' : 'OFFLINE'}
@@ -188,125 +163,87 @@ export default function CameraWall({ cameras }: CameraWallProps) {
                 )}
               </div>
 
-              {/* FOOTER */}
-              <div className="bg-white dark:bg-gray-900 px-3 py-2 text-xs flex justify-between items-center">
-                <span className="font-semibold text-gray-800 dark:text-gray-100 truncate">
+              <div className="flex items-center justify-between bg-app-surface px-3 py-2 text-xs">
+                <span className="truncate font-semibold text-[var(--color-app-text-primary)]">
                   {camera.camera}
                 </span>
-                <span className="text-gray-500 dark:text-gray-400 truncate">
+                <span className="truncate text-app-muted">
                   {camera.warehouse}
                 </span>
               </div>
-            </div>
+            </button>
           );
         })}
         {dummyCameras.map((_, idx) => (
           <div
             key={`dummy-${idx}`}
-            className="
-      group relative rounded-2xl overflow-hidden
-      border border-dashed border-gray-300 dark:border-gray-700
-      bg-gradient-to-br from-gray-50 to-gray-100
-      dark:from-gray-800 dark:to-gray-900
-      hover:border-blue-500 hover:shadow-md
-      transition
-    "
+            className="group relative overflow-hidden rounded-2xl border border-dashed border-app-default bg-app-elevated transition hover:border-app-strong hover:shadow-theme-sm"
           >
-            {/* BODY */}
             <div className="aspect-video flex flex-col items-center justify-center gap-2">
-              <div
-                className="
-          h-12 w-12 rounded-full
-          flex items-center justify-center
-          bg-blue-50 text-blue-600
-          dark:bg-blue-900/30 dark:text-blue-400
-        "
-              >
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-app-surface-muted text-app-muted">
                 <VideoCameraOutlined className="text-xl" />
               </div>
 
-              <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                No Camera Connected
-              </span>
+              <span className="text-sm font-medium text-app-muted">No Camera Connected</span>
 
-              <span className="text-xs text-gray-400">Slot Available</span>
+              <span className="text-xs text-[var(--color-app-text-subtle)]">Slot Available</span>
             </div>
 
-            {/* FOOTER */}
-            <div
-              className="
-        px-3 py-2 text-xs
-        flex items-center justify-between
-        bg-white/60 dark:bg-black/30
-        backdrop-blur
-      "
-            >
-              <span className="italic text-gray-400">Empty Slot</span>
-
-              {/* CTA (future ready) */}
+            <div className="flex items-center justify-between bg-app-surface px-3 py-2 text-xs">
+              <span className="italic text-[var(--color-app-text-subtle)]">Empty Slot</span>
             </div>
           </div>
         ))}
       </div>
 
-      {/* MODAL */}
       {isModalOpen && selectedCamera && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          {/* BACKDROP */}
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-3 sm:items-center sm:p-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={closeModal} />
 
-          {/* MODAL */}
-          <div className="relative z-10 w-full max-w-6xl mx-4 bg-white dark:bg-gray-900 rounded-2xl shadow-xl overflow-hidden">
-            {/* HEADER */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-800">
+          <div className="relative z-10 w-full max-w-6xl overflow-hidden rounded-2xl bg-app-surface shadow-theme-lg max-h-[calc(100vh-1.5rem)] sm:max-h-[90vh]">
+            <div className="flex items-center justify-between border-b border-app-default px-4 py-3 sm:px-5 sm:py-4">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                <h3 className="text-lg font-semibold text-[var(--color-app-text-primary)]">
                   {selectedCamera.camera}
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-app-muted">
                   {selectedCamera.warehouse}
                 </p>
               </div>
 
-              {/* CLOSE */}
               <button
+                type="button"
                 onClick={closeModal}
-                className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                aria-label="Close camera preview modal"
+                className="text-[var(--color-app-text-subtle)] transition-colors hover:text-[var(--color-app-text-primary)]"
               >
                 ✕
               </button>
             </div>
 
-            {/* VIDEO BODY */}
-            <div className="p-4">
+            <div className="p-3 sm:p-4">
               <div className="relative aspect-video bg-black rounded-xl overflow-hidden">
-                {/* LIVE VIDEO */}
                 {isOnline && selectedCamera.videoURL && !streamError && (
                   <HlsPlayer
                     key={selectedCamera.id}
                     src={selectedCamera.videoURL}
                     onLive={() => setStreamError(false)}
                     onError={() => setStreamError(true)}
-                    // onLatency removed
                   />
                 )}
 
-                {/* 🔴 LIVE / OFFLINE BADGE */}
                 <div
                   className="absolute top-3 left-3 z-10 flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-medium backdrop-blur
             bg-black/60 text-white"
                 >
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      isOnline && !streamError ? 'bg-red-500 animate-pulse' : 'bg-gray-400'
+                      isOnline && !streamError ? 'bg-error-500 animate-pulse' : 'bg-app-surface-muted'
                     }`}
                   />
                   {isOnline && !streamError ? 'LIVE' : 'OFFLINE'}
                 </div>
 
-                {/* Latency display removed */}
-
-                {/* 🌐 INTERNET OFF */}
                 {!isOnline && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-white text-sm">
                     <span>No Internet Connection</span>
@@ -314,7 +251,6 @@ export default function CameraWall({ cameras }: CameraWallProps) {
                   </div>
                 )}
 
-                {/* ❌ STREAM ERROR */}
                 {isOnline && streamError && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-white text-sm">
                     <span>Stream Disconnected</span>

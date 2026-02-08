@@ -1,5 +1,7 @@
+'use client';
+
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { useEffect, useState } from 'react';
 import { Toast, useToast } from '@/hooks/useToast';
 import {
   CircleCheckBig,
@@ -13,6 +15,10 @@ interface ToastItemProps {
   toast: Toast;
   onRemove: (id: string) => void;
 }
+
+const subscribe = () => () => {};
+
+const useIsClient = () => useSyncExternalStore(subscribe, () => true, () => false);
 
 const ToastItem: React.FC<ToastItemProps> = ({ toast, onRemove }) => {
   const [isVisible, setIsVisible] = useState(false);
@@ -30,28 +36,28 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onRemove }) => {
   const getIcon = () => {
     switch (toast.type) {
       case 'success':
-        return <CircleCheckBig className="w-5 h-5 text-green-500" />;
+        return <CircleCheckBig className="w-5 h-5 text-[var(--color-app-status-success)]" />;
       case 'error':
-        return <XCircleIcon className="w-5 h-5 text-red-500" />;
+        return <XCircleIcon className="w-5 h-5 text-[var(--color-app-status-danger)]" />;
       case 'warning':
-        return <CircleAlert className="w-5 h-5 text-yellow-500" />;
+        return <CircleAlert className="w-5 h-5 text-[var(--color-app-status-warning)]" />;
       case 'info':
       default:
-        return <CircleEllipsis className="w-5 h-5 text-blue-500" />;
+        return <CircleEllipsis className="w-5 h-5 text-[var(--color-app-status-info)]" />;
     }
   };
 
   const getBorderColor = () => {
     switch (toast.type) {
       case 'success':
-        return 'border-green-500';
+        return 'border-[var(--color-app-status-success)]';
       case 'error':
-        return 'border-red-500';
+        return 'border-[var(--color-app-status-danger)]';
       case 'warning':
-        return 'border-yellow-500';
+        return 'border-[var(--color-app-status-warning)]';
       case 'info':
       default:
-        return 'border-blue-500';
+        return 'border-[var(--color-app-status-info)]';
     }
   };
 
@@ -59,20 +65,22 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onRemove }) => {
     <div
       className={`transform transition-all duration-300 ease-in-out ${
         isVisible ? 'animate-fadeInUp translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
-      } bg-white rounded-lg shadow-lg border-l-4 ${getBorderColor()} p-4 mb-3 min-w-80 max-w-md`}
+      } mb-3 min-w-80 max-w-md rounded-lg border border-app-default border-l-4 bg-app-surface p-4 shadow-theme-lg ${getBorderColor()}`}
       style={{ zIndex: 9999 }}
     >
       <div className="flex items-start justify-between" style={{ zIndex: 9999 }}>
         <div className="flex items-start space-x-3" style={{ zIndex: 9999 }}>
           {getIcon()}
           <div className="flex-1" style={{ zIndex: 9999 }}>
-            <h4 className="text-sm font-medium text-gray-900">{toast.title}</h4>
-            {toast.message && <p className="text-sm text-gray-600 mt-1">{toast.message}</p>}
+            <h4 className="text-sm font-medium text-[var(--color-app-text-primary)]">
+              {toast.title}
+            </h4>
+            {toast.message && <p className="mt-1 text-sm text-app-muted">{toast.message}</p>}
           </div>
         </div>
         <button
           onClick={handleRemove}
-          className="ml-3 text-gray-400 hover:text-gray-600 transition-colors"
+          className="ml-3 text-[var(--color-app-text-subtle)] transition-colors hover:text-[var(--color-app-text-primary)]"
         >
           <DiamondMinus className="w-4 h-4" />
         </button>
@@ -83,13 +91,8 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onRemove }) => {
 
 export const ToastContainer: React.FC = () => {
   const { toasts, removeToast } = useToast();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
+  const isClient = useIsClient();
+  if (!isClient) return null;
 
   return createPortal(
     <div className="fixed top-4 right-4 z-50 space-y-2" style={{ zIndex: 9999 }}>

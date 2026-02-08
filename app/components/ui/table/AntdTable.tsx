@@ -32,17 +32,17 @@ const AntdTable = ({
       theme={{
         components: {
           Table: {
-            headerBg: '#96bf8a',
-            headerColor: '#1f2937',
-            headerBorderRadius: 0,
+            headerBg: '#eef2f7',
+            headerColor: '#0f172a',
+            headerBorderRadius: 12,
           },
         },
       }}
     >
-      <div className="bg-white rounded-lg shadow-md overflow-x-auto">
+      <div className="overflow-x-auto rounded-xl border border-app-default bg-app-surface shadow-theme-xs">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center rounded-t-lg">
           <h2
-            className="text-white bg-secondary px-4 sm:px-6 py-2.5 text-base sm:text-lg font-semibold w-full sm:w-auto"
+            className="w-full bg-app-primary px-4 py-2.5 text-base font-semibold text-white sm:w-auto sm:px-6 sm:text-lg"
             style={{ borderTopRightRadius: '50px' }}
           >
             {pageTitle || 'Data'}
@@ -50,7 +50,7 @@ const AntdTable = ({
           <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 mt-2 sm:mt-0 w-full sm:w-auto">
             {addNewText && onAddNewClick && (
               <button
-                className="text-center px-4 sm:px-6 py-2 text-sm sm:text-base rounded-bl-full transition bg-secondary hover:bg-primary hover:shadow-md cursor-pointer text-white w-full sm:w-auto"
+                className="w-full cursor-pointer rounded-bl-full bg-app-primary px-4 py-2 text-center text-sm text-white transition hover:bg-[var(--color-app-secondary)] hover:shadow-md sm:w-auto sm:px-6 sm:text-base"
                 onClick={onAddNewClick}
               >
                 {addNewText}
@@ -60,7 +60,7 @@ const AntdTable = ({
               extraButtons.map((btn, idx) => (
                 <button
                   key={idx}
-                  className="flex items-center text-[#264653] px-3 sm:px-4 py-2 rounded-md hover:shadow-md cursor-pointer text-sm sm:text-base w-full sm:w-auto"
+                  className="flex w-full cursor-pointer items-center rounded-md px-3 py-2 text-sm text-app-muted hover:bg-app-elevated hover:shadow-sm sm:w-auto sm:px-4 sm:text-base"
                 >
                   <svg
                     className="w-4 h-4 sm:w-5 sm:h-5 mr-2"

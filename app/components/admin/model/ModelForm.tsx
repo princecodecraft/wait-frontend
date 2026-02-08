@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Card, Spin } from 'antd';
+import { Button, Card } from 'antd';
 import { FormikProvider, Form, useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useRouter } from 'next/navigation';
@@ -8,7 +8,7 @@ import { useState } from 'react';
 import TextInput from '@/components/common/form/TextInput';
 import { toasts } from '@/hooks/useToast';
 import { handleApiError } from '@/lib/http/handleApiError';
-import { Save, ArrowLeft, Truck, Calendar, Tag } from 'lucide-react';
+import { Save, Truck, Calendar, Tag } from 'lucide-react';
 import { VehicleModel, ModelService, CreateModelPayload } from '@/services/model/model.service';
 
 export type Mode = 'create' | 'update';
@@ -75,13 +75,13 @@ const ModelForm = ({ mode, data }: Props) => {
   });
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="w-full">
       <Card
-        className="shadow-lg border-none rounded-2xl overflow-hidden"
+        className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs"
         title={
           <div className="flex items-center gap-2 py-2">
-            <Truck className="text-secondary" size={20} />
-            <span className="text-lg font-bold text-gray-800">
+            <Truck className="text-app-primary" size={20} />
+            <span className="text-lg font-bold text-[var(--color-app-text-primary)]">
               {mode === 'create' ? 'Add Make/Model Name' : 'Make/Model Name Details'}
             </span>
           </div>
@@ -89,7 +89,7 @@ const ModelForm = ({ mode, data }: Props) => {
       >
         <FormikProvider value={formik}>
           <Form className="flex flex-col gap-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="app-form-grid-2">
               <TextInput
                 name="name"
                 label="Make/Model Name"
@@ -114,7 +114,7 @@ const ModelForm = ({ mode, data }: Props) => {
               />
             </div>
 
-            <div className="flex justify-end pt-4 border-t border-gray-100 mt-4">
+            <div className="app-form-actions">
               <div className="flex gap-3">
                 <Button onClick={() => router.back()} disabled={loading || formik.isSubmitting}>
                   Cancel
@@ -123,7 +123,7 @@ const ModelForm = ({ mode, data }: Props) => {
                   type="primary"
                   htmlType="submit"
                   icon={<Save size={16} />}
-                  className="bg-secondary hover:!bg-primary shadow-md px-6 border-none"
+                  className="border-none bg-app-primary px-6 shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
                   disabled={!formik.isValid || formik.isSubmitting}
                   loading={loading || formik.isSubmitting}
                 >

@@ -48,7 +48,7 @@ const RoleUpdateFormPage = () => {
           { label: 'Roles', href: '/admin/roles' },
         ]}
       />
-      <div className="w-full bg-gray-100 rounded-xl p-4">
+      <div className="w-full">
         {!loading && role && <RoleForm mode="update" role={role} />}
         {!loading && !role && <Spin tip="Redirecting..." fullscreen={true} />}
       </div>

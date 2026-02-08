@@ -132,11 +132,11 @@ export const CameraMapper = ({
   };
 
   return (
-    <div className="bg-white p-6 rounded-lg border border-gray-200 mt-6 mb-6">
+    <div className="mb-6 mt-6 rounded-xl border border-app-default bg-app-surface p-6 shadow-theme-xs">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <div>
-          <h3 className="text-lg font-semibold text-gray-800">Map Surveillance Cameras</h3>
-          <p className="text-sm text-gray-500">Select cameras to link with this warehouse</p>
+          <h3 className="text-lg font-semibold text-[var(--color-app-text-primary)]">Map Surveillance Cameras</h3>
+          <p className="text-sm text-app-muted">Select cameras to link with this warehouse</p>
         </div>
 
         <div className="flex items-center gap-3 w-full md:w-auto">
@@ -147,7 +147,7 @@ export const CameraMapper = ({
               disabled={disabled}
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full md:w-64 pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none text-sm disabled:bg-gray-100"
+              className="w-full md:w-64 pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-[var(--color-app-primary)] outline-none text-sm disabled:bg-app-elevated"
             />
             <span className="absolute left-3 top-2.5 text-gray-400">
               <svg
@@ -170,7 +170,7 @@ export const CameraMapper = ({
             type="button"
             onClick={handleSelectAll}
             disabled={disabled || loading}
-            className="text-emerald-600 hover:text-emerald-700 text-sm font-semibold whitespace-nowrap disabled:text-gray-400"
+            className="text-app-primary hover:text-[var(--color-app-secondary)] text-sm font-semibold whitespace-nowrap disabled:text-gray-400"
           >
             {selectedSet.size === cameras.length && cameras.length ? 'Deselect All' : 'Select All'}
           </button>
@@ -190,8 +190,8 @@ export const CameraMapper = ({
                 disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
               } ${
                 isSelected
-                  ? 'border-emerald-500 bg-emerald-50'
-                  : 'border-gray-100 hover:border-emerald-200 bg-gray-50'
+                  ? 'border-app-primary bg-app-elevated'
+                  : 'border-app-default bg-app-elevated hover:border-app-strong'
               }`}
             >
               <div className="flex justify-between items-start mb-3">
@@ -201,7 +201,7 @@ export const CameraMapper = ({
                     e.stopPropagation();
                     openPreview(cam.id);
                   }}
-                  className="p-2 bg-white rounded-lg shadow-sm text-gray-400 hover:text-emerald-600 border border-transparent hover:border-emerald-200 transition-all"
+                  className="rounded-lg border border-transparent bg-app-surface p-2 text-[var(--color-app-text-subtle)] shadow-sm transition-all hover:border-app-default hover:text-app-primary"
                   title="Preview Stream"
                 >
                   <svg
@@ -221,7 +221,7 @@ export const CameraMapper = ({
                 </button>
 
                 <div
-                  className={`w-5 h-5 rounded border flex items-center justify-center ${isSelected ? 'bg-emerald-600 border-emerald-600' : 'bg-white border-gray-300'}`}
+                  className={`flex h-5 w-5 items-center justify-center rounded border ${isSelected ? 'border-app-primary bg-app-primary' : 'border-app-strong bg-app-surface'}`}
                 >
                   {isSelected && (
                     <svg
@@ -240,15 +240,15 @@ export const CameraMapper = ({
                 </div>
               </div>
 
-              <h4 className="font-bold text-gray-800 text-sm">{cam.deviceCode}</h4>
-              <p className="text-xs text-gray-500">{cam.location || cam.deviceName}</p>
+              <h4 className="font-bold text-[var(--color-app-text-primary)] text-sm">{cam.deviceCode}</h4>
+              <p className="text-xs text-app-muted">{cam.location || cam.deviceName}</p>
 
               <div className="mt-2 flex items-center gap-1.5">
                 <span
-                  className={`w-2 h-2 rounded-full ${isOnline ? 'bg-green-500' : 'bg-red-500'}`}
+                  className={`w-2 h-2 rounded-full ${isOnline ? 'bg-[var(--color-app-status-success)]' : 'bg-[var(--color-app-status-danger)]'}`}
                 ></span>
                 <span
-                  className={`text-[10px] uppercase font-bold ${isOnline ? 'text-green-600' : 'text-red-400'}`}
+                  className={`text-[10px] uppercase font-bold ${isOnline ? 'text-[var(--color-app-status-success)]' : 'text-[var(--color-app-status-danger)]'}`}
                 >
                   {cam.deviceStatus || 'Unknown'}
                 </span>
@@ -258,12 +258,12 @@ export const CameraMapper = ({
         })}
 
         {!loading && filteredCameras.length === 0 && (
-          <div className="col-span-full text-center py-8 text-gray-500">No cameras found.</div>
+          <div className="col-span-full text-center py-8 text-app-muted">No cameras found.</div>
         )}
       </div>
 
       <div className="mt-4 pt-4 border-t flex justify-between items-center">
-        <span className="text-sm font-medium text-emerald-700">
+        <span className="text-sm font-medium text-[var(--color-app-secondary)]">
           {selectedSet.size} Cameras Selected
         </span>
       </div>

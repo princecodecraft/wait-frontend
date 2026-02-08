@@ -7,7 +7,7 @@ import SelectInput from '@/components/common/form/SelectInput';
 import { WAREHOUSE_TYPES } from '@/types/warehouse.types';
 import { StateService } from '@/services/states/state.service';
 import { useEffect, useState, useMemo } from 'react';
-import { Commissionary, District, State } from '@/types/warehouse.types';
+import { District, State } from '@/types/warehouse.types';
 import { Button } from 'antd';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
@@ -149,36 +149,40 @@ const WarehouseFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading
       hint="Click to search"
     >
       <FormikProvider value={formik}>
-        <Form className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <TextInput name="search" label="Search" placeholder="Name / Code" />
-          <SelectInput name="warehouseType" label="Type" options={typeOptions as any} />
-          <SelectInput
-            name="stateId"
-            label="State"
-            options={stateOptions as any}
-            loading={statesLoading as any}
-          />
-          <SelectInput
-            name="districtId"
-            label="District"
-            options={districtOptions as any}
-            loading={districtsLoading as any}
-            disabled={!formik.values.stateId}
-          />
-          <SelectInput name="isActive" label="Status" options={activeOptions as any} />
-          <SelectInput name="sortBy" label="Sort By" options={sortByOptions as any} />
-          <SelectInput name="sortOrder" label="Order" options={sortOrderOptions as any} />
-          <SelectInput name="limit" label="Limit" options={limitOptions as any} />
-          <div className="flex items-end gap-2">
+        <Form className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 rounded-xl border border-app-default bg-app-elevated p-4 sm:grid-cols-2 xl:grid-cols-4">
+            <TextInput name="search" label="Search" placeholder="Name / Code" />
+            <SelectInput name="warehouseType" label="Type" options={typeOptions as any} />
+            <SelectInput
+              name="stateId"
+              label="State"
+              options={stateOptions as any}
+              loading={statesLoading as any}
+            />
+            <SelectInput
+              name="districtId"
+              label="District"
+              options={districtOptions as any}
+              loading={districtsLoading as any}
+              disabled={!formik.values.stateId}
+            />
+            <SelectInput name="isActive" label="Status" options={activeOptions as any} />
+            <SelectInput name="sortBy" label="Sort By" options={sortByOptions as any} />
+            <SelectInput name="sortOrder" label="Order" options={sortOrderOptions as any} />
+            <SelectInput name="limit" label="Limit" options={limitOptions as any} />
+          </div>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-end sm:justify-end">
             <Button
               type="primary"
               htmlType="submit"
               disabled={loading}
-              className="!bg-secondary hover:!bg-primary !border-none"
+              aria-label="Apply warehouse filters"
+              className="!h-10 !w-full !rounded-lg !border-none !bg-[var(--color-app-primary)] !px-4 hover:!bg-[var(--color-app-secondary)] focus-visible:!outline-none focus-visible:!ring-2 focus-visible:!ring-[var(--color-app-primary)] focus-visible:!ring-offset-2 focus-visible:!ring-offset-[var(--color-app-surface)] sm:!w-auto"
             >
-              Apply
+              Apply Filters
             </Button>
             <Button
+              htmlType="button"
               onClick={() => {
                 formik.resetForm();
                 onApply({
@@ -193,6 +197,8 @@ const WarehouseFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading
                 });
               }}
               disabled={loading}
+              aria-label="Reset warehouse filters"
+              className="!h-10 !w-full !rounded-lg !border-app-default !px-4 !text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)] focus-visible:!outline-none focus-visible:!border-[var(--color-app-primary)] sm:!w-auto"
             >
               Reset
             </Button>

@@ -3,7 +3,7 @@ import { useFormik, FormikProvider, Form } from 'formik';
 import * as Yup from 'yup';
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Spin, Tag } from 'antd';
+import { Button, Spin } from 'antd';
 import TextInput from '@/components/common/form/TextInput';
 import SelectInput from '@/components/common/form/SelectInput';
 import { toasts } from '@/hooks/useToast';
@@ -134,11 +134,11 @@ const WarehouseConfigForm = ({ mode, id }: Props) => {
           { label: 'Warehouse Config', href: '/admin/warehouse-config' },
         ]}
       />
-      <div className="w-full bg-white rounded-xl p-6 shadow-sm">
+      <div className="app-form-surface">
         <Spin spinning={loading}>
           <FormikProvider value={formik}>
             <Form>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="app-form-grid-2">
                 <SelectInput
                   name="warehouseId"
                   label="Warehouse"
@@ -174,14 +174,14 @@ const WarehouseConfigForm = ({ mode, id }: Props) => {
                 )}
               </div>
 
-              <div className="flex justify-end gap-3 mt-8 pt-4 border-t border-gray-100">
+              <div className="app-form-actions mt-8">
                 <Button onClick={() => router.back()}>Cancel</Button>
                 {!isView && (
                   <Button
                     type="primary"
                     htmlType="submit"
                     loading={loading}
-                    className="!bg-secondary hover:!bg-primary !border-none"
+                    className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)]"
                   >
                     {mode === 'create' ? 'Create' : 'Update'}
                   </Button>

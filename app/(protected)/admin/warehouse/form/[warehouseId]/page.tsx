@@ -54,7 +54,7 @@ const WarehouseUpdateFormPage = () => {
           { label: 'Warehouses', href: '/admin/warehouse' },
         ]}
       />
-      <div className="w-full bg-gray-100 rounded-xl p-4">
+      <div className="w-full">
         {!loading && warehouse && <WarehouseForm mode="update" warehouse={warehouse} />}
         {!loading && !warehouse && <Spin tip="Redirecting..." fullscreen={true} />}
       </div>
