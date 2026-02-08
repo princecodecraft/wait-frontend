@@ -9,7 +9,7 @@ type SidebarBrandProps = {
 const SidebarBrand: React.FC<SidebarBrandProps> = ({ isSidebarExpanded }) => {
   return (
     <div
-      className={`flex min-h-[84px] items-center border-b border-app-default ${isSidebarExpanded ? 'px-5' : 'justify-center px-0'}`}
+      className={`flex min-h-[76px] items-center border-b border-app-default ${isSidebarExpanded ? 'px-5' : 'justify-center px-0'}`}
     >
       <Link href="/" className="focus-visible:outline-none" aria-label="Go to homepage">
         {isSidebarExpanded ? (
