@@ -13,7 +13,6 @@ const WarehouseConfigPage = () => {
   return (
     <>
       <PageBreadCrumb
-        isTablePage
         pageTitle="Warehouse Config"
         breadcrumbs={[{ label: 'Admin', href: '/admin' }]}
       />

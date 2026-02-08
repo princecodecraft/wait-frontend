@@ -6,7 +6,6 @@ const CamerasPage = () => {
   return (
     <>
       <PageBreadCrumb
-        isTablePage
         pageTitle="Devices"
         breadcrumbs={[{ label: 'Admin', href: '/admin' }]}
       />

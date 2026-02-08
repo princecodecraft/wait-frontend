@@ -9,13 +9,11 @@ const WarehousePage = () => {
   return (
     <>
       <PageBreadCrumb
-        isTablePage
         pageTitle="Warehouses"
+        pageDescription="View, search, and manage warehouse records."
         breadcrumbs={[{ label: 'Admin', href: '/admin' }]}
       />
-      <div className="w-full bg-gray-100 rounded-xl p-4">
-        <WarehouseList />
-      </div>
+      <WarehouseList />
     </>
   );
 };

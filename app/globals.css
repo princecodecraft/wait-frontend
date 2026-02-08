@@ -644,6 +644,43 @@ span.flatpickr-weekday,
   cursor: grabbing; /* Changes the cursor to indicate dragging */
 }
 
+/* Warehouse table theme */
+.warehouse-table-modern .ant-table {
+  background: transparent;
+}
+
+.warehouse-table-modern .ant-table-thead > tr > th {
+  background: var(--color-app-surface-elevated) !important;
+  color: var(--color-app-text-muted) !important;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--color-app-border-default) !important;
+}
+
+.warehouse-table-modern .ant-table-thead > tr > th::before {
+  display: none !important;
+}
+
+.warehouse-table-modern .ant-table-tbody > tr > td {
+  color: var(--color-app-text-primary);
+  border-bottom: 1px solid var(--color-app-border-default) !important;
+}
+
+.warehouse-table-modern .ant-table-tbody > tr.ant-table-row:hover > td {
+  background: var(--color-app-surface-elevated) !important;
+}
+
+.warehouse-table-modern .ant-table-placeholder > td {
+  border-bottom: 0 !important;
+}
+
+.warehouse-table-modern .ant-table-cell-fix-right,
+.warehouse-table-modern .ant-table-cell-fix-left {
+  background: inherit !important;
+}
+
 /* own css */
 
 /* Custom Scrollbar */

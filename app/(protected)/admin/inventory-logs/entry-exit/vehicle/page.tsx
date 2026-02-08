@@ -7,7 +7,6 @@ const VehicleListingPage = () => {
   return (
     <div className="min-h-screen">
       <PageBreadCrumb
-        isTablePage
         pageTitle="Vehicle Logs"
         breadcrumbs={[
           { label: 'Inventory Logs', href: '/admin/inventory-logs' },
