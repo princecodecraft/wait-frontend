@@ -120,26 +120,43 @@ export const inventoryLogsConfig = {
   ] as FormFieldConfig[],
 
   weighbridge: [
-    { name: 'visitId', label: 'Visit ID (Auto)', type: 'readonly', colSpan: { xs: 24, sm: 12 } },
+    {
+      name: 'vehicleNumber', // Replaced visitId with vehicleNumber
+      label: 'Vehicle Number',
+      type: 'readonly',
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
+      name: 'operationType',
+      label: 'Operation Type',
+      type: 'select',
+      placeholder: 'Select Operation',
+      rules: [{ required: true }],
+      options: [
+        { label: 'Loading', value: 'Loading' },
+        { label: 'Unloading', value: 'Unloading' },
+      ],
+      colSpan: { xs: 24, sm: 12 },
+    },
     { name: 'weighbridgeId', label: 'WB Station', type: 'readonly', colSpan: { xs: 24, sm: 12 } },
     {
-      name: 'grossWeight',
-      label: 'Gross Weight',
+      name: 'loadedWeight', // Renamed from grossWeight
+      label: 'Loaded Weight (Kg)',
       type: 'number',
       placeholder: '0.00',
       rules: [{ required: true }],
       colSpan: { xs: 24, sm: 8 },
     },
     {
-      name: 'tareWeight',
-      label: 'Tare Weight',
+      name: 'emptyWeight', // Renamed from tareWeight
+      label: 'Empty Vehicle Weight (Kg)',
       type: 'number',
       placeholder: '0.00',
       rules: [{ required: true }],
       colSpan: { xs: 24, sm: 8 },
     },
     {
-      name: 'netWeightAuto',
+      name: 'netWeight', // Renamed from netWeightAuto to simple netWeight (conceptually same)
       label: 'Net Weight (Auto)',
       type: 'readonly',
       colSpan: { xs: 24, sm: 8 },
@@ -148,8 +165,8 @@ export const inventoryLogsConfig = {
       name: 'slipNo',
       label: 'Weighbridge Slip Number',
       type: 'input',
-      placeholder: 'Enter Slip No.',
-      rules: [{ required: true }],
+      placeholder: 'Enter Slip No. (Optional)',
+      rules: [{ required: false }], // Made optional
       colSpan: { xs: 24, sm: 12 },
     },
     { name: 'upload', label: 'Upload Slip / Photo', type: 'upload', colSpan: { xs: 24, sm: 12 } },
@@ -250,5 +267,59 @@ export const inventoryLogsConfig = {
       colSpan: { xs: 24, sm: 12 },
     },
     { name: 'upload', label: 'Upload Photo (Optional)', type: 'upload', colSpan: { xs: 24 } },
+  ] as FormFieldConfig[],
+
+  vehicleDetails: [
+    {
+      name: 'make',
+      label: 'Make',
+      type: 'input',
+      placeholder: 'e.g. Tata, Ashok Leyland',
+      rules: [{ required: true }],
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
+      name: 'model',
+      label: 'Model',
+      type: 'input',
+      placeholder: 'e.g. Signa 4018',
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
+      name: 'tareWeight',
+      label: 'Tare Weight (Kg)',
+      type: 'number',
+      placeholder: '0.00',
+      rules: [{ required: true }],
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
+      name: 'maxCapacity',
+      label: 'Max Capacity (Kg)',
+      type: 'number',
+      placeholder: '0.00',
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
+      name: 'yearOfRegistration',
+      label: 'Registration Year',
+      type: 'number',
+      placeholder: 'YYYY',
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
+      name: 'pollutionExpiryDate',
+      label: 'Pollution Expiry Date',
+      type: 'input',
+      placeholder: 'YYYY-MM-DD',
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
+      name: 'description',
+      label: 'Description / Notes',
+      type: 'textarea',
+      placeholder: 'Additional vehicle details...',
+      colSpan: { xs: 24 },
+    },
   ] as FormFieldConfig[],
 };

@@ -1,6 +1,6 @@
 'use client';
 import React, { useMemo, useSyncExternalStore } from 'react';
-import { Card, Typography, Table, Tag, Button } from 'antd';
+import { Card, Typography, Table, Tag, Button, Modal, Drawer, Timeline } from 'antd';
 import {
   Truck,
   Scale,
@@ -12,14 +12,23 @@ import {
   TrendingUp,
   Activity,
   Calendar,
+  PlayCircle,
+  Package,
+  FileText,
+  History,
 } from 'lucide-react';
 import Link from 'next/link';
 
 const { Title, Text } = Typography;
-const subscribe = () => () => {};
+const subscribe = () => () => { };
 
 const InventoryLogsSummaryPage = () => {
   const isClient = useSyncExternalStore(subscribe, () => true, () => false);
+  const [historyDrawerOpen, setHistoryDrawerOpen] = React.useState(false);
+  const [selectedRecord, setSelectedRecord] = React.useState<any>(null);
+  const [videoModalOpen, setVideoModalOpen] = React.useState(false);
+  const [currentVideoTimestamp, setCurrentVideoTimestamp] = React.useState('');
+
   const todayLabel = useMemo(() => {
     if (!isClient) return '';
     return new Intl.DateTimeFormat('en-US', {
@@ -30,6 +39,7 @@ const InventoryLogsSummaryPage = () => {
     }).format(new Date());
   }, [isClient]);
 
+  // ... stats constant ...
   const stats = useMemo(
     () => [
       {
@@ -60,32 +70,59 @@ const InventoryLogsSummaryPage = () => {
     [],
   );
 
+  // Updated Data Source
   const dataSource = useMemo(
     () => [
       {
         key: '1',
-        visitId: 'V-4491',
-        vehNo: 'WB 23 A 1234',
-        type: 'Inbound',
-        status: 'Pending Weighment',
-        time: '10:30 AM',
+        purpose: 'Loading',
+        status: 'In Progress',
+        entryTime: '10:30 AM',
+        exitTime: '--:--',
+        expectedQty: '500 Bags',
+        actualQty: '120 Bags', // In progress
+        vehicleNo: 'WB 23 A 1234', // For detail view
       },
       {
         key: '2',
-        visitId: 'V-4492',
-        vehNo: 'BR 01 B 5678',
-        type: 'Outbound',
-        status: 'Loading',
-        time: '11:15 AM',
+        purpose: 'Unloading',
+        status: 'Completed',
+        entryTime: '09:15 AM',
+        exitTime: '11:45 AM',
+        expectedQty: '15 MT',
+        actualQty: '14.8 MT',
+        vehicleNo: 'BR 01 B 5678',
       },
       {
         key: '3',
-        visitId: 'V-4489',
-        vehNo: 'JH 05 C 9012',
-        type: 'Transfer',
-        status: 'Completed',
-        time: '09:45 AM',
+        purpose: 'Loading',
+        status: 'Pending Weighment',
+        entryTime: '11:00 AM',
+        exitTime: '--:--',
+        expectedQty: '200 Boxes',
+        actualQty: '0 Boxes',
+        vehicleNo: 'JH 05 C 9012',
       },
+      {
+        key: '4',
+        purpose: 'Unloading',
+        status: 'Completed',
+        entryTime: '08:30 AM',
+        exitTime: '10:00 AM',
+        expectedQty: '1000 Kg',
+        actualQty: '1000 Kg',
+        vehicleNo: 'UP 32 D 3456',
+      },
+      {
+        key: '5',
+        purpose: 'Loading',
+        status: 'Gate Out',
+        entryTime: '07:45 AM',
+        exitTime: '09:30 AM',
+        expectedQty: '50 MT',
+        actualQty: '5.1 MT',
+        vehicleNo: 'DL 10 E 7890',
+      }
     ],
     [],
   );
@@ -93,36 +130,17 @@ const InventoryLogsSummaryPage = () => {
   const columns = useMemo(
     () => [
       {
-        title: 'Visit ID',
-        dataIndex: 'visitId',
-        key: 'visitId',
-        render: (text: string) => (
-          <span className="font-bold text-gray-700 dark:text-gray-200">{text}</span>
-        ),
-      },
-      {
-        title: 'Vehicle',
-        dataIndex: 'vehNo',
-        key: 'vehNo',
-        render: (text: string) => (
-          <span className="font-mono text-gray-600 dark:text-gray-400">{text}</span>
-        ),
-      },
-      {
-        title: 'Type',
-        dataIndex: 'type',
-        key: 'type',
-        render: (type: string) => (
+        title: 'Purpose',
+        dataIndex: 'purpose',
+        key: 'purpose',
+        render: (purpose: string) => (
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              type === 'Inbound'
-                ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-300'
-                : type === 'Outbound'
-                  ? 'bg-purple-50 text-purple-600 dark:bg-purple-900/20 dark:text-purple-300'
-                  : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
-            }`}
+            className={`rounded-full px-3 py-1 text-xs font-semibold border ${purpose === 'Loading'
+              ? 'bg-blue-50 text-blue-600 border-blue-100'
+              : 'bg-purple-50 text-purple-600 border-purple-100'
+              }`}
           >
-            {type}
+            {purpose}
           </span>
         ),
       },
@@ -131,54 +149,66 @@ const InventoryLogsSummaryPage = () => {
         dataIndex: 'status',
         key: 'status',
         render: (status: string) => {
-          let colorClass = 'bg-gray-100 text-gray-600';
-          if (status === 'Completed') {
-            colorClass = 'bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400';
-          }
-          if (status === 'Pending Weighment') {
-            colorClass =
-              'bg-orange-50 text-orange-600 dark:bg-orange-900/20 dark:text-orange-400';
-          }
-          if (status === 'Loading') {
-            colorClass = 'bg-blue-50 text-blue-600 dark:bg-cyan-900/20 dark:text-cyan-400';
-          }
+          let colorClass = 'text-gray-600 bg-gray-50 border-gray-100';
+          if (status === 'Completed' || status === 'Gate Out') colorClass = 'text-green-600 bg-green-50 border-green-100';
+          if (status === 'In Progress') colorClass = 'text-blue-600 bg-blue-50 border-blue-100';
+          if (status === 'Pending Weighment') colorClass = 'text-orange-600 bg-orange-50 border-orange-100';
 
           return (
-            <div className="flex items-center gap-2">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  status === 'Completed'
-                    ? 'bg-green-500'
-                    : status === 'Pending Weighment'
-                      ? 'bg-orange-500 animate-pulse'
-                      : 'bg-blue-500 animate-pulse'
-                }`}
-              />
-              <span className="font-medium text-gray-700 dark:text-gray-300">{status}</span>
-            </div>
+            <span className={`px-2 py-1 rounded text-xs font-medium border ${colorClass}`}>
+              {status}
+            </span>
           );
         },
       },
       {
-        title: 'Time',
-        dataIndex: 'time',
-        key: 'time',
+        title: 'Entry Time',
+        dataIndex: 'entryTime',
+        key: 'entryTime',
         render: (text: string) => (
-          <div className="flex items-center gap-2 text-gray-500">
-            <Clock className="h-3.5 w-3.5" />
+          <div className="flex items-center gap-2 text-gray-600">
+            <Clock className="h-3.5 w-3.5 text-app-muted" />
             <span>{text}</span>
           </div>
         ),
       },
       {
+        title: 'Exit Time',
+        dataIndex: 'exitTime',
+        key: 'exitTime',
+        render: (text: string) => (
+          <span className={`${text === '--:--' ? 'text-app-muted italic' : 'text-gray-600'}`}>
+            {text}
+          </span>
+        ),
+      },
+      {
+        title: 'Expected Qty',
+        dataIndex: 'expectedQty',
+        key: 'expectedQty',
+        render: (text: string) => <span className="font-medium text-gray-700">{text}</span>,
+      },
+      {
+        title: 'Actual Qty',
+        dataIndex: 'actualQty',
+        key: 'actualQty',
+        render: (text: string) => <span className="font-bold text-[var(--color-app-text-primary)]">{text}</span>,
+      },
+      {
         title: 'Action',
         key: 'action',
-        render: () => (
+        render: (_: any, record: any) => (
           <Button
             type="text"
-            className="rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
-            icon={<ArrowRight className="h-4 w-4 text-gray-400" />}
-          />
+            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 font-medium"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedRecord(record);
+              setHistoryDrawerOpen(true);
+            }}
+          >
+            View
+          </Button>
         ),
       },
     ],
@@ -186,22 +216,131 @@ const InventoryLogsSummaryPage = () => {
   );
 
   return (
-    <div className="min-h-screen space-y-6 p-4 lg:p-6">
+    <div className="min-h-screen space-y-6 text-[var(--color-app-text-primary)] p-4 lg:p-6">
+      {/* Modal for Video Playback */}
+      <Modal
+        open={videoModalOpen}
+        onCancel={() => setVideoModalOpen(false)}
+        footer={null}
+        centered
+        width={800}
+        className="p-0 rounded-2xl overflow-hidden"
+        title={
+          <div className="flex items-center gap-2">
+            <PlayCircle className="h-5 w-5 text-red-500" />
+            <span>Event Recording - {currentVideoTimestamp}</span>
+          </div>
+        }
+      >
+        <div className="aspect-video w-full bg-black rounded-b-lg overflow-hidden flex items-center justify-center">
+          <video controls autoPlay className="w-full h-full">
+            <source src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+        </div>
+      </Modal>
+
+      {/* History Drawer */}
+      <Drawer
+        title={
+          <div className="flex flex-col">
+            <span className="text-lg font-bold">Visit History</span>
+            <span className="text-sm font-normal text-app-muted">
+              {selectedRecord ? `Vehicle: ${selectedRecord.vehicleNo} • ${selectedRecord.purpose}` : 'Details'}
+            </span>
+          </div>
+        }
+        placement="right"
+        size="large"
+        onClose={() => setHistoryDrawerOpen(false)}
+        open={historyDrawerOpen}
+      >
+        {selectedRecord && (
+          <div className="space-y-6">
+            <div className="p-4 bg-app-elevated rounded-lg border border-app-default">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <span className="text-xs text-app-muted block">Expected Quantity</span>
+                  <span className="font-semibold text-lg">{selectedRecord.expectedQty}</span>
+                </div>
+                <div>
+                  <span className="text-xs text-app-muted block">Actual Quantity</span>
+                  <span className="font-semibold text-lg text-blue-600">{selectedRecord.actualQty}</span>
+                </div>
+              </div>
+            </div>
+
+            <Timeline
+              items={[
+                {
+                  color: 'green',
+                  content: (
+                    <div className="pb-4">
+                      <div className="font-semibold">Gate In</div>
+                      <div className="text-xs text-app-muted">{selectedRecord.entryTime}</div>
+                      <div className="text-sm mt-1">Vehicle entry recorded. Slip #G-1023 generated.</div>
+                    </div>
+                  ),
+                },
+                {
+                  color: 'blue',
+                  content: (
+                    <div className="pb-4">
+                      <div className="font-semibold">Empty Weight (Tare)</div>
+                      <div className="text-xs text-app-muted">10:35 AM</div>
+                      <div className="text-sm mt-1">Weight: 4,500 Kg. Confirmed by station 2.</div>
+                    </div>
+                  ),
+                },
+                {
+                  color: selectedRecord.status === 'Pending Weighment' ? 'gray' : 'blue',
+                  content: (
+                    <div className="pb-4">
+                      <div className="font-semibold">{selectedRecord.purpose} Operation</div>
+                      <div className="text-xs text-app-muted">In Progress</div>
+                      <div className="text-sm mt-1">Loading items from Warehouse A.</div>
+                      <div
+                        className="mt-2 text-xs flex items-center gap-1 text-blue-600 cursor-pointer hover:underline"
+                        onClick={() => {
+                          setCurrentVideoTimestamp(selectedRecord.entryTime); // Or a specific timestamp for this event
+                          setVideoModalOpen(true);
+                        }}
+                      >
+                        <PlayCircle className="w-3 h-3" /> View Loading Clip
+                      </div>
+                    </div>
+                  ),
+                },
+                {
+                  color: selectedRecord.status === 'Completed' || selectedRecord.status === 'Gate Out' ? 'green' : 'gray',
+                  content: (
+                    <div className="pb-4">
+                      <div className="font-semibold">Gate Out</div>
+                      <div className="text-xs text-app-muted">{selectedRecord.exitTime === '--:--' ? 'Pending' : selectedRecord.exitTime}</div>
+                    </div>
+                  )
+                }
+              ]}
+            />
+          </div>
+        )}
+      </Drawer>
+
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <Title
             level={2}
-            className="!m-0 bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text !font-bold text-transparent dark:from-white dark:to-gray-400"
+            className="!m-0 !font-semibold tracking-tight text-[var(--color-app-text-primary)] sm:text-3xl"
           >
             Inventory Overview
           </Title>
-          <Text className="text-base text-gray-500 dark:text-gray-400">
+          <Text className="text-base text-app-muted">
             Real-time monitoring and logistics management
           </Text>
         </div>
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-100 bg-white p-2 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <Calendar className="ml-2 h-5 w-5 text-gray-400" />
-          <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-app-default bg-app-surface p-2 shadow-theme-xs">
+          <Calendar className="ml-2 h-5 w-5 text-app-muted" />
+          <span className="text-sm font-medium text-[var(--color-app-text-primary)]">
             {todayLabel || 'Loading date...'}
           </span>
           <Tag color="blue" className="mr-0 rounded-lg px-3">
@@ -214,27 +353,27 @@ const InventoryLogsSummaryPage = () => {
         {stats.map((stat, idx) => (
           <div
             key={idx}
-            className="group relative overflow-hidden rounded-3xl border border-white/50 bg-white p-5 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-gray-800 dark:bg-gray-900 md:p-6"
+            className="group relative overflow-hidden rounded-2xl border border-app-default bg-app-surface p-5 shadow-theme-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md md:p-6"
           >
-            <div
-              className={`absolute -right-6 -top-6 h-32 w-32 rounded-full bg-gradient-to-br opacity-10 blur-3xl ${stat.gradient}`}
-            />
-
             <div className="mb-4 flex items-start justify-between">
               <div
-                className={`rounded-2xl bg-gradient-to-br p-4 shadow-lg transition-transform duration-300 group-hover:scale-110 ${stat.gradient} ${stat.shadow}`}
+                className={`rounded-xl p-3 shadow-sm transition-transform duration-300 group-hover:scale-110 ${stat.title.includes('Total') ? 'bg-blue-50 text-blue-600' :
+                  stat.title.includes('Pending') ? 'bg-orange-50 text-orange-600' :
+                    'bg-green-50 text-green-600'
+                  }`}
               >
-                {stat.icon}
+                {/* Clone element to override size/color if needed */}
+                {React.cloneElement(stat.icon as React.ReactElement<any>, { className: 'h-6 w-6' })}
               </div>
-              <div className="flex items-center gap-1 rounded-lg bg-green-50 px-2 py-1 text-xs font-semibold text-green-600 dark:bg-green-900/20 dark:text-green-400">
+              <div className="flex items-center gap-1 rounded-lg bg-success-50 px-2 py-1 text-xs font-semibold text-success-700">
                 <TrendingUp className="h-3 w-3" />
                 {stat.trend}
               </div>
             </div>
 
             <div className="relative z-10">
-              <Text className="mb-1 block font-medium text-gray-500 dark:text-gray-400">{stat.title}</Text>
-              <Title level={2} className="!m-0 !font-bold text-gray-800 dark:text-white">
+              <Text className="mb-1 block font-medium text-app-muted">{stat.title}</Text>
+              <Title level={2} className="!m-0 !font-bold text-[var(--color-app-text-primary)]">
                 {stat.value}
               </Title>
             </div>
@@ -242,133 +381,137 @@ const InventoryLogsSummaryPage = () => {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
-        <div className="space-y-6 lg:col-span-2 lg:space-y-8">
-          <section>
-            <div className="mb-4 flex items-center gap-2">
-              <div className="rounded-lg bg-indigo-50 p-2 dark:bg-indigo-900/20">
-                <Activity className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+        <section className="rounded-2xl border border-app-default bg-app-surface p-5 shadow-theme-xs">
+          <div className="mb-4 flex items-center gap-2">
+            <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600">
+              <Activity className="h-5 w-5" />
+            </div>
+            <Title level={4} className="!m-0 !text-lg !font-semibold text-[var(--color-app-text-primary)]">
+              Quick Operations
+            </Title>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Link href="/admin/inventory-logs/entry-exit/vehicle/form" className="group">
+              <div className="relative flex h-32 flex-col justify-between overflow-hidden rounded-xl border border-app-default bg-app-elevated p-6 transition-all duration-300 hover:border-blue-200 hover:bg-blue-50 hover:shadow-sm">
+                <div className="absolute right-0 top-0 translate-x-4 -translate-y-4 transform opacity-5">
+                  <Truck size={120} className="text-app-muted" />
+                </div>
+                <div className="w-fit rounded-lg bg-blue-100 p-2 text-blue-600">
+                  <Truck className="h-6 w-6" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-[var(--color-app-text-primary)]">New Entry / Exit</h3>
+                  <p className="text-sm text-app-muted">Log vehicle movement</p>
+                </div>
               </div>
-              <Title level={4} className="!m-0">
-                Quick Operations
-              </Title>
-            </div>
+            </Link>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Link href="/admin/inventory-logs/entry-exit/vehicle/form" className="group">
-                <div className="relative flex h-32 flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-blue-500 to-blue-600 p-6 text-white shadow-lg shadow-blue-500/20 transition-all duration-300 hover:scale-[1.02] hover:shadow-blue-500/30">
-                  <div className="absolute right-0 top-0 translate-x-4 -translate-y-4 transform opacity-10">
-                    <Truck size={120} />
-                  </div>
-                  <div className="w-fit rounded-xl bg-white/20 p-3 backdrop-blur-sm">
-                    <Truck className="h-6 w-6 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold">New Entry / Exit</h3>
-                    <p className="text-sm text-blue-100 opacity-90">Log vehicle movement</p>
-                  </div>
+            <Link href="/admin/inventory-logs/loading-unloading/form" className="group">
+              <div className="relative flex h-32 flex-col justify-between overflow-hidden rounded-xl border border-app-default bg-app-elevated p-6 transition-all duration-300 hover:border-purple-200 hover:bg-purple-50 hover:shadow-sm">
+                <div className="absolute right-0 top-0 translate-x-4 -translate-y-4 transform opacity-5">
+                  <BaggageClaim size={120} className="text-app-muted" />
                 </div>
-              </Link>
-
-              <Link href="/admin/inventory-logs/loading-unloading/form" className="group">
-                <div className="relative flex h-32 flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-app-primary to-app-secondary p-6 text-white shadow-theme-md transition-all duration-300 hover:scale-[1.02] hover:shadow-theme-lg">
-                  <div className="absolute right-0 top-0 translate-x-4 -translate-y-4 transform opacity-10">
-                    <BaggageClaim size={120} />
-                  </div>
-                  <div className="w-fit rounded-xl bg-white/20 p-3 backdrop-blur-sm">
-                    <BaggageClaim className="h-6 w-6 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold">Loading / Unloading</h3>
-                    <p className="text-sm text-app-surface-elevated opacity-90">Record operations</p>
-                  </div>
+                <div className="w-fit rounded-lg bg-purple-100 p-2 text-purple-600">
+                  <BaggageClaim className="h-6 w-6" />
                 </div>
-              </Link>
-            </div>
-          </section>
-
-          <section>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <div className="rounded-lg bg-orange-50 p-2 dark:bg-orange-900/20">
-                  <Clock className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+                <div>
+                  <h3 className="text-lg font-bold text-[var(--color-app-text-primary)]">Loading / Unloading</h3>
+                  <p className="text-sm text-app-muted">Record operations</p>
                 </div>
-                <Title level={4} className="!m-0">
-                  Recent Activity
-                </Title>
               </div>
-              <Button type="link" className="text-gray-500 hover:text-gray-800">
-                View All
-              </Button>
+            </Link>
+          </div>
+        </section>
+
+        <section className="h-full rounded-2xl border border-app-default bg-app-surface p-5 shadow-theme-xs">
+          <div className="mb-4 flex items-center gap-2">
+            <div className="rounded-lg bg-red-50 p-2 text-red-600">
+              <AlertCircle className="h-5 w-5" />
             </div>
+            <Title level={4} className="!m-0 !text-lg !font-semibold text-[var(--color-app-text-primary)]">
+              Live Alerts
+            </Title>
+          </div>
 
-            <Card
-              className="overflow-hidden rounded-3xl border-none bg-white/80 shadow-sm backdrop-blur-xl dark:bg-gray-900/80"
-              styles={{ body: { padding: 0 } }}
-            >
-              <Table
-                dataSource={dataSource}
-                columns={columns}
-                pagination={false}
-                size="middle"
-                scroll={{ x: 900 }}
-                rowClassName="cursor-pointer transition-colors hover:bg-gray-50/50 dark:hover:bg-white/5"
-              />
-            </Card>
-          </section>
-        </div>
-
-        <div className="lg:col-span-1">
-          <section className="h-full">
-            <div className="mb-4 flex items-center gap-2">
-              <div className="rounded-lg bg-red-50 p-2 dark:bg-red-900/20">
-                <AlertCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
-              </div>
-              <Title level={4} className="!m-0">
-                Live Alerts
-              </Title>
-            </div>
-
-            <Card className="h-full rounded-3xl border-none bg-white/80 shadow-sm backdrop-blur-xl dark:bg-gray-900/80">
-              <div className="space-y-4">
-                <div className="cursor-pointer rounded-2xl border border-red-100 bg-gradient-to-r from-red-50 to-white p-4 transition-all hover:shadow-md dark:border-red-900/30 dark:from-red-900/20 dark:to-gray-900">
-                  <div className="flex gap-3">
-                    <div className="mt-1">
-                      <div className="h-2 w-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)] animate-pulse" />
-                    </div>
-                    <div>
-                      <Text strong className="block text-gray-800 dark:text-gray-200">
-                        Weight Mismatch
-                      </Text>
-                      <Text className="mb-2 block text-xs text-gray-500">Visit V-4485 • 2 mins ago</Text>
-                      <div className="inline-block rounded-lg bg-red-50 px-2 py-1 text-sm font-medium text-red-600 dark:bg-red-900/20 dark:text-red-400">
-                        2% Deviation detected
-                      </div>
-                    </div>
-                  </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="cursor-pointer rounded-xl border border-error-200 bg-error-50 p-4 transition-all hover:shadow-sm">
+              <div className="flex gap-3">
+                <div className="mt-1">
+                  <div className="h-2 w-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)] animate-pulse" />
                 </div>
-
-                <div className="cursor-pointer rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-white p-4 transition-all hover:shadow-md dark:border-blue-900/30 dark:from-blue-900/20 dark:to-gray-900">
-                  <div className="flex gap-3">
-                    <div className="mt-1">
-                      <CheckCircle2 className="h-4 w-4 text-blue-500" />
-                    </div>
-                    <div>
-                      <Text strong className="block text-gray-800 dark:text-gray-200">
-                        Gate Pass Generated
-                      </Text>
-                      <Text className="block text-xs text-gray-500">V-4489 • 15 mins ago</Text>
-                      <Text className="mt-1 block text-sm text-gray-600 dark:text-gray-400">
-                        Pass sent to supervisor for approval
-                      </Text>
-                    </div>
+                <div>
+                  <Text strong className="block text-[var(--color-app-text-primary)]">
+                    Weight Mismatch
+                  </Text>
+                  <Text className="mb-2 block text-xs text-app-muted">Visit V-4485 • 2 mins ago</Text>
+                  <div className="inline-block rounded-md bg-white px-2 py-1 text-sm font-medium text-red-600 shadow-sm border border-red-100">
+                    2% Deviation detected
                   </div>
                 </div>
               </div>
-            </Card>
-          </section>
-        </div>
+            </div>
+
+            <div className="cursor-pointer rounded-xl border border-blue-200 bg-blue-50 p-4 transition-all hover:shadow-sm">
+              <div className="flex gap-3">
+                <div className="mt-1">
+                  <CheckCircle2 className="h-4 w-4 text-blue-500" />
+                </div>
+                <div>
+                  <Text strong className="block text-[var(--color-app-text-primary)]">
+                    Gate Pass Generated
+                  </Text>
+                  <Text className="block text-xs text-app-muted">V-4489 • 15 mins ago</Text>
+                  <Text className="mt-1 block text-sm text-[var(--color-app-text-primary)]">
+                    Pass sent to supervisor</Text>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
+
+      <section className="rounded-2xl border border-app-default bg-app-surface p-5 shadow-theme-xs">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-app-default pb-4">
+          <div className="flex items-center gap-2">
+            <div className="rounded-lg bg-orange-50 p-2 text-orange-600">
+              <History className="h-5 w-5" />
+            </div>
+            <div className="space-y-0.5">
+              <Title level={4} className="!m-0 !text-lg !font-semibold text-[var(--color-app-text-primary)]">
+                Recent Vehicle History
+              </Title>
+              <p className="text-theme-xs text-app-muted">Latest vehicle entries and operations</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="w-48">
+              <select className="w-full rounded-lg border border-app-default bg-app-elevated px-3 py-2 text-sm text-[var(--color-app-text-primary)] outline-none focus:border-[var(--color-app-primary)] focus:ring-1 focus:ring-[var(--color-app-primary)]">
+                <option value="">All Warehouses</option>
+                <option value="WH-001">Warehouse A</option>
+                <option value="WH-002">Warehouse B</option>
+                <option value="WH-003">Central Hub</option>
+              </select>
+            </div>
+            <Button type="link" className="text-app-muted hover:text-[var(--color-app-text-primary)]">
+              View Full History
+            </Button>
+          </div>
+        </div>
+
+        <div className="overflow-hidden">
+          <Table
+            dataSource={dataSource}
+            columns={columns}
+            pagination={{ pageSize: 5 }}
+            size="middle"
+            scroll={{ x: 900 }}
+            rowClassName="cursor-pointer transition-colors hover:bg-app-elevated group"
+            className="custom-table"
+          />
+        </div>
+      </section>
     </div>
   );
 };
