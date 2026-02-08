@@ -1,13 +1,14 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Pagination, Table } from 'antd';
-import { EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { Button, Modal, Pagination, Table } from 'antd';
+import { ExclamationCircleOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 import WarehouseFilter, { WarehouseFilterValues } from './WarehouseFilter';
 import { WarehouseService, Warehouse } from '@/services/warehouse/warehouse.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
+import RowActionsMenu from '@/components/common/RowActionsMenu';
 
 type WarehouseRecord = Warehouse & {
   warehouseCode?: string | null;
@@ -176,6 +177,41 @@ const WarehouseList = () => {
     syncQuery(filters, p);
   };
 
+  const handleDelete = useCallback(
+    (record: WarehouseRecord) => {
+      Modal.confirm({
+        title: 'Delete Warehouse',
+        icon: <ExclamationCircleOutlined />,
+        content: (
+          <span>
+            Are you sure you want to delete warehouse
+            <b className="mx-1">{record.warehouseName}</b>?
+          </span>
+        ),
+        okText: 'Delete',
+        okType: 'danger',
+        cancelText: 'Cancel',
+        async onOk() {
+          try {
+            setLoading(true);
+            const ok = await WarehouseService.delete(record.id);
+            if (ok) {
+              toasts.success('Warehouse deleted');
+              await fetchData();
+            } else {
+              toasts.error('Delete failed');
+            }
+          } catch (e) {
+            handleApiError(e, toasts);
+          } finally {
+            setLoading(false);
+          }
+        },
+      });
+    },
+    [fetchData],
+  );
+
   const showInitialLoadingState = loading && result.data.length === 0;
 
   const columns = useMemo(
@@ -252,19 +288,20 @@ const WarehouseList = () => {
         title: 'Actions',
         key: 'actions',
         fixed: 'right',
+        width: 88,
         render: (_: unknown, record: WarehouseRecord) => (
-          <div className="flex items-center gap-2">
-            <Button
-              icon={<EditOutlined />}
-              aria-label={`Edit ${record.warehouseName || 'warehouse'}`}
-              className="!h-8 !w-8 !rounded-lg !border-app-default !bg-app-surface !p-0 !text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)] focus-visible:!outline-none focus-visible:!border-[var(--color-app-primary)]"
-              onClick={() => router.push(`/admin/warehouse/form/${record.id}`)}
+          <div className="flex w-full items-center justify-end">
+            <RowActionsMenu
+              entityLabel={record.warehouseName || 'warehouse'}
+              onView={() => router.push(`/admin/warehouse/form/${record.id}`)}
+              onEdit={() => router.push(`/admin/warehouse/form/${record.id}`)}
+              onDelete={() => handleDelete(record)}
             />
           </div>
         ),
       },
     ],
-    [router],
+    [handleDelete, router],
   );
 
   return (

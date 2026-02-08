@@ -9,11 +9,10 @@ const ModelsPage = () => {
     <>
       <PageBreadCrumb
         pageTitle="Make/Model Name"
+        pageDescription="Manage registered makes, brands, and model year entries."
         breadcrumbs={[{ label: 'Settings', href: '/admin/settings' }]}
       />
-      <div className="mt-4 w-full max-w-6xl mx-auto">
-        <ModelList />
-      </div>
+      <ModelList />
     </>
   );
 };
