@@ -73,7 +73,9 @@ const PageBreadCrumb: React.FC<BreadcrumbProps> = ({
                 strokeLinejoin="round"
               />
             </svg>
-            <span className="text-sm font-medium text-[var(--color-app-text-primary)]">{pageTitle}</span>
+            <span className="text-sm font-medium text-[var(--color-app-text-primary)]">
+              {pageTitle}
+            </span>
           </li>
         </ol>
       </nav>

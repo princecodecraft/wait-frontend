@@ -100,7 +100,9 @@ const PermissionsPage = () => {
                 : 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]';
 
           return (
-            <span className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${tone}`}>
+            <span
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${tone}`}
+            >
               {value || '-'}
             </span>
           );
@@ -118,7 +120,9 @@ const PermissionsPage = () => {
               : 'border-warning-200 bg-warning-100 text-[var(--color-app-status-warning)]';
 
           return (
-            <span className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${tone}`}>
+            <span
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${tone}`}
+            >
               {value ?? 'all'}
             </span>
           );

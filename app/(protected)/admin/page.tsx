@@ -207,7 +207,9 @@ const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
           <div className="flex min-h-[120px] items-center justify-center rounded-lg border border-app-default bg-app-surface p-3 text-center">
             <div className="flex flex-col items-center justify-center">
               <h6 className="text-theme-xs font-semibold text-app-muted">Average Entry/Exit</h6>
-              <span className="text-lg font-bold text-[var(--color-app-text-primary)]">2.5 Hrs</span>
+              <span className="text-lg font-bold text-[var(--color-app-text-primary)]">
+                2.5 Hrs
+              </span>
             </div>
           </div>
           <div className="relative flex min-h-[120px] items-center justify-center rounded-lg border border-app-default bg-app-surface p-3">
@@ -217,11 +219,15 @@ const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
             <div className="flex items-center justify-center gap-8">
               <div className="flex flex-col items-center">
                 <span className="mb-1 text-theme-xs font-semibold text-app-muted">Loading</span>
-                <span className="text-sm font-bold text-[var(--color-app-text-primary)]">1.5 Hrs</span>
+                <span className="text-sm font-bold text-[var(--color-app-text-primary)]">
+                  1.5 Hrs
+                </span>
               </div>
               <div className="flex flex-col items-center">
                 <span className="mb-1 text-theme-xs font-semibold text-app-muted">Unloading</span>
-                <span className="text-sm font-bold text-[var(--color-app-text-primary)]">2 Hrs</span>
+                <span className="text-sm font-bold text-[var(--color-app-text-primary)]">
+                  2 Hrs
+                </span>
               </div>
             </div>
           </div>
@@ -314,7 +320,9 @@ export default function AdminPage() {
         <div className="space-y-4 sm:space-y-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-0.5">
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Video.js HLS Test</h1>
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                Video.js HLS Test
+              </h1>
               <p className="text-theme-xs text-app-muted">Overview by selected warehouse</p>
             </div>
             <div className="w-full sm:w-36">
@@ -357,7 +365,9 @@ export default function AdminPage() {
         <div className="grid w-full grid-cols-1 gap-5 xl:grid-cols-2 xl:items-stretch">
           <div className="flex flex-col rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
             <div className="mb-4 space-y-1">
-              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Warehouse Capacity</h2>
+              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                Warehouse Capacity
+              </h2>
               <p className="text-theme-xs text-app-muted">Planned vs current capacity snapshot</p>
             </div>
 
@@ -468,13 +478,27 @@ export default function AdminPage() {
             <div className="min-w-[980px]">
               <div className="rounded-lg border border-app-default bg-app-elevated">
                 <div className="grid grid-cols-7 gap-4 px-4 py-3">
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Location</div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Type</div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Message</div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Video/Pic Url</div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Date/Time</div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Accountable Person</div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">Action</div>
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                    Location
+                  </div>
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                    Type
+                  </div>
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                    Message
+                  </div>
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                    Video/Pic Url
+                  </div>
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                    Date/Time
+                  </div>
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                    Accountable Person
+                  </div>
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                    Action
+                  </div>
                 </div>
               </div>
 

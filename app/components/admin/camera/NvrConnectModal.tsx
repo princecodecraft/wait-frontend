@@ -138,7 +138,9 @@ export default function NvrConnectModal({
         <Form className="space-y-6">
           {/* STEP INDICATOR */}
           <div className="flex gap-6 text-sm font-medium">
-            <span className={step === 1 ? 'text-app-primary' : 'text-app-muted'}>1. Connect NVR</span>
+            <span className={step === 1 ? 'text-app-primary' : 'text-app-muted'}>
+              1. Connect NVR
+            </span>
             <span className={step === 2 ? 'text-app-primary' : 'text-app-muted'}>
               2. Select Cameras
             </span>
@@ -248,4 +250,3 @@ export default function NvrConnectModal({
     </Modal>
   );
 }
-

@@ -1,11 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, Modal, Pagination, Table } from 'antd';
-import {
-  ExclamationCircleOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-} from '@ant-design/icons';
+import { ExclamationCircleOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 import CameraFilter, { CameraFilterValues } from './CameraFilter';
@@ -111,7 +107,8 @@ const CameraList = () => {
     (nextFilters: CameraFilterValues, nextPage: number) => {
       const params = new URLSearchParams();
       if (nextPage !== 1) params.set('page', String(nextPage));
-      if (nextFilters.limit !== defaultFilters.limit) params.set('limit', String(nextFilters.limit));
+      if (nextFilters.limit !== defaultFilters.limit)
+        params.set('limit', String(nextFilters.limit));
       if (nextFilters.search) params.set('search', nextFilters.search);
       if (nextFilters.deviceType) params.set('deviceType', nextFilters.deviceType);
       if (typeof nextFilters.isActive === 'boolean') {

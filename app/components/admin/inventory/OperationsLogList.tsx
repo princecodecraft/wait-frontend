@@ -117,7 +117,9 @@ const OperationsLogList = () => {
         title: 'Visit ID',
         dataIndex: 'visitId',
         key: 'visitId',
-        render: (text: string) => <span className="font-semibold text-[var(--color-app-text-primary)]">{text || '-'}</span>,
+        render: (text: string) => (
+          <span className="font-semibold text-[var(--color-app-text-primary)]">{text || '-'}</span>
+        ),
       },
       {
         title: 'Vehicle Number',

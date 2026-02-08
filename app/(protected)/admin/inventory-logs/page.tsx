@@ -20,10 +20,14 @@ import {
 import Link from 'next/link';
 
 const { Title, Text } = Typography;
-const subscribe = () => () => { };
+const subscribe = () => () => {};
 
 const InventoryLogsSummaryPage = () => {
-  const isClient = useSyncExternalStore(subscribe, () => true, () => false);
+  const isClient = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   const [historyDrawerOpen, setHistoryDrawerOpen] = React.useState(false);
   const [selectedRecord, setSelectedRecord] = React.useState<any>(null);
   const [videoModalOpen, setVideoModalOpen] = React.useState(false);
@@ -122,7 +126,7 @@ const InventoryLogsSummaryPage = () => {
         expectedQty: '50 MT',
         actualQty: '5.1 MT',
         vehicleNo: 'DL 10 E 7890',
-      }
+      },
     ],
     [],
   );
@@ -135,10 +139,11 @@ const InventoryLogsSummaryPage = () => {
         key: 'purpose',
         render: (purpose: string) => (
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold border ${purpose === 'Loading'
-              ? 'bg-blue-50 text-blue-600 border-blue-100'
-              : 'bg-purple-50 text-purple-600 border-purple-100'
-              }`}
+            className={`rounded-full px-3 py-1 text-xs font-semibold border ${
+              purpose === 'Loading'
+                ? 'bg-blue-50 text-blue-600 border-blue-100'
+                : 'bg-purple-50 text-purple-600 border-purple-100'
+            }`}
           >
             {purpose}
           </span>
@@ -150,9 +155,11 @@ const InventoryLogsSummaryPage = () => {
         key: 'status',
         render: (status: string) => {
           let colorClass = 'text-gray-600 bg-gray-50 border-gray-100';
-          if (status === 'Completed' || status === 'Gate Out') colorClass = 'text-green-600 bg-green-50 border-green-100';
+          if (status === 'Completed' || status === 'Gate Out')
+            colorClass = 'text-green-600 bg-green-50 border-green-100';
           if (status === 'In Progress') colorClass = 'text-blue-600 bg-blue-50 border-blue-100';
-          if (status === 'Pending Weighment') colorClass = 'text-orange-600 bg-orange-50 border-orange-100';
+          if (status === 'Pending Weighment')
+            colorClass = 'text-orange-600 bg-orange-50 border-orange-100';
 
           return (
             <span className={`px-2 py-1 rounded text-xs font-medium border ${colorClass}`}>
@@ -192,7 +199,9 @@ const InventoryLogsSummaryPage = () => {
         title: 'Actual Qty',
         dataIndex: 'actualQty',
         key: 'actualQty',
-        render: (text: string) => <span className="font-bold text-[var(--color-app-text-primary)]">{text}</span>,
+        render: (text: string) => (
+          <span className="font-bold text-[var(--color-app-text-primary)]">{text}</span>
+        ),
       },
       {
         title: 'Action',
@@ -201,7 +210,7 @@ const InventoryLogsSummaryPage = () => {
           <Button
             type="text"
             className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 font-medium"
-            onClick={(e) => {
+            onClick={e => {
               e.stopPropagation();
               setSelectedRecord(record);
               setHistoryDrawerOpen(true);
@@ -234,7 +243,10 @@ const InventoryLogsSummaryPage = () => {
       >
         <div className="aspect-video w-full bg-black rounded-b-lg overflow-hidden flex items-center justify-center">
           <video controls autoPlay className="w-full h-full">
-            <source src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4" />
+            <source
+              src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+              type="video/mp4"
+            />
             Your browser does not support the video tag.
           </video>
         </div>
@@ -246,7 +258,9 @@ const InventoryLogsSummaryPage = () => {
           <div className="flex flex-col">
             <span className="text-lg font-bold">Visit History</span>
             <span className="text-sm font-normal text-app-muted">
-              {selectedRecord ? `Vehicle: ${selectedRecord.vehicleNo} • ${selectedRecord.purpose}` : 'Details'}
+              {selectedRecord
+                ? `Vehicle: ${selectedRecord.vehicleNo} • ${selectedRecord.purpose}`
+                : 'Details'}
             </span>
           </div>
         }
@@ -265,7 +279,9 @@ const InventoryLogsSummaryPage = () => {
                 </div>
                 <div>
                   <span className="text-xs text-app-muted block">Actual Quantity</span>
-                  <span className="font-semibold text-lg text-blue-600">{selectedRecord.actualQty}</span>
+                  <span className="font-semibold text-lg text-blue-600">
+                    {selectedRecord.actualQty}
+                  </span>
                 </div>
               </div>
             </div>
@@ -278,7 +294,9 @@ const InventoryLogsSummaryPage = () => {
                     <div className="pb-4">
                       <div className="font-semibold">Gate In</div>
                       <div className="text-xs text-app-muted">{selectedRecord.entryTime}</div>
-                      <div className="text-sm mt-1">Vehicle entry recorded. Slip #G-1023 generated.</div>
+                      <div className="text-sm mt-1">
+                        Vehicle entry recorded. Slip #G-1023 generated.
+                      </div>
                     </div>
                   ),
                 },
@@ -312,14 +330,19 @@ const InventoryLogsSummaryPage = () => {
                   ),
                 },
                 {
-                  color: selectedRecord.status === 'Completed' || selectedRecord.status === 'Gate Out' ? 'green' : 'gray',
+                  color:
+                    selectedRecord.status === 'Completed' || selectedRecord.status === 'Gate Out'
+                      ? 'green'
+                      : 'gray',
                   content: (
                     <div className="pb-4">
                       <div className="font-semibold">Gate Out</div>
-                      <div className="text-xs text-app-muted">{selectedRecord.exitTime === '--:--' ? 'Pending' : selectedRecord.exitTime}</div>
+                      <div className="text-xs text-app-muted">
+                        {selectedRecord.exitTime === '--:--' ? 'Pending' : selectedRecord.exitTime}
+                      </div>
                     </div>
-                  )
-                }
+                  ),
+                },
               ]}
             />
           </div>
@@ -357,10 +380,13 @@ const InventoryLogsSummaryPage = () => {
           >
             <div className="mb-4 flex items-start justify-between">
               <div
-                className={`rounded-xl p-3 shadow-sm transition-transform duration-300 group-hover:scale-110 ${stat.title.includes('Total') ? 'bg-blue-50 text-blue-600' :
-                  stat.title.includes('Pending') ? 'bg-orange-50 text-orange-600' :
-                    'bg-green-50 text-green-600'
-                  }`}
+                className={`rounded-xl p-3 shadow-sm transition-transform duration-300 group-hover:scale-110 ${
+                  stat.title.includes('Total')
+                    ? 'bg-blue-50 text-blue-600'
+                    : stat.title.includes('Pending')
+                      ? 'bg-orange-50 text-orange-600'
+                      : 'bg-green-50 text-green-600'
+                }`}
               >
                 {/* Clone element to override size/color if needed */}
                 {React.cloneElement(stat.icon as React.ReactElement<any>, { className: 'h-6 w-6' })}
@@ -387,7 +413,10 @@ const InventoryLogsSummaryPage = () => {
             <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600">
               <Activity className="h-5 w-5" />
             </div>
-            <Title level={4} className="!m-0 !text-lg !font-semibold text-[var(--color-app-text-primary)]">
+            <Title
+              level={4}
+              className="!m-0 !text-lg !font-semibold text-[var(--color-app-text-primary)]"
+            >
               Quick Operations
             </Title>
           </div>
@@ -402,7 +431,9 @@ const InventoryLogsSummaryPage = () => {
                   <Truck className="h-6 w-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-[var(--color-app-text-primary)]">New Entry / Exit</h3>
+                  <h3 className="text-lg font-bold text-[var(--color-app-text-primary)]">
+                    New Entry / Exit
+                  </h3>
                   <p className="text-sm text-app-muted">Log vehicle movement</p>
                 </div>
               </div>
@@ -417,7 +448,9 @@ const InventoryLogsSummaryPage = () => {
                   <BaggageClaim className="h-6 w-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-[var(--color-app-text-primary)]">Loading / Unloading</h3>
+                  <h3 className="text-lg font-bold text-[var(--color-app-text-primary)]">
+                    Loading / Unloading
+                  </h3>
                   <p className="text-sm text-app-muted">Record operations</p>
                 </div>
               </div>
@@ -430,7 +463,10 @@ const InventoryLogsSummaryPage = () => {
             <div className="rounded-lg bg-red-50 p-2 text-red-600">
               <AlertCircle className="h-5 w-5" />
             </div>
-            <Title level={4} className="!m-0 !text-lg !font-semibold text-[var(--color-app-text-primary)]">
+            <Title
+              level={4}
+              className="!m-0 !text-lg !font-semibold text-[var(--color-app-text-primary)]"
+            >
               Live Alerts
             </Title>
           </div>
@@ -445,7 +481,9 @@ const InventoryLogsSummaryPage = () => {
                   <Text strong className="block text-[var(--color-app-text-primary)]">
                     Weight Mismatch
                   </Text>
-                  <Text className="mb-2 block text-xs text-app-muted">Visit V-4485 • 2 mins ago</Text>
+                  <Text className="mb-2 block text-xs text-app-muted">
+                    Visit V-4485 • 2 mins ago
+                  </Text>
                   <div className="inline-block rounded-md bg-white px-2 py-1 text-sm font-medium text-red-600 shadow-sm border border-red-100">
                     2% Deviation detected
                   </div>
@@ -464,7 +502,8 @@ const InventoryLogsSummaryPage = () => {
                   </Text>
                   <Text className="block text-xs text-app-muted">V-4489 • 15 mins ago</Text>
                   <Text className="mt-1 block text-sm text-[var(--color-app-text-primary)]">
-                    Pass sent to supervisor</Text>
+                    Pass sent to supervisor
+                  </Text>
                 </div>
               </div>
             </div>
@@ -479,7 +518,10 @@ const InventoryLogsSummaryPage = () => {
               <History className="h-5 w-5" />
             </div>
             <div className="space-y-0.5">
-              <Title level={4} className="!m-0 !text-lg !font-semibold text-[var(--color-app-text-primary)]">
+              <Title
+                level={4}
+                className="!m-0 !text-lg !font-semibold text-[var(--color-app-text-primary)]"
+              >
                 Recent Vehicle History
               </Title>
               <p className="text-theme-xs text-app-muted">Latest vehicle entries and operations</p>
@@ -494,7 +536,10 @@ const InventoryLogsSummaryPage = () => {
                 <option value="WH-003">Central Hub</option>
               </select>
             </div>
-            <Button type="link" className="text-app-muted hover:text-[var(--color-app-text-primary)]">
+            <Button
+              type="link"
+              className="text-app-muted hover:text-[var(--color-app-text-primary)]"
+            >
               View Full History
             </Button>
           </div>

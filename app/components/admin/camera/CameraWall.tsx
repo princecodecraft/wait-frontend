@@ -167,9 +167,7 @@ export default function CameraWall({ cameras }: CameraWallProps) {
                 <span className="truncate font-semibold text-[var(--color-app-text-primary)]">
                   {camera.camera}
                 </span>
-                <span className="truncate text-app-muted">
-                  {camera.warehouse}
-                </span>
+                <span className="truncate text-app-muted">{camera.warehouse}</span>
               </div>
             </button>
           );
@@ -206,9 +204,7 @@ export default function CameraWall({ cameras }: CameraWallProps) {
                 <h3 className="text-lg font-semibold text-[var(--color-app-text-primary)]">
                   {selectedCamera.camera}
                 </h3>
-                <p className="text-xs text-app-muted">
-                  {selectedCamera.warehouse}
-                </p>
+                <p className="text-xs text-app-muted">{selectedCamera.warehouse}</p>
               </div>
 
               <button
@@ -238,7 +234,9 @@ export default function CameraWall({ cameras }: CameraWallProps) {
                 >
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      isOnline && !streamError ? 'bg-error-500 animate-pulse' : 'bg-app-surface-muted'
+                      isOnline && !streamError
+                        ? 'bg-error-500 animate-pulse'
+                        : 'bg-app-surface-muted'
                     }`}
                   />
                   {isOnline && !streamError ? 'LIVE' : 'OFFLINE'}

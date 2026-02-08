@@ -27,7 +27,9 @@ export default function NvrCameraCard({ camera, selected, onSelect, disabled }: 
           </div>
 
           <div>
-            <div className="font-semibold text-[var(--color-app-text-primary)]">{camera.camera_name}</div>
+            <div className="font-semibold text-[var(--color-app-text-primary)]">
+              {camera.camera_name}
+            </div>
 
             <div className="mt-1 text-xs text-app-muted">
               Channel {camera.channel} · {camera.manufacturer}

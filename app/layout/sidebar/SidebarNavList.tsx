@@ -22,9 +22,7 @@ const SidebarNavList: React.FC<SidebarNavListProps> = ({
   isActive,
 }) => {
   return (
-    <ul
-      className={`flex flex-col ${level > 0 ? 'mt-1 ml-5 gap-1 pl-1.5' : 'gap-1.5'}`}
-    >
+    <ul className={`flex flex-col ${level > 0 ? 'mt-1 ml-5 gap-1 pl-1.5' : 'gap-1.5'}`}>
       {items.map(item => {
         const itemIsActive = item.path ? isActive(item.path) : false;
         const itemIsOpen = openSubmenus.has(item.id) || hasActiveDescendant(item, isActive);

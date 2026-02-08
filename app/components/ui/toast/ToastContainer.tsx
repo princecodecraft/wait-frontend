@@ -18,7 +18,12 @@ interface ToastItemProps {
 
 const subscribe = () => () => {};
 
-const useIsClient = () => useSyncExternalStore(subscribe, () => true, () => false);
+const useIsClient = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 
 const ToastItem: React.FC<ToastItemProps> = ({ toast, onRemove }) => {
   const [isVisible, setIsVisible] = useState(false);

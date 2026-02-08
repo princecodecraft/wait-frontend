@@ -44,9 +44,7 @@ const UpdateDeviceLocationPage = () => {
           { label: 'Device Locations', href: '/admin/device-location' },
         ]}
       />
-      <div className="w-full mt-4">
-        {data && <DeviceLocationForm mode="update" data={data} />}
-      </div>
+      <div className="w-full mt-4">{data && <DeviceLocationForm mode="update" data={data} />}</div>
     </>
   );
 };

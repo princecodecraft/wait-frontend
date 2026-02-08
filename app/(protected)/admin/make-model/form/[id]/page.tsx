@@ -46,9 +46,7 @@ const UpdateModelPage = () => {
           { label: 'Make/Model Name', href: '/admin/make-model' },
         ]}
       />
-      <div className="w-full mt-4">
-        {data && <ModelForm mode="update" data={data} />}
-      </div>
+      <div className="w-full mt-4">{data && <ModelForm mode="update" data={data} />}</div>
     </>
   );
 };

@@ -54,7 +54,6 @@ const VehicleEntryExitPage = () => {
       gateOutForm.setFieldsValue({ visitId: generatedVisitId, vehNo: values.vehicleNumber });
       message.success(`Entry Saved! Visit ID: ${generatedVisitId}`);
       setActiveTab('2');
-
     } catch (error) {
       message.error('Failed to save entry');
     }

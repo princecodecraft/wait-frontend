@@ -135,7 +135,9 @@ export const CameraMapper = ({
     <div className="mb-6 mt-6 rounded-xl border border-app-default bg-app-surface p-6 shadow-theme-xs">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <div>
-          <h3 className="text-lg font-semibold text-[var(--color-app-text-primary)]">Map Surveillance Cameras</h3>
+          <h3 className="text-lg font-semibold text-[var(--color-app-text-primary)]">
+            Map Surveillance Cameras
+          </h3>
           <p className="text-sm text-app-muted">Select cameras to link with this warehouse</p>
         </div>
 
@@ -240,7 +242,9 @@ export const CameraMapper = ({
                 </div>
               </div>
 
-              <h4 className="font-bold text-[var(--color-app-text-primary)] text-sm">{cam.deviceCode}</h4>
+              <h4 className="font-bold text-[var(--color-app-text-primary)] text-sm">
+                {cam.deviceCode}
+              </h4>
               <p className="text-xs text-app-muted">{cam.location || cam.deviceName}</p>
 
               <div className="mt-2 flex items-center gap-1.5">

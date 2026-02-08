@@ -46,7 +46,9 @@ const SidebarNavItemComponent: React.FC<SidebarNavItemProps> = ({
   children,
 }) => {
   const rowClass = `relative flex h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-theme-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)]/20 ${
-    isActive ? 'bg-app-elevated text-app-primary shadow-theme-xs' : 'text-app-muted hover:bg-app-elevated'
+    isActive
+      ? 'bg-app-elevated text-app-primary shadow-theme-xs'
+      : 'text-app-muted hover:bg-app-elevated'
   }`;
 
   const label = item.name;
@@ -90,7 +92,9 @@ const SidebarNavItemComponent: React.FC<SidebarNavItemProps> = ({
         <div
           id={submenuId}
           className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-            isSidebarExpanded && isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+            isSidebarExpanded && isOpen
+              ? 'grid-rows-[1fr] opacity-100'
+              : 'grid-rows-[0fr] opacity-0'
           }`}
         >
           <div className="min-h-0 overflow-hidden">{children}</div>
