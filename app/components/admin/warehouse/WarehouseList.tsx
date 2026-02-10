@@ -1,7 +1,14 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, Modal, Pagination, Table, Popconfirm } from 'antd';
-import { ExclamationCircleOutlined, PlusOutlined, ReloadOutlined, DeleteOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
+import {
+  ExclamationCircleOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  EyeOutlined,
+} from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 import WarehouseFilter, { WarehouseFilterValues } from './WarehouseFilter';
@@ -90,7 +97,6 @@ const WarehouseList = () => {
   const [result, setResult] = useState<WarehouseListResult>(defaultResult);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [modal, contextHolder] = Modal.useModal();
-
 
   useEffect(() => {
     const f: WarehouseFilterValues = { ...defaultFilters };
@@ -269,12 +275,13 @@ const WarehouseList = () => {
           const activeState = resolveWarehouseActive(record);
           return (
             <span
-              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${activeState === 'active'
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
+                activeState === 'active'
                   ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
                   : activeState === 'inactive'
                     ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
                     : 'border-app-default bg-app-elevated text-app-muted'
-                }`}
+              }`}
             >
               {activeState === 'active'
                 ? 'Active'
@@ -314,12 +321,7 @@ const WarehouseList = () => {
               cancelText="Cancel"
               okButtonProps={{ danger: true }}
             >
-              <Button
-                type="text"
-                size="small"
-                danger
-                icon={<DeleteOutlined />}
-              />
+              <Button type="text" size="small" danger icon={<DeleteOutlined />} />
             </Popconfirm>
           </div>
         ),

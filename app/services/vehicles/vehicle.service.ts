@@ -21,7 +21,7 @@ export interface CreateVehiclePayload {
   isActive?: boolean;
 }
 
-export interface UpdateVehiclePayload extends Partial<CreateVehiclePayload> { }
+export interface UpdateVehiclePayload extends Partial<CreateVehiclePayload> {}
 
 export class VehicleService {
   static async fetchList(query: VehicleQuery): Promise<{

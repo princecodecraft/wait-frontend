@@ -125,9 +125,7 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
     const parseNum = (x: any) =>
       x !== null && x !== undefined && x !== '' ? Number(x) : undefined;
 
-    const selectedModelObj = models.find(
-      m => m.name === v.model && m.brand.name === v.make
-    );
+    const selectedModelObj = models.find(m => m.name === v.model && m.brand.name === v.make);
 
     return {
       truckNumber: v.truckNumber?.trim(),

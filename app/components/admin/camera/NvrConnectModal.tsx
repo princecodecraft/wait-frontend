@@ -134,7 +134,7 @@ export default function NvrConnectModal({
 
   return (
     <Drawer
-      title={step === 1 ? "Connect to NVR" : "Select Cameras from NVR"}
+      title={step === 1 ? 'Connect to NVR' : 'Select Cameras from NVR'}
       open={open}
       onClose={resetAndClose}
       width={window.innerWidth > 1024 ? 900 : '100%'}
@@ -242,7 +242,9 @@ export default function NvrConnectModal({
                   Selected {Object.values(selected).filter(Boolean).length} / {remaining}
                 </span>
                 <div className="flex gap-3 w-full sm:w-auto">
-                  <Button onClick={resetAndClose} className="h-11 rounded-xl flex-1 sm:flex-none">Cancel</Button>
+                  <Button onClick={resetAndClose} className="h-11 rounded-xl flex-1 sm:flex-none">
+                    Cancel
+                  </Button>
                   <Button
                     type="primary"
                     htmlType="submit"

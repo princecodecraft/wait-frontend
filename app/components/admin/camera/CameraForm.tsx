@@ -204,7 +204,8 @@ const CameraForm = ({ mode, device }: Props) => {
           </div>
         }
         extra={
-          formik.values.deviceType === 'camera' && mode === 'create' && (
+          formik.values.deviceType === 'camera' &&
+          mode === 'create' && (
             <Button
               type="primary"
               ghost
@@ -282,14 +283,14 @@ const CameraForm = ({ mode, device }: Props) => {
                   label="Device Name"
                   name="deviceName"
                   required
-                  disabled={!isManual || (mode === 'update')}
+                  disabled={!isManual || mode === 'update'}
                   placeholder="e.g. Front Gate Camera"
                 />
                 <TextInput
                   label="Device Code"
                   name="deviceCode"
                   required
-                  disabled={!isManual || (mode === 'update')}
+                  disabled={!isManual || mode === 'update'}
                   placeholder="e.g. CAM-001"
                 />
               </div>
@@ -307,7 +308,12 @@ const CameraForm = ({ mode, device }: Props) => {
 
             {/* Additional Segment */}
             <div className="md:col-span-3">
-              <TextAreaInput label="Description" name="description" rows={4} placeholder="Optional notes about the device..." />
+              <TextAreaInput
+                label="Description"
+                name="description"
+                rows={4}
+                placeholder="Optional notes about the device..."
+              />
             </div>
 
             {/* Actions */}

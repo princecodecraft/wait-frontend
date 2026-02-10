@@ -379,7 +379,12 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
                   name="commissionaryId"
                   label="Commissionary"
                   options={commissionaryOptions as any}
-                  disabled={isDisabled || mode === 'update' || !formik.values.stateId || commissionariesLoading}
+                  disabled={
+                    isDisabled ||
+                    mode === 'update' ||
+                    !formik.values.stateId ||
+                    commissionariesLoading
+                  }
                   placeholder="Select commissionary (optional)"
                 />
                 <SelectInput

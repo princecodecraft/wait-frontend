@@ -1,7 +1,13 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, Modal, Pagination, Table, Popconfirm } from 'antd';
-import { PlusOutlined, ReloadOutlined, DeleteOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
+import {
+  PlusOutlined,
+  ReloadOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  EyeOutlined,
+} from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 import WarehouseConfigFilter, { WarehouseConfigFilterValues } from './WarehouseConfigFilter';
@@ -47,7 +53,6 @@ const WarehouseConfigList = () => {
   const [result, setResult] = useState<WarehouseConfigListResult>(defaultResult);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [modal, contextHolder] = Modal.useModal();
-
 
   useEffect(() => {
     const f: WarehouseConfigFilterValues = { ...defaultFilters };
