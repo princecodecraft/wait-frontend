@@ -13,7 +13,16 @@ import NvrCameraCard from './NvrCameraCard';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
 import { isCanceledError } from '@/lib/error-handler';
-import { Search, Filter, Cpu, CheckCircle2, RotateCcw, ArrowLeft, ShieldCheck, Zap } from 'lucide-react';
+import {
+  Search,
+  Filter,
+  Cpu,
+  CheckCircle2,
+  RotateCcw,
+  ArrowLeft,
+  ShieldCheck,
+  Zap,
+} from 'lucide-react';
 
 const MAX_CAMERAS = 50;
 
@@ -116,7 +125,9 @@ export default function NvrConnectModal({
 
         const successfulStreams = streamResults.filter(r => r.status === 'fulfilled').length;
 
-        toasts.success(`Added ${payload.length} cameras and initialized ${successfulStreams} streams.`);
+        toasts.success(
+          `Added ${payload.length} cameras and initialized ${successfulStreams} streams.`,
+        );
         resetAndClose();
         router.push('/admin/cameras');
       } catch (error) {
@@ -181,12 +192,14 @@ export default function NvrConnectModal({
         <Form className="space-y-8">
           <div className="grid grid-cols-2 gap-4">
             <div
-              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 1 ? 'bg-app-primary' : 'bg-app-default'
-                }`}
+              className={`h-1.5 rounded-full transition-all duration-500 ${
+                step >= 1 ? 'bg-app-primary' : 'bg-app-default'
+              }`}
             />
             <div
-              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 2 ? 'bg-app-primary' : 'bg-app-default'
-                }`}
+              className={`h-1.5 rounded-full transition-all duration-500 ${
+                step >= 2 ? 'bg-app-primary' : 'bg-app-default'
+              }`}
             />
           </div>
 
@@ -211,7 +224,9 @@ export default function NvrConnectModal({
                   </h3>
                   <div className="flex items-center justify-center gap-3">
                     <div className="h-px w-10 bg-app-primary/20" />
-                    <p className="text-[9px] font-black tracking-[0.3em] text-app-muted uppercase">Network Architecture Setup</p>
+                    <p className="text-[9px] font-black tracking-[0.3em] text-app-muted uppercase">
+                      Network Architecture Setup
+                    </p>
                     <div className="h-px w-10 bg-app-primary/20" />
                   </div>
                 </div>
@@ -220,10 +235,36 @@ export default function NvrConnectModal({
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,var(--color-app-primary-light),transparent_25%)] opacity-5" />
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
-                    <TextInput name="nvr_ip" label="IP ADDRESS" placeholder="192.168.1.100" required className="!rounded-2xl" />
-                    <TextInput name="port" label="PORT" type="number" placeholder="554" required className="!rounded-2xl" />
-                    <TextInput name="username" label="USERNAME" placeholder="admin" required className="!rounded-2xl" />
-                    <TextInput name="password" label="PASSWORD" type="password" placeholder="••••••••" required className="!rounded-2xl" />
+                    <TextInput
+                      name="nvr_ip"
+                      label="IP ADDRESS"
+                      placeholder="192.168.1.100"
+                      required
+                      className="!rounded-2xl"
+                    />
+                    <TextInput
+                      name="port"
+                      label="PORT"
+                      type="number"
+                      placeholder="554"
+                      required
+                      className="!rounded-2xl"
+                    />
+                    <TextInput
+                      name="username"
+                      label="USERNAME"
+                      placeholder="admin"
+                      required
+                      className="!rounded-2xl"
+                    />
+                    <TextInput
+                      name="password"
+                      label="PASSWORD"
+                      type="password"
+                      placeholder="••••••••"
+                      required
+                      className="!rounded-2xl"
+                    />
                   </div>
 
                   <div className="mt-10 flex justify-center">
@@ -281,7 +322,12 @@ export default function NvrConnectModal({
               <div className="flex items-center justify-between px-2">
                 <div className="flex items-center gap-2 text-sm text-app-muted">
                   <Cpu size={14} />
-                  <span>NVR: <span className="text-app-text-primary font-medium">{formik.values.nvr_ip}</span></span>
+                  <span>
+                    NVR:{' '}
+                    <span className="text-app-text-primary font-medium">
+                      {formik.values.nvr_ip}
+                    </span>
+                  </span>
                 </div>
                 <div className="text-sm font-semibold text-app-primary/80">
                   Remaining Slot: {remaining}

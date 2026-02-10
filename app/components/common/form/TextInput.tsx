@@ -96,10 +96,11 @@ const TextInput = ({
         onChange={handleChange}
         min={type === 'number' ? min : undefined}
         max={type === 'number' ? max : undefined}
-        className={`${baseClassName} ${type === 'number'
-          ? '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none'
-          : ''
-          } ${className || ''}`}
+        className={`${baseClassName} ${
+          type === 'number'
+            ? '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none'
+            : ''
+        } ${className || ''}`}
         size="large"
       />
     </FormFieldWrapper>

@@ -238,10 +238,11 @@ const VehicleList = () => {
         dataIndex: 'isActive',
         render: (active: boolean | undefined) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${active
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
+              active
                 ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
                 : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-              }`}
+            }`}
           >
             {active ? 'Active' : 'Inactive'}
           </span>
