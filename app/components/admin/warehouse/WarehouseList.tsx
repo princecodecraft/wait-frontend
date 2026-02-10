@@ -275,13 +275,12 @@ const WarehouseList = () => {
           const activeState = resolveWarehouseActive(record);
           return (
             <span
-              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
-                activeState === 'active'
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${activeState === 'active'
                   ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
                   : activeState === 'inactive'
                     ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
                     : 'border-app-default bg-app-elevated text-app-muted'
-              }`}
+                }`}
             >
               {activeState === 'active'
                 ? 'Active'
@@ -298,31 +297,13 @@ const WarehouseList = () => {
         fixed: 'right',
         width: 120,
         render: (_: unknown, record: WarehouseRecord) => (
-          <div className="flex w-full items-center justify-end gap-2">
-            <Button
-              type="text"
-              size="small"
-              icon={<EyeOutlined />}
-              className="!text-app-muted hover:!text-app-primary"
-              onClick={() => router.push(`/admin/warehouse/form/${record.id}`)}
+          <div className="flex w-full items-center justify-end">
+            <RowActionsMenu
+              entityLabel={record.warehouseName || 'warehouse'}
+              onView={() => router.push(`/admin/warehouse/form/${record.id}`)}
+              onEdit={() => router.push(`/admin/warehouse/form/${record.id}`)}
+              onDelete={() => handleDelete(record)}
             />
-            <Button
-              type="text"
-              size="small"
-              icon={<EditOutlined />}
-              className="!text-app-muted hover:!text-app-primary"
-              onClick={() => router.push(`/admin/warehouse/form/${record.id}`)}
-            />
-            <Popconfirm
-              title="Delete Warehouse"
-              description={`Are you sure you want to delete ${record.warehouseName}?`}
-              onConfirm={() => handleDelete(record)}
-              okText="Delete"
-              cancelText="Cancel"
-              okButtonProps={{ danger: true }}
-            >
-              <Button type="text" size="small" danger icon={<DeleteOutlined />} />
-            </Popconfirm>
           </div>
         ),
       },
@@ -351,7 +332,7 @@ const WarehouseList = () => {
             aria-label="Create new warehouse"
             className="flex h-11 items-center gap-2 rounded-xl border-none bg-app-primary px-6 font-semibold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
           >
-            Add Warehouse
+            Add New
           </Button>
         </div>
       </section>

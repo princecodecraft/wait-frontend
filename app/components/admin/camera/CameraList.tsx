@@ -251,11 +251,10 @@ const CameraList = () => {
         key: 'isActive',
         render: (active: boolean | undefined) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
-              active
-                ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
-                : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-            }`}
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${active
+              ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
+              : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
+              }`}
           >
             {active ? 'Active' : 'Inactive'}
           </span>
@@ -278,23 +277,12 @@ const CameraList = () => {
         key: 'actions',
         width: 88,
         render: (_: unknown, record: CameraDevice) => (
-          <div className="flex w-full items-center justify-end gap-2">
-            <Button
-              type="text"
-              icon={<PlusOutlined className="rotate-45" />} // Just for viewing, or use a proper icon
-              onClick={() => router.push(`/admin/cameras/form/${record.id}`)}
-              className="!text-app-muted hover:!text-app-primary"
+          <div className="flex w-full items-center justify-end">
+            <RowActionsMenu
+              entityLabel={record.deviceName || 'device'}
+              onEdit={() => router.push(`/admin/cameras/form/${record.id}?edit=1`)}
+              onDelete={() => handleDelete(record)}
             />
-            <Popconfirm
-              title="Delete Device"
-              description={`Are you sure you want to delete ${record.deviceName}?`}
-              onConfirm={() => handleDelete(record)}
-              okText="Delete"
-              cancelText="Cancel"
-              okButtonProps={{ danger: true }}
-            >
-              <Button type="text" danger icon={<DeleteOutlined />} />
-            </Popconfirm>
           </div>
         ),
       },
@@ -319,7 +307,7 @@ const CameraList = () => {
             onClick={() => fetchData()}
             disabled={loading}
             aria-label="Refresh device list"
-            className="h-11 rounded-xl border-app-default px-4 text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)]"
+            className="h-9 rounded-xl border-app-default px-4 text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)]"
           >
             Refresh
           </Button>
@@ -328,9 +316,9 @@ const CameraList = () => {
             icon={<PlusOutlined />}
             onClick={() => router.push('/admin/cameras/form')}
             aria-label="Create new device"
-            className="flex h-11 items-center gap-2 rounded-xl border-none bg-app-primary px-6 font-semibold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
+            className="flex h-9 items-center gap-2 rounded-xl border-none bg-app-primary px-6 font-semibold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
           >
-            Add Device
+            Add New
           </Button>
         </div>
       </section>
@@ -357,7 +345,7 @@ const CameraList = () => {
             ))}
           </div>
         ) : (
-          <div className="warehouse-table-modern overflow-x-auto p-3 sm:p-4">
+          <div className="warehouse-table-modern overflow-x-auto p-1 sm:p-2">
             <Table
               rowKey="id"
               dataSource={result.data}

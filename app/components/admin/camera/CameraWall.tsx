@@ -77,11 +77,10 @@ export default function CameraWall({ cameras }: CameraWallProps) {
                   className={`
                 flex-1 sm:flex-none
                 px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)] focus-visible:ring-offset-1
-                ${
-                  gridView === size
-                    ? 'bg-app-primary text-[var(--color-app-text-inverse)]'
-                    : 'text-app-muted hover:bg-app-surface'
-                }
+                ${gridView === size
+                      ? 'bg-app-primary text-[var(--color-app-text-inverse)]'
+                      : 'text-app-muted hover:bg-app-surface'
+                    }
               `}
                 >
                   {size}×{size}
@@ -90,7 +89,7 @@ export default function CameraWall({ cameras }: CameraWallProps) {
             </div>
 
             <div className="w-full sm:w-[180px]">
-              <Formik initialValues={{ duration: '' }} onSubmit={() => {}}>
+              <Formik initialValues={{ duration: '' }} onSubmit={() => { }}>
                 <Form>
                   <SelectInput
                     name="duration"
@@ -129,11 +128,10 @@ export default function CameraWall({ cameras }: CameraWallProps) {
               onClick={() => isLive && openModal(camera)}
               disabled={!isLive}
               aria-label={`Open ${camera.camera} stream for ${camera.warehouse}`}
-              className={`group relative overflow-hidden rounded-2xl border border-app-default bg-app-surface text-left shadow-theme-xs transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)] focus-visible:ring-offset-2 ${
-                isLive
+              className={`group relative overflow-hidden rounded-2xl border border-app-default bg-app-surface text-left shadow-theme-xs transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)] focus-visible:ring-offset-2 ${isLive
                   ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-theme-md'
                   : 'cursor-not-allowed opacity-95'
-              }`}
+                }`}
             >
               <div className="relative aspect-video bg-black">
                 {mounted && isLive && <HlsPlayer src={camera.videoURL!} />}
@@ -142,16 +140,14 @@ export default function CameraWall({ cameras }: CameraWallProps) {
 
                 {/* STATUS */}
                 <span
-                  className={`absolute top-2 left-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] backdrop-blur ${
-                    isLive
+                  className={`absolute top-2 left-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] backdrop-blur ${isLive
                       ? 'bg-[var(--color-app-status-danger)]/90 text-[var(--color-app-text-inverse)]'
                       : 'bg-[var(--color-app-text-subtle)]/90 text-[var(--color-app-text-inverse)]'
-                  }`}
+                    }`}
                 >
                   <span
-                    className={`h-2 w-2 rounded-full ${
-                      isLive ? 'bg-white animate-pulse' : 'bg-[var(--color-app-surface-muted)]'
-                    }`}
+                    className={`h-2 w-2 rounded-full ${isLive ? 'bg-white animate-pulse' : 'bg-[var(--color-app-surface-muted)]'
+                      }`}
                   />
                   {isLive ? 'LIVE' : 'OFFLINE'}
                 </span>
@@ -233,11 +229,10 @@ export default function CameraWall({ cameras }: CameraWallProps) {
             bg-black/60 text-white"
                 >
                   <span
-                    className={`h-2 w-2 rounded-full ${
-                      isOnline && !streamError
+                    className={`h-2 w-2 rounded-full ${isOnline && !streamError
                         ? 'bg-error-500 animate-pulse'
                         : 'bg-app-surface-muted'
-                    }`}
+                      }`}
                   />
                   {isOnline && !streamError ? 'LIVE' : 'OFFLINE'}
                 </div>

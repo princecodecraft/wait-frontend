@@ -8,7 +8,7 @@ const { TextArea } = Input;
 
 interface TextAreaInputProps {
   name: string;
-  label: string;
+  label: ReactNode;
   required?: boolean;
   placeholder?: string;
   disabled?: boolean;

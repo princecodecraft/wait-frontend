@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface FormFieldWrapperProps {
-  label: string;
+  label: React.ReactNode;
   error?: string;
   touched?: boolean;
   required?: boolean;

@@ -6,6 +6,7 @@ module.exports = {
       'https://stream.indicsoft.com',
       'http://192.168.1.175:3005',
       'https://onvif.indicsoft.com',
+      'https://live.indicsoft.com',
     ].join(' ');
 
     const imgOrigins = [
@@ -40,7 +41,7 @@ module.exports = {
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",
-              "media-src 'self' blob: https://stream.indicsoft.com",
+              "media-src 'self' blob: https://stream.indicsoft.com https://live.indicsoft.com",
             ].join('; '),
           },
         ],

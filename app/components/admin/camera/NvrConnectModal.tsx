@@ -1,6 +1,6 @@
 'use client';
 
-import { Drawer, Button, Alert, Select, Input } from 'antd';
+import { Drawer, Button, Alert, Select, Input, Divider } from 'antd';
 import { FormikProvider, Form, useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useState } from 'react';
@@ -13,6 +13,7 @@ import NvrCameraCard from './NvrCameraCard';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
 import { isCanceledError } from '@/lib/error-handler';
+import { Search, Filter, Cpu, CheckCircle2, RotateCcw, ArrowLeft, ShieldCheck, Zap } from 'lucide-react';
 
 const MAX_CAMERAS = 50;
 
@@ -75,10 +76,15 @@ export default function NvrConnectModal({
             warehouseId,
             firmwareVersion: c.firmware,
             ipAddress: formik.values.nvr_ip,
-            // rtsp: c.rtsp, // Removed top-level rtsp
             config: {
               rtsp_url: c.rtsp,
               name: c.camera_name,
+              channel: c.channel,
+              manufacturer: c.manufacturer,
+              model: c.model,
+              firmware: c.firmware,
+              port: c.port || formik.values.port,
+              token: c.token,
             },
             location: values.meta[c.token].location,
             description: values.meta[c.token].description,
@@ -92,17 +98,25 @@ export default function NvrConnectModal({
         // Add cameras in DB
         await CameraDeviceService.create(payload);
 
-        // Fire & forget streaming add API
-        payload.forEach(cam => {
-          StreamingService.addStream({
-            name: cam.deviceName,
-            rtsp: cam.config.rtsp_url,
-          }).catch(() => {
-            // optional: silent fail, no UI block
-          });
-        });
+        const streamResults = await Promise.allSettled(
+          payload.map(async cam => {
+            console.log(`Adding stream for ${cam.deviceName}...`, {
+              name: cam.deviceName,
+              rtsp: cam.config.rtsp_url,
+            });
+            return StreamingService.addStream({
+              name: cam.deviceName,
+              rtsp: cam.config.rtsp_url,
+            }).then(res => {
+              console.log(`Stream added successfully for ${cam.deviceName}:`, res);
+              return res;
+            });
+          }),
+        );
 
-        toasts.success('Cameras added & streaming initialized');
+        const successfulStreams = streamResults.filter(r => r.status === 'fulfilled').length;
+
+        toasts.success(`Added ${payload.length} cameras and initialized ${successfulStreams} streams.`);
         resetAndClose();
         router.push('/admin/cameras');
       } catch (error) {
@@ -134,94 +148,149 @@ export default function NvrConnectModal({
 
   return (
     <Drawer
-      title={step === 1 ? 'Connect to NVR' : 'Select Cameras from NVR'}
+      title={
+        <div className="flex items-center gap-4 py-2">
+          {step === 2 && (
+            <Button
+              type="text"
+              icon={<ArrowLeft size={18} />}
+              onClick={() => setStep(1)}
+              className="flex items-center justify-center hover:bg-app-elevated rounded-lg h-9 w-9 -ml-2"
+            />
+          )}
+          <div>
+            <div className="text-lg font-bold leading-none mb-1">
+              {step === 1 ? 'Connect to NVR' : 'Select Cameras'}
+            </div>
+            <div className="text-xs font-semibold text-app-muted uppercase tracking-wider">
+              Step {step} of 2 • {step === 1 ? 'NVR Details' : 'Camera Selection'}
+            </div>
+          </div>
+        </div>
+      }
       open={open}
       onClose={resetAndClose}
-      width={window.innerWidth > 1024 ? 900 : '100%'}
-      destroyOnClose
+      width={typeof window !== 'undefined' && window.innerWidth > 1024 ? 900 : '100%'}
+      destroyOnHidden
+      styles={{
+        header: { borderBottom: '1px solid var(--color-app-border)' },
+        body: { padding: '24px' },
+      }}
     >
       <FormikProvider value={formik}>
-        <Form className="space-y-6">
-          {/* STEP INDICATOR */}
-          <div className="flex gap-6 text-sm font-medium">
-            <span className={step === 1 ? 'text-app-primary' : 'text-app-muted'}>
-              1. Connect NVR
-            </span>
-            <span className={step === 2 ? 'text-app-primary' : 'text-app-muted'}>
-              2. Select Cameras
-            </span>
+        <Form className="space-y-8">
+          <div className="grid grid-cols-2 gap-4">
+            <div
+              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 1 ? 'bg-app-primary' : 'bg-app-default'
+                }`}
+            />
+            <div
+              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 2 ? 'bg-app-primary' : 'bg-app-default'
+                }`}
+            />
           </div>
 
-          {/* STEP 1 */}
           {step === 1 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <TextInput name="nvr_ip" label="IP Address" required />
-              <TextInput name="port" label="Port" type="number" required />
-              <TextInput name="username" label="Username" required />
-              <TextInput name="password" label="Password" type="password" required />
+            <div className="relative max-w-2xl mx-auto py-6 animate-in fade-in slide-in-from-bottom-6 duration-1000">
+              {/* DECORATIVE BACKGROUND ELEMENTS */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] h-[140%] pointer-events-none overflow-hidden">
+                <div className="absolute top-0 right-1/4 w-72 h-72 bg-app-primary/10 rounded-full blur-[100px] animate-pulse" />
+                <div className="absolute bottom-1/4 left-0 w-72 h-72 bg-blue-500/10 rounded-full blur-[120px] animate-pulse delay-700" />
+              </div>
 
-              <div className="md:col-span-2 flex justify-end">
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  size="large"
-                  className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)] !h-12 !px-8 !rounded-xl"
-                >
-                  Fetch Cameras
-                </Button>
+              <div className="relative z-10">
+                <div className="text-center mb-8">
+                  <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-app-elevated border border-app-primary/20 text-app-primary mb-4 shadow-xl shadow-app-primary/10 transition-all hover:scale-110 hover:rotate-3 duration-500 group">
+                    <Zap size={32} strokeWidth={1.5} className="group-hover:animate-bounce" />
+                    <div className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-app-primary text-white flex items-center justify-center shadow-lg animate-bounce">
+                      <Cpu size={10} />
+                    </div>
+                  </div>
+                  <h3 className="text-3xl font-black text-app-text-primary tracking-tighter mb-1 uppercase">
+                    Connect <span className="text-app-primary">NVR</span>
+                  </h3>
+                  <div className="flex items-center justify-center gap-3">
+                    <div className="h-px w-10 bg-app-primary/20" />
+                    <p className="text-[9px] font-black tracking-[0.3em] text-app-muted uppercase">Network Architecture Setup</p>
+                    <div className="h-px w-10 bg-app-primary/20" />
+                  </div>
+                </div>
+
+                <div className="bg-app-elevated/90 backdrop-blur-md rounded-3xl border border-app-default p-8 shadow-xl relative overflow-hidden group">
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,var(--color-app-primary-light),transparent_25%)] opacity-5" />
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+                    <TextInput name="nvr_ip" label="IP ADDRESS" placeholder="192.168.1.100" required className="!rounded-2xl" />
+                    <TextInput name="port" label="PORT" type="number" placeholder="554" required className="!rounded-2xl" />
+                    <TextInput name="username" label="USERNAME" placeholder="admin" required className="!rounded-2xl" />
+                    <TextInput name="password" label="PASSWORD" type="password" placeholder="••••••••" required className="!rounded-2xl" />
+                  </div>
+
+                  <div className="mt-10 flex justify-center">
+                    <Button
+                      type="primary"
+                      htmlType="submit"
+                      size="large"
+                      loading={formik.isSubmitting}
+                      className="!h-10 !px-10 !rounded-2xl font-black italic tracking-widest !bg-app-primary hover:!bg-app-primary/90 shadow-xl shadow-app-primary/30 border-none transition-all duration-500 hover:scale-[1.05] hover:shadow-2xl active:scale-95 flex items-center gap-3 uppercase"
+                    >
+                      Fetch Cameras <Search size={20} />
+                    </Button>
+                  </div>
+                </div>
               </div>
             </div>
           )}
 
-          {/* STEP 2 */}
           {step === 2 && (
-            <>
-              <Alert
-                type="success"
-                className="rounded-xl"
-                message={`Connected to NVR ${formik.values.nvr_ip}:${formik.values.port}`}
-                action={
-                  <Button
-                    type="link"
-                    className="!text-app-primary hover:!text-[var(--color-app-secondary)]"
-                    onClick={() => {
-                      setStep(1);
-                      setCameras([]);
-                      setSelected({});
-                    }}
-                  >
-                    Edit NVR
-                  </Button>
-                }
-              />
+            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+              <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4 bg-app-elevated p-4 rounded-3xl border border-app-default shadow-theme-xs backdrop-blur-md">
+                <div className="flex items-center gap-3 px-4 h-11 bg-app-surface rounded-2xl border border-app-default flex-1">
+                  <Search size={18} className="text-app-muted" />
+                  <input
+                    placeholder="Search camera name..."
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    className="bg-transparent border-none outline-none text-sm w-full placeholder:text-app-muted"
+                  />
+                </div>
 
-              {/* FILTER BAR */}
-              <div className="flex flex-wrap gap-4 items-center py-2">
-                <Select
-                  value={channelFilter}
-                  onChange={setChannelFilter}
-                  style={{ width: 160 }}
-                  className="rounded-lg h-10"
-                  options={[
-                    { label: 'All Channels', value: 'all' },
-                    ...channels.map(c => ({
-                      label: `Channel ${c}`,
-                      value: c,
-                    })),
-                  ]}
-                />
+                <div className="flex items-center gap-2">
+                  <Select
+                    value={channelFilter}
+                    onChange={setChannelFilter}
+                    className="w-full md:w-44 h-11"
+                    placeholder="Channels"
+                    popupClassName="rounded-xl border-app-default shadow-theme-lg"
+                    options={[
+                      { label: 'All Channels', value: 'all' },
+                      ...channels.map(c => ({
+                        label: `Channel ${c}`,
+                        value: c,
+                      })),
+                    ]}
+                  />
 
-                <Input.Search
-                  placeholder="Search camera"
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                  style={{ width: 260 }}
-                  className="rounded-lg h-10"
-                />
+                  <div className="flex items-center gap-2 bg-app-primary text-white px-5 h-11 rounded-2xl font-bold shadow-theme-sm whitespace-nowrap">
+                    <CheckCircle2 size={16} />
+                    <span>Selected: {Object.values(selected).filter(Boolean).length}</span>
+                  </div>
+                </div>
               </div>
 
-              {/* CAMERA GRID */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[calc(100vh-350px)] overflow-y-auto pr-2 custom-scrollbar">
+              <div className="flex items-center justify-between px-2">
+                <div className="flex items-center gap-2 text-sm text-app-muted">
+                  <Cpu size={14} />
+                  <span>NVR: <span className="text-app-text-primary font-medium">{formik.values.nvr_ip}</span></span>
+                </div>
+                <div className="text-sm font-semibold text-app-primary/80">
+                  Remaining Slot: {remaining}
+                </div>
+              </div>
+
+              <Divider className="my-2" />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar pb-10">
                 {filteredCameras.map(cam => (
                   <NvrCameraCard
                     key={cam.token}
@@ -236,26 +305,25 @@ export default function NvrConnectModal({
                 ))}
               </div>
 
-              {/* FOOTER */}
-              <div className="flex flex-col sm:flex-row items-center justify-between border-t border-app-default pt-6 gap-4">
-                <span className="text-sm font-semibold text-app-muted">
-                  Selected {Object.values(selected).filter(Boolean).length} / {remaining}
-                </span>
-                <div className="flex gap-3 w-full sm:w-auto">
-                  <Button onClick={resetAndClose} className="h-11 rounded-xl flex-1 sm:flex-none">
-                    Cancel
-                  </Button>
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    disabled={!Object.values(selected).some(Boolean)}
-                    className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)] h-11 px-8 rounded-xl flex-1 sm:flex-none font-bold"
-                  >
-                    Add Cameras
-                  </Button>
-                </div>
+              <div className="sticky bottom-0 -mx-6 -mb-6 mt-6 bg-app-surface/95 backdrop-blur-md border-t border-app-default p-4 flex justify-end gap-3 shadow-[0_-10px_30px_rgba(0,0,0,0.05)] z-20">
+                <Button
+                  onClick={resetAndClose}
+                  className="h-10 px-6 rounded-xl font-semibold border-app-default hover:!border-app-primary hover:!text-app-primary"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  size="large"
+                  loading={formik.isSubmitting}
+                  disabled={!Object.values(selected).some(Boolean)}
+                  className="!h-10 !px-10 !rounded-xl font-bold shadow-theme-sm !border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)]"
+                >
+                  Add {Object.values(selected).filter(Boolean).length} Selected
+                </Button>
               </div>
-            </>
+            </div>
           )}
         </Form>
       </FormikProvider>

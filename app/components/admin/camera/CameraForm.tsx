@@ -223,90 +223,69 @@ const CameraForm = ({ mode, device }: Props) => {
         <FormikProvider value={formik}>
           <Form className="flex flex-col gap-6">
             {/* Basic Info Segment */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-app-muted font-semibold">
-                <Globe size={16} />
-                <span>Primary Configuration</span>
-              </div>
-              <Divider className="my-2" />
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <SelectInput
-                  label="Warehouse"
-                  name="warehouseId"
-                  required
-                  options={warehouses.map(w => ({
-                    label: w.warehouseName,
-                    value: w.id,
-                  }))}
-                  disabled={formik.isSubmitting}
-                  placeholder={warehousesLoading ? 'Loading...' : 'Select warehouse'}
-                />
-                <SelectInput
-                  label="Device Type"
-                  name="deviceType"
-                  placeholder={loadingTypes ? 'Loading types...' : 'Select type'}
-                  required
-                  options={deviceTypes.map(dt => ({
-                    label: dt.value,
-                    value: dt.key,
-                  }))}
-                  disabled={formik.isSubmitting || mode === 'update'}
-                />
-                <SelectInput
-                  label="Device Sub Type"
-                  name="config.deviceSubType"
-                  placeholder={
-                    !formik.values.deviceType
-                      ? 'Select type first'
-                      : !deviceSubTypes.length
-                        ? 'Loading...'
-                        : 'Select sub type'
-                  }
-                  options={filteredSubTypes.map(st => ({
-                    label: st.value,
-                    value: st.key,
-                  }))}
-                  disabled={!formik.values.deviceType}
-                />
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <SelectInput
+                label="Warehouse"
+                name="warehouseId"
+                required
+                options={warehouses.map(w => ({
+                  label: w.warehouseName,
+                  value: w.id,
+                }))}
+                disabled={formik.isSubmitting}
+                placeholder={warehousesLoading ? 'Loading...' : 'Select warehouse'}
+              />
+              <SelectInput
+                label="Device Type"
+                name="deviceType"
+                placeholder={loadingTypes ? 'Loading types...' : 'Select type'}
+                required
+                options={deviceTypes.map(dt => ({
+                  label: dt.value,
+                  value: dt.key,
+                }))}
+                disabled={formik.isSubmitting || mode === 'update'}
+              />
+              <SelectInput
+                label="Device Sub Type"
+                name="config.deviceSubType"
+                placeholder={
+                  !formik.values.deviceType
+                    ? 'Select type first'
+                    : !deviceSubTypes.length
+                      ? 'Loading...'
+                      : 'Select sub type'
+                }
+                options={filteredSubTypes.map(st => ({
+                  label: st.value,
+                  value: st.key,
+                }))}
+                disabled={!formik.values.deviceType}
+              />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <TextInput
+                label="Device Name"
+                name="deviceName"
+                required
+                disabled={!isManual || mode === 'update'}
+                placeholder="e.g. Front Gate Camera"
+              />
+              <TextInput
+                label="Device Code"
+                name="deviceCode"
+                required
+                disabled={!isManual || mode === 'update'}
+                placeholder="e.g. CAM-001"
+              />
             </div>
 
-            {/* Device Identity Segment */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-app-muted font-semibold">
-                <Cpu size={16} />
-                <span>Device Identity</span>
-              </div>
-              <Divider className="my-2" />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <TextInput
-                  label="Device Name"
-                  name="deviceName"
-                  required
-                  disabled={!isManual || mode === 'update'}
-                  placeholder="e.g. Front Gate Camera"
-                />
-                <TextInput
-                  label="Device Code"
-                  name="deviceCode"
-                  required
-                  disabled={!isManual || mode === 'update'}
-                  placeholder="e.g. CAM-001"
-                />
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <TextInput label="Location" name="location" placeholder="e.g. Zone A, Rack 4" />
+              <TextInput label="Firmware Version" name="firmwareVersion" placeholder="v1.0.0" />
+              <TextInput label="IP Address" name="ipAddress" placeholder="192.168.1.10" />
             </div>
 
-            {/* Network & Hardware Segment */}
-            <div className="space-y-4">
-              <Divider className="my-2" />
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <TextInput label="Location" name="location" placeholder="e.g. Zone A, Rack 4" />
-                <TextInput label="Firmware Version" name="firmwareVersion" placeholder="v1.0.0" />
-                <TextInput label="IP Address" name="ipAddress" placeholder="192.168.1.10" />
-              </div>
-            </div>
-
-            {/* Additional Segment */}
             <div className="md:col-span-3">
               <TextAreaInput
                 label="Description"

@@ -6,7 +6,7 @@ import FormFieldWrapper from './FormFieldWrapper';
 
 interface TextInputProps {
   name: string;
-  label: string;
+  label: ReactNode;
   required?: boolean;
   placeholder?: string;
   prefix?: ReactNode;
@@ -20,6 +20,7 @@ interface TextInputProps {
   max?: number;
   transform?: (value: string) => string;
   numberMode?: 'integer' | 'decimal';
+  className?: string;
 }
 
 const TextInput = ({
@@ -38,6 +39,7 @@ const TextInput = ({
   max,
   transform,
   numberMode = 'decimal',
+  className,
 }: TextInputProps) => {
   const [field, meta, helpers] = useField(name);
   const baseClassName =
@@ -94,11 +96,10 @@ const TextInput = ({
         onChange={handleChange}
         min={type === 'number' ? min : undefined}
         max={type === 'number' ? max : undefined}
-        className={`${baseClassName} ${
-          type === 'number'
-            ? '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none'
-            : ''
-        }`}
+        className={`${baseClassName} ${type === 'number'
+          ? '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none'
+          : ''
+          } ${className || ''}`}
         size="large"
       />
     </FormFieldWrapper>

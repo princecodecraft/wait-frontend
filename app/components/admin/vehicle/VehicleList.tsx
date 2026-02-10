@@ -238,11 +238,10 @@ const VehicleList = () => {
         dataIndex: 'isActive',
         render: (active: boolean | undefined) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
-              active
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${active
                 ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
                 : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-            }`}
+              }`}
           >
             {active ? 'Active' : 'Inactive'}
           </span>
@@ -253,31 +252,13 @@ const VehicleList = () => {
         key: 'actions',
         width: 120,
         render: (_: unknown, row: Vehicle) => (
-          <div className="flex w-full items-center justify-end gap-2">
-            <Button
-              type="text"
-              size="small"
-              icon={<EyeOutlined />}
-              className="!text-app-muted hover:!text-app-primary"
-              onClick={() => router.push(`/admin/vehicles/form/${row.id}`)}
+          <div className="flex w-full items-center justify-end">
+            <RowActionsMenu
+              entityLabel={row.truckNumber || 'vehicle'}
+              onView={() => router.push(`/admin/vehicles/form/${row.id}`)}
+              onEdit={() => router.push(`/admin/vehicles/form/${row.id}?edit=1`)}
+              onDelete={() => handleDelete(row)}
             />
-            <Button
-              type="text"
-              size="small"
-              icon={<EditOutlined />}
-              className="!text-app-muted hover:!text-app-primary"
-              onClick={() => router.push(`/admin/vehicles/form/${row.id}?edit=1`)}
-            />
-            <Popconfirm
-              title="Delete Vehicle"
-              description={`Are you sure you want to delete ${row.truckNumber}?`}
-              onConfirm={() => handleDelete(row)}
-              okText="Delete"
-              cancelText="Cancel"
-              okButtonProps={{ danger: true }}
-            >
-              <Button type="text" size="small" danger icon={<DeleteOutlined />} />
-            </Popconfirm>
           </div>
         ),
       },
@@ -306,7 +287,7 @@ const VehicleList = () => {
             aria-label="Create new vehicle"
             className="flex h-11 items-center gap-2 rounded-xl border-none bg-app-primary px-6 font-semibold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
           >
-            Add Vehicle
+            Add New
           </Button>
         </div>
       </section>

@@ -3,7 +3,8 @@ import React, { useMemo, useState, useCallback } from 'react';
 import { Table, Button, Input, Pagination } from 'antd';
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { Search, Filter } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, ArrowRightLeft, Search, Filter } from 'lucide-react';
+import { Tooltip } from 'antd';
 import RowActionsMenu from '@/components/common/RowActionsMenu';
 
 const MOCK_VEHICLE_DATA = [
@@ -147,13 +148,32 @@ const VehicleLogList = () => {
         title: 'Type',
         dataIndex: 'type',
         key: 'type',
-        render: (t: string) => (
-          <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${getTypePillTone(t)}`}
-          >
-            {t || 'Unknown'}
-          </span>
-        ),
+        render: (t: string) => {
+          const normalized = (t || '').toLowerCase();
+          let Icon = ArrowRightLeft;
+          let label = t || 'Unknown';
+
+          if (normalized === 'inbound') {
+            Icon = ArrowDownLeft;
+            label = 'Inbound';
+          } else if (normalized === 'outbound') {
+            Icon = ArrowUpRight;
+            label = 'Outbound';
+          } else if (normalized === 'transfer') {
+            Icon = ArrowRightLeft;
+            label = 'Transfer';
+          }
+
+          return (
+            <Tooltip title={label}>
+              <span
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-full border shadow-theme-xs ${getTypePillTone(t)}`}
+              >
+                <Icon size={16} strokeWidth={2.5} />
+              </span>
+            </Tooltip>
+          );
+        },
       },
       {
         title: 'Status',

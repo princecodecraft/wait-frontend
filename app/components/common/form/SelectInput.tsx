@@ -5,7 +5,7 @@ import FormFieldWrapper from './FormFieldWrapper';
 
 interface SelectInputProps {
   name: string;
-  label: string;
+  label: React.ReactNode;
   required?: boolean;
   options: { label: string; value: string | number | boolean | null | undefined }[];
   disabled?: boolean;

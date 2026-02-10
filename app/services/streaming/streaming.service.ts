@@ -15,18 +15,18 @@ export class StreamingService {
   /**
    * ADD STREAM (fire & forget)
    */
-  static async addStream(data: AddStreamingPayload, signal?: AbortSignal): Promise<void> {
-    await streamAxios.put(
+  static async addStream(data: AddStreamingPayload, signal?: AbortSignal): Promise<any> {
+    const response = await streamAxios.put(
       API_ENDPOINTS.STREAMING_ADD,
-      null, // no body
+      null, // No body
       {
         params: {
           name: data.name,
           rtsp: data.rtsp,
         },
-        signal,
       },
     );
+    return response.data;
   }
 
   /**
