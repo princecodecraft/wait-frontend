@@ -38,6 +38,20 @@ export const inventoryLogsConfig = {
       colSpan: { xs: 24, sm: 12 },
     },
     {
+      name: 'driver',
+      label: 'Driver Name',
+      type: 'input',
+      placeholder: 'Enter driver name',
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
+      name: 'driverMobile',
+      label: 'Driver Mobile',
+      type: 'input',
+      placeholder: 'Enter 10-digit mobile',
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
       name: 'visitType',
       label: 'Visit Type',
       type: 'select',
@@ -55,20 +69,6 @@ export const inventoryLogsConfig = {
       label: 'Transporter Name',
       type: 'input',
       placeholder: 'Enter transporter',
-      colSpan: { xs: 24, sm: 12 },
-    },
-    {
-      name: 'driver',
-      label: 'Driver Name',
-      type: 'input',
-      placeholder: 'Enter driver name',
-      colSpan: { xs: 24, sm: 12 },
-    },
-    {
-      name: 'driverMobile',
-      label: 'Driver Mobile',
-      type: 'input',
-      placeholder: 'Enter 10-digit mobile',
       colSpan: { xs: 24, sm: 12 },
     },
     {

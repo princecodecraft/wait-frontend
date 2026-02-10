@@ -25,8 +25,8 @@ export const buildVehicleSchema = (allowedTypes?: string[]) =>
       .max(20),
     vehicleType: allowedTypes?.length
       ? Yup.string()
-          .required('Vehicle type is required')
-          .oneOf(allowedTypes, 'Invalid vehicle type')
+        .required('Vehicle type is required')
+        .oneOf(allowedTypes, 'Invalid vehicle type')
       : Yup.string().required('Vehicle type is required'),
     capacity: num.required('Capacity is required').max(1000000),
     driverName: Yup.string().nullable().min(2).max(100),

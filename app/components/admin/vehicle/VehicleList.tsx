@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Modal, Pagination, Table } from 'antd';
-import { ExclamationCircleOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { Button, Modal, Pagination, Table, Popconfirm } from 'antd';
+import { ExclamationCircleOutlined, PlusOutlined, ReloadOutlined, DeleteOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 import VehicleFilter, { VehicleFilterValues } from './VehicleFilter';
@@ -61,6 +61,8 @@ const VehicleList = () => {
   const [page, setPage] = useState<number>(1);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<VehicleListResult>(defaultResult);
+  const [modal, contextHolder] = Modal.useModal();
+
 
   useEffect(() => {
     const f: VehicleFilterValues = { ...defaultFilters };
@@ -147,7 +149,7 @@ const VehicleList = () => {
 
   const handleDelete = useCallback(
     (row: Vehicle) => {
-      Modal.confirm({
+      modal.confirm({
         title: 'Delete Vehicle',
         icon: <ExclamationCircleOutlined />,
         content: (
@@ -174,7 +176,7 @@ const VehicleList = () => {
         },
       });
     },
-    [fetchData],
+    [fetchData, modal],
   );
 
   const safePage = Number(result.page) || 1;
@@ -230,11 +232,10 @@ const VehicleList = () => {
         dataIndex: 'isActive',
         render: (active: boolean | undefined) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
-              active
-                ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
-                : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-            }`}
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${active
+              ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
+              : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
+              }`}
           >
             {active ? 'Active' : 'Inactive'}
           </span>
@@ -243,15 +244,38 @@ const VehicleList = () => {
       {
         title: 'Actions',
         key: 'actions',
-        width: 88,
+        width: 120,
         render: (_: unknown, row: Vehicle) => (
-          <div className="flex w-full items-center justify-end">
-            <RowActionsMenu
-              entityLabel={row.truckNumber || 'vehicle'}
-              onView={() => router.push(`/admin/vehicles/form/${row.id}`)}
-              onEdit={() => router.push(`/admin/vehicles/form/${row.id}?edit=1`)}
-              onDelete={() => handleDelete(row)}
+          <div className="flex w-full items-center justify-end gap-2">
+            <Button
+              type="text"
+              size="small"
+              icon={<EyeOutlined />}
+              className="!text-app-muted hover:!text-app-primary"
+              onClick={() => router.push(`/admin/vehicles/form/${row.id}`)}
             />
+            <Button
+              type="text"
+              size="small"
+              icon={<EditOutlined />}
+              className="!text-app-muted hover:!text-app-primary"
+              onClick={() => router.push(`/admin/vehicles/form/${row.id}?edit=1`)}
+            />
+            <Popconfirm
+              title="Delete Vehicle"
+              description={`Are you sure you want to delete ${row.truckNumber}?`}
+              onConfirm={() => handleDelete(row)}
+              okText="Delete"
+              cancelText="Cancel"
+              okButtonProps={{ danger: true }}
+            >
+              <Button
+                type="text"
+                size="small"
+                danger
+                icon={<DeleteOutlined />}
+              />
+            </Popconfirm>
           </div>
         ),
       },
@@ -261,6 +285,7 @@ const VehicleList = () => {
 
   return (
     <div className="space-y-4 sm:space-y-5">
+      {contextHolder}
       <section className="px-1 py-1 sm:px-0">
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
           <Button

@@ -8,7 +8,7 @@ import {
 
 export interface WarehouseFormValues {
   name: string | null;
-  // warehouseCode: string | null;
+  warehouseCode: string | null;
   type: string | null;
   stateId: number | null;
   commissionaryId: number | null;
@@ -120,6 +120,7 @@ export const normalizeWarehouseToFormValues = (
   warehouse?: Warehouse | null,
 ): WarehouseFormValues => ({
   name: warehouse?.warehouseName ?? (warehouse as any)?.name ?? null,
+  warehouseCode: warehouse?.warehouseCode ?? (warehouse as any)?.code ?? null,
   type: warehouse?.warehouseType ?? (warehouse as any)?.type ?? null,
   stateId: warehouse?.stateId ?? (warehouse as any)?.state?.id ?? null,
   commissionaryId: warehouse?.commissionaryId ?? (warehouse as any)?.commissionary?.id ?? null,
@@ -141,7 +142,11 @@ export const normalizeWarehouseToFormValues = (
     (warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity)
       ? Number(warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity) * 0.05
       : null,
-  inchargeUserId: warehouse?.inchargeUserId ?? (warehouse as any)?.incharges?.id ?? null,
+  inchargeUserId:
+    warehouse?.inchargeUserId ??
+    (warehouse as any)?.inchargesId ??
+    (warehouse as any)?.incharges?.id ??
+    null,
   inchargeEmail: (warehouse as any)?.incharges?.email ?? undefined,
   mobile: (warehouse as any)?.incharges?.mobile ?? undefined,
   inchargeDesignation: (warehouse as any)?.incharges?.designation ?? undefined,
@@ -163,6 +168,7 @@ export const buildWarehousePayload = (
     latitude: parseNumOrNull(values.latitude),
     longitude: parseNumOrNull(values.longitude),
     warehouseMedia: values.whImageAndVideo?.length ? values.whImageAndVideo : null,
+    mapImages: values.mapImages?.length ? values.mapImages : [],
     warehouseDetail: values.aboutWarehouse || null,
     landArea: parseNum(values.landArea),
     warehouseLength: parseNumOrNull(values.warehouseLength),
@@ -176,6 +182,7 @@ export const buildWarehousePayload = (
     commissionaryId: values.commissionaryId ?? null,
     inchargeUserId: values.inchargeUserId ?? null,
     cameraIds: values.cameraIds ?? [],
-    mapImages: values.mapImages?.length ? values.mapImages : null,
+    // avgQuintalPerMt: values.currentWeight ? Number(values.currentWeight) * 10 : null, // Assuming 1 MT = 10 Quintals, or leave null if unknown
+    currentWeight: parseNum(values.currentWeight),
   } as any;
 };

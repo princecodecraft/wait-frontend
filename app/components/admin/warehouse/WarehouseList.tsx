@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Modal, Pagination, Table } from 'antd';
-import { ExclamationCircleOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { Button, Modal, Pagination, Table, Popconfirm } from 'antd';
+import { ExclamationCircleOutlined, PlusOutlined, ReloadOutlined, DeleteOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 import WarehouseFilter, { WarehouseFilterValues } from './WarehouseFilter';
@@ -89,6 +89,8 @@ const WarehouseList = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<WarehouseListResult>(defaultResult);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [modal, contextHolder] = Modal.useModal();
+
 
   useEffect(() => {
     const f: WarehouseFilterValues = { ...defaultFilters };
@@ -179,7 +181,7 @@ const WarehouseList = () => {
 
   const handleDelete = useCallback(
     (record: WarehouseRecord) => {
-      Modal.confirm({
+      modal.confirm({
         title: 'Delete Warehouse',
         icon: <ExclamationCircleOutlined />,
         content: (
@@ -209,7 +211,7 @@ const WarehouseList = () => {
         },
       });
     },
-    [fetchData],
+    [fetchData, modal],
   );
 
   const showInitialLoadingState = loading && result.data.length === 0;
@@ -267,13 +269,12 @@ const WarehouseList = () => {
           const activeState = resolveWarehouseActive(record);
           return (
             <span
-              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
-                activeState === 'active'
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${activeState === 'active'
                   ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
                   : activeState === 'inactive'
                     ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
                     : 'border-app-default bg-app-elevated text-app-muted'
-              }`}
+                }`}
             >
               {activeState === 'active'
                 ? 'Active'
@@ -288,15 +289,38 @@ const WarehouseList = () => {
         title: 'Actions',
         key: 'actions',
         fixed: 'right',
-        width: 88,
+        width: 120,
         render: (_: unknown, record: WarehouseRecord) => (
-          <div className="flex w-full items-center justify-end">
-            <RowActionsMenu
-              entityLabel={record.warehouseName || 'warehouse'}
-              onView={() => router.push(`/admin/warehouse/form/${record.id}`)}
-              onEdit={() => router.push(`/admin/warehouse/form/${record.id}`)}
-              onDelete={() => handleDelete(record)}
+          <div className="flex w-full items-center justify-end gap-2">
+            <Button
+              type="text"
+              size="small"
+              icon={<EyeOutlined />}
+              className="!text-app-muted hover:!text-app-primary"
+              onClick={() => router.push(`/admin/warehouse/form/${record.id}`)}
             />
+            <Button
+              type="text"
+              size="small"
+              icon={<EditOutlined />}
+              className="!text-app-muted hover:!text-app-primary"
+              onClick={() => router.push(`/admin/warehouse/form/${record.id}`)}
+            />
+            <Popconfirm
+              title="Delete Warehouse"
+              description={`Are you sure you want to delete ${record.warehouseName}?`}
+              onConfirm={() => handleDelete(record)}
+              okText="Delete"
+              cancelText="Cancel"
+              okButtonProps={{ danger: true }}
+            >
+              <Button
+                type="text"
+                size="small"
+                danger
+                icon={<DeleteOutlined />}
+              />
+            </Popconfirm>
           </div>
         ),
       },
@@ -306,6 +330,7 @@ const WarehouseList = () => {
 
   return (
     <div className="space-y-4 sm:space-y-5">
+      {contextHolder}
       <section className="px-1 py-1 sm:px-0">
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
           <Button

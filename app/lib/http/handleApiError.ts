@@ -26,11 +26,11 @@ export function handleApiError(
     err instanceof ApiError
       ? err
       : new ApiError({
-          status: (err as any)?.status ?? (err as any)?.statusCode ?? 500,
-          code: (err as any)?.code ?? 'GENERIC_ERROR',
-          message: (err as any)?.message ?? 'An unexpected error occurred',
-          details: (err as any)?.details ?? (err as any)?.errors,
-        });
+        status: (err as any)?.status ?? (err as any)?.statusCode ?? 500,
+        code: (err as any)?.code ?? 'GENERIC_ERROR',
+        message: (err as any)?.message ?? 'An unexpected error occurred',
+        details: (err as any)?.details ?? (err as any)?.errors,
+      });
 
   const title = titleFor(apiErr);
   let body: string;

@@ -1,6 +1,6 @@
 'use client';
 
-import { Modal, Button, Alert, Select, Input } from 'antd';
+import { Drawer, Button, Alert, Select, Input } from 'antd';
 import { FormikProvider, Form, useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useState } from 'react';
@@ -133,7 +133,13 @@ export default function NvrConnectModal({
   const channels = Array.from(new Set(cameras.map(c => c.channel)));
 
   return (
-    <Modal open={open} onCancel={resetAndClose} footer={null} width={1300} centered>
+    <Drawer
+      title={step === 1 ? "Connect to NVR" : "Select Cameras from NVR"}
+      open={open}
+      onClose={resetAndClose}
+      width={window.innerWidth > 1024 ? 900 : '100%'}
+      destroyOnClose
+    >
       <FormikProvider value={formik}>
         <Form className="space-y-6">
           {/* STEP INDICATOR */}
@@ -158,7 +164,8 @@ export default function NvrConnectModal({
                 <Button
                   type="primary"
                   htmlType="submit"
-                  className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)]"
+                  size="large"
+                  className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)] !h-12 !px-8 !rounded-xl"
                 >
                   Fetch Cameras
                 </Button>
@@ -171,6 +178,7 @@ export default function NvrConnectModal({
             <>
               <Alert
                 type="success"
+                className="rounded-xl"
                 message={`Connected to NVR ${formik.values.nvr_ip}:${formik.values.port}`}
                 action={
                   <Button
@@ -193,6 +201,7 @@ export default function NvrConnectModal({
                   value={channelFilter}
                   onChange={setChannelFilter}
                   style={{ width: 160 }}
+                  className="rounded-lg h-10"
                   options={[
                     { label: 'All Channels', value: 'all' },
                     ...channels.map(c => ({
@@ -207,11 +216,12 @@ export default function NvrConnectModal({
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   style={{ width: 260 }}
+                  className="rounded-lg h-10"
                 />
               </div>
 
               {/* CAMERA GRID */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[calc(100vh-350px)] overflow-y-auto pr-2 custom-scrollbar">
                 {filteredCameras.map(cam => (
                   <NvrCameraCard
                     key={cam.token}
@@ -227,17 +237,17 @@ export default function NvrConnectModal({
               </div>
 
               {/* FOOTER */}
-              <div className="flex items-center justify-between border-t border-app-default pt-4">
-                <span className="text-sm text-app-muted">
+              <div className="flex flex-col sm:flex-row items-center justify-between border-t border-app-default pt-6 gap-4">
+                <span className="text-sm font-semibold text-app-muted">
                   Selected {Object.values(selected).filter(Boolean).length} / {remaining}
                 </span>
-                <div className="flex gap-3">
-                  <Button onClick={resetAndClose}>Cancel</Button>
+                <div className="flex gap-3 w-full sm:w-auto">
+                  <Button onClick={resetAndClose} className="h-11 rounded-xl flex-1 sm:flex-none">Cancel</Button>
                   <Button
                     type="primary"
                     htmlType="submit"
                     disabled={!Object.values(selected).some(Boolean)}
-                    className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)]"
+                    className="!border-none !bg-[var(--color-app-primary)] hover:!bg-[var(--color-app-secondary)] h-11 px-8 rounded-xl flex-1 sm:flex-none font-bold"
                   >
                     Add Cameras
                   </Button>
@@ -247,6 +257,6 @@ export default function NvrConnectModal({
           )}
         </Form>
       </FormikProvider>
-    </Modal>
+    </Drawer>
   );
 }

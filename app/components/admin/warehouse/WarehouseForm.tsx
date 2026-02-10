@@ -44,6 +44,7 @@ interface WarehouseFormProps {
 
 interface FormValues {
   name: string | null;
+  warehouseCode: string | null;
   type: string | null;
   stateId: number | null;
   commissionaryId: number | null;
@@ -81,7 +82,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
   const [commissionariesLoading, setCommissionariesLoading] = useState(false);
   const [districtsLoading, setDistrictsLoading] = useState(false);
   const [usersLoading, setUsersLoading] = useState(false);
-  const [openDbModal, setOpenDbModal] = useState(false);
 
   const validationSchema = useMemo(() => buildWarehouseSchema(), []);
 
@@ -115,8 +115,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
           } else {
             await WarehouseService.update(id, payload as UpdateWarehousePayload);
             toasts.success('Warehouse updated successfully');
-            setIsEditMode(false);
-            router.refresh();
+            router.push('/admin/warehouse');
           }
         }
       } catch (error) {
@@ -373,26 +372,23 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
                   label="State"
                   required
                   options={stateOptions as any}
-                  disabled={isDisabled || statesLoading}
+                  disabled={isDisabled || mode === 'update' || statesLoading}
                   placeholder="Select state"
-                  allowClear
                 />
                 <SelectInput
                   name="commissionaryId"
                   label="Commissionary"
                   options={commissionaryOptions as any}
-                  disabled={isDisabled || !formik.values.stateId || commissionariesLoading}
+                  disabled={isDisabled || mode === 'update' || !formik.values.stateId || commissionariesLoading}
                   placeholder="Select commissionary (optional)"
-                  allowClear
                 />
                 <SelectInput
                   name="districtId"
                   label="District"
                   required
                   options={districtOptions as any}
-                  disabled={isDisabled || districtsLoading}
+                  disabled={isDisabled || mode === 'update' || districtsLoading}
                   placeholder="Select district"
-                  allowClear
                 />
               </div>
 
@@ -402,9 +398,8 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
                   label="Warehouse Type"
                   required
                   options={WAREHOUSE_TYPES}
-                  disabled={isDisabled}
+                  disabled={isDisabled || mode === 'update'}
                   placeholder="Select warehouse type"
-                  allowClear
                 />
                 <TextInput
                   name="warehouseCode"
@@ -624,12 +619,10 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <SelectInput
                   name="inchargeUserId"
-                  label="Incharge User"
+                  label="Warehouse Incharge"
                   options={userOptions as any}
-                  disabled={isDisabled || usersLoading}
+                  disabled={isDisabled || mode === 'update' || usersLoading}
                   placeholder="Select incharge"
-                  required
-                  allowClear
                 />
                 <TextInput
                   name="inchargeDesignation"
@@ -675,6 +668,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
                 htmlType="submit"
                 className="min-w-30 !border-none !bg-[var(--color-app-primary)] px-6 py-2 !shadow-sm hover:!bg-[var(--color-app-secondary)]"
                 size="large"
+                loading={formik.isSubmitting}
                 disabled={!formik.isValid || formik.isSubmitting}
                 style={{
                   color: !formik.isValid || formik.isSubmitting ? 'white' : '#f8fafc',

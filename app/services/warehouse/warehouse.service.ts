@@ -6,7 +6,7 @@ import { ApiResponse, PaginatedData } from '@/types/common.types';
 export interface Warehouse {
   id: number;
   warehouseName: string;
-  // warehouseCode: string;
+  warehouseCode?: string;
   warehouseType: string;
   warehouseAddress: string;
   pincode: number;
@@ -26,6 +26,7 @@ export interface Warehouse {
   districtId: number;
   commissionaryId?: number | null;
   inchargeUserId: number;
+  inchargesId?: number;
   mapImages?: string[] | null;
   createdAt?: string;
   updatedAt?: string;
@@ -33,7 +34,7 @@ export interface Warehouse {
 
 export interface CreateWarehousePayload {
   warehouseName: string;
-  // warehouseCode: string;
+  warehouseCode: string;
   warehouseType: string;
   warehouseAddress: string;
   pincode: number;
@@ -56,7 +57,7 @@ export interface CreateWarehousePayload {
   mapImages?: string[] | null;
 }
 
-export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> {}
+export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> { }
 
 export interface WarehouseQuery {
   page?: number;

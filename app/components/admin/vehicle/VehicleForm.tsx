@@ -10,7 +10,7 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toasts } from '@/hooks/useToast';
 import { VehicleService } from '@/services/vehicles/vehicle.service';
-import { ModelService, VehicleModel } from '@/services/model/model.service';
+import { MakeModelService, VehicleModel } from '@/services/make-model/make-model.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { Truck, Save, ArrowLeft, Camera, FileText, Info } from 'lucide-react';
 import { useEffect } from 'react';
@@ -44,15 +44,21 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
   const isCreate = mode === 'create';
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchModels = async () => {
       try {
-        const res = await ModelService.fetchList({ limit: 100 });
+        const res = await MakeModelService.fetchModels({ limit: 100 }, controller.signal);
         setModels(res.data || []);
-      } catch (error) {
-        console.error('Error fetching models:', error);
+      } catch (error: any) {
+        if (error.name !== 'CanceledError') {
+          console.error('Error fetching models:', error);
+        }
       }
     };
     fetchModels();
+    return () => {
+      controller.abort();
+    };
   }, []);
 
   const initialValues: FormValues = useMemo(
@@ -100,7 +106,7 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
 
   // Derived options
   const makeOptions = useMemo(() => {
-    const uniqueBrands = Array.from(new Set(models.map(m => m.brand))).sort();
+    const uniqueBrands = Array.from(new Set(models.map(m => m.brand.name))).sort();
     return uniqueBrands.map(brand => ({ label: brand, value: brand }));
   }, [models]);
 
@@ -108,7 +114,7 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
     const selectedMake = formik.values.make;
     if (!selectedMake) return [];
     return models
-      .filter(m => m.brand === selectedMake)
+      .filter(m => m.brand.name === selectedMake)
       .map(m => ({
         label: `${m.name} (${m.year})`,
         value: m.name,
@@ -118,10 +124,16 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
   const buildPayload = (v: FormValues) => {
     const parseNum = (x: any) =>
       x !== null && x !== undefined && x !== '' ? Number(x) : undefined;
+
+    const selectedModelObj = models.find(
+      m => m.name === v.model && m.brand.name === v.make
+    );
+
     return {
       truckNumber: v.truckNumber?.trim(),
       make: v.make?.trim() || undefined,
       model: v.model?.trim() || undefined,
+      modelId: selectedModelObj?.id || undefined,
       tareWeight: parseNum(v.tareWeight),
       maxCapacity: parseNum(v.maxCapacity),
       yearOfRegistration: parseNum(v.yearOfRegistration),
@@ -163,7 +175,6 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
                 onChange={value => {
                   formik.setFieldValue('make', value);
                   formik.setFieldValue('model', null);
-                  formik.setFieldValue('yearOfRegistration', null);
                 }}
               />
               <SelectInput
@@ -174,12 +185,6 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
                 options={filteredModelOptions}
                 onChange={value => {
                   formik.setFieldValue('model', value);
-                  const selectedModel = models.find(
-                    m => m.name === value && m.brand === formik.values.make,
-                  );
-                  if (selectedModel) {
-                    formik.setFieldValue('yearOfRegistration', selectedModel.year);
-                  }
                 }}
               />
             </div>

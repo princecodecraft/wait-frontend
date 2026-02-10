@@ -1,7 +1,7 @@
 import { AxiosResponse } from 'axios';
 import { axiosClient } from '@/lib/http/axiosClient';
 import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
-import { ApiResponse, PaginatedData } from '@/types/common.types';
+import { ApiResponse } from '@/types/common.types';
 import { Vehicle, VehicleQuery } from '@/types/vehicle.types';
 
 export interface CreateVehiclePayload {
@@ -10,6 +10,7 @@ export interface CreateVehiclePayload {
   numberPlateImage?: string | null;
   make?: string | null;
   model?: string | null;
+  modelId?: number | null;
   tareWeight?: number | null;
   maxCapacity?: number | null;
   isInContract?: boolean;
@@ -20,7 +21,7 @@ export interface CreateVehiclePayload {
   isActive?: boolean;
 }
 
-export interface UpdateVehiclePayload extends Partial<CreateVehiclePayload> {}
+export interface UpdateVehiclePayload extends Partial<CreateVehiclePayload> { }
 
 export class VehicleService {
   static async fetchList(query: VehicleQuery): Promise<{

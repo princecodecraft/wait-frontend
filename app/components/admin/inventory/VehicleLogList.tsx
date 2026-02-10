@@ -132,23 +132,9 @@ const VehicleLogList = () => {
   const columns = useMemo(
     () => [
       {
-        title: 'Visit ID',
-        dataIndex: 'visitId',
-        key: 'visitId',
-        render: (text: string) => (
-          <span className="font-semibold text-[var(--color-app-text-primary)]">{text || '-'}</span>
-        ),
-      },
-      {
         title: 'Vehicle Number',
         dataIndex: 'vehNo',
         key: 'vehNo',
-        render: (text: string) => <span className="text-app-muted">{text || '-'}</span>,
-      },
-      {
-        title: 'Transporter',
-        dataIndex: 'transporter',
-        key: 'transporter',
         render: (text: string) => <span className="text-app-muted">{text || '-'}</span>,
       },
       {

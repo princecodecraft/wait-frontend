@@ -27,5 +27,5 @@ export const generateWarehouseCode = (
   const distCode = getTwoCharIdentifier(district.districtName);
   const typeCode = getTwoCharIdentifier(warehouseType);
 
-  return `${stateCode}-${commCode}-${distCode}-${typeCode}-001`;
+  return `${stateCode}-${commCode}-${distCode}-${typeCode}`;
 };

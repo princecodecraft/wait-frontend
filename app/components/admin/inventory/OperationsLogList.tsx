@@ -3,49 +3,52 @@ import React, { useMemo, useState, useCallback } from 'react';
 import { Table, Button, Input, Pagination } from 'antd';
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { Search, Filter } from 'lucide-react';
+import { Search, Filter, Video, ExternalLink } from 'lucide-react';
 import RowActionsMenu from '@/components/common/RowActionsMenu';
 
 const MOCK_OPERATIONS_DATA = [
   {
     key: '1',
-    visitId: 'V-4491',
-    vehNo: 'WB 23 A 1234',
-    type: 'Unloading',
-    commodity: 'Rice',
-    qty: '450 Bags',
-    supervisor: 'Amit Das',
-    status: 'In-Progress',
-    time: '2026-02-05 10:45',
+    visitId: 'VST-0005',
+    truckNumber: 'UP65AB1234',
+    worker: 'Ram Kumar',
+    operation: 'placing',
+    commodity: 'Wheat',
+    supervisor: 'Ramesh',
+    status: 'completed',
+    placeTime: '2026-02-10 10:15:22',
+    videoLink: 'https://example.com/video123',
   },
   {
     key: '2',
-    visitId: 'V-4492',
-    vehNo: 'BR 01 B 5678',
-    type: 'Loading',
-    commodity: 'Wheat',
-    qty: '22.5 MT',
+    visitId: 'VST-0006',
+    truckNumber: 'BR65AB6567',
+    worker: 'Sunil Singh',
+    operation: 'unloading',
+    commodity: 'Rice',
     supervisor: 'S. K. Paul',
-    status: 'Completed',
-    time: '2026-02-05 11:30',
+    status: 'in-progress',
+    placeTime: '2026-02-10 11:30:00',
+    videoLink: 'https://example.com/video123',
   },
 ];
 
 type OperationsLogRecord = {
   key: string;
   visitId: string;
-  vehNo: string;
-  type: string;
+  truckNumber: string;
+  worker: string;
+  operation: string;
   commodity: string;
-  qty: string;
   supervisor: string;
   status: string;
-  time: string;
+  placeTime: string;
+  videoLink: string;
 };
 
 const getOperationPillTone = (value?: string) => {
   const normalized = (value || '').toLowerCase();
-  if (normalized === 'loading')
+  if (normalized === 'loading' || normalized === 'placing')
     return 'border-info-200 bg-info-50 text-[var(--color-app-status-info)]';
   if (normalized === 'unloading')
     return 'border-warning-200 bg-warning-100 text-[var(--color-app-status-warning)]';
@@ -94,8 +97,9 @@ const OperationsLogList = () => {
     return MOCK_OPERATIONS_DATA.filter(
       item =>
         item.visitId.toLowerCase().includes(term) ||
-        item.vehNo.toLowerCase().includes(term) ||
-        item.commodity.toLowerCase().includes(term),
+        item.truckNumber.toLowerCase().includes(term) ||
+        item.commodity.toLowerCase().includes(term) ||
+        item.worker.toLowerCase().includes(term),
     );
   }, [searchText]);
 
@@ -122,18 +126,24 @@ const OperationsLogList = () => {
         ),
       },
       {
-        title: 'Vehicle Number',
-        dataIndex: 'vehNo',
-        key: 'vehNo',
+        title: 'Truck Number',
+        dataIndex: 'truckNumber',
+        key: 'truckNumber',
+        render: (text: string) => <span className="text-app-muted">{text || '-'}</span>,
+      },
+      {
+        title: 'Worker',
+        dataIndex: 'worker',
+        key: 'worker',
         render: (text: string) => <span className="text-app-muted">{text || '-'}</span>,
       },
       {
         title: 'Operation',
-        dataIndex: 'type',
-        key: 'type',
+        dataIndex: 'operation',
+        key: 'operation',
         render: (t: string) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${getOperationPillTone(t)}`}
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold capitalize ${getOperationPillTone(t)}`}
           >
             {t || 'Unknown'}
           </span>
@@ -144,12 +154,6 @@ const OperationsLogList = () => {
         dataIndex: 'commodity',
         key: 'commodity',
         render: (t: string) => <span className="text-app-muted">{t || '-'}</span>,
-      },
-      {
-        title: 'Quantity',
-        dataIndex: 'qty',
-        key: 'qty',
-        render: (value: string) => <span className="text-app-muted">{value || '-'}</span>,
       },
       {
         title: 'Supervisor',
@@ -163,17 +167,36 @@ const OperationsLogList = () => {
         key: 'status',
         render: (status: string) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${getStatusPillTone(status)}`}
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold capitalize ${getStatusPillTone(status)}`}
           >
             {status}
           </span>
         ),
       },
       {
-        title: 'Time',
-        dataIndex: 'time',
-        key: 'time',
+        title: 'Place Time',
+        dataIndex: 'placeTime',
+        key: 'placeTime',
         render: (value: string) => <span className="text-app-muted">{value || '-'}</span>,
+      },
+      {
+        title: 'Video',
+        dataIndex: 'videoLink',
+        key: 'videoLink',
+        render: (link: string) =>
+          link ? (
+            <a
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-app-primary hover:text-[var(--color-app-secondary)]"
+            >
+              <Video className="h-4 w-4" />
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          ) : (
+            <span className="text-app-muted">-</span>
+          ),
       },
       {
         title: 'Actions',

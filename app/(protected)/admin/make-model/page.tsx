@@ -1,7 +1,5 @@
-'use client';
-
 import React from 'react';
-import ModelList from '@/components/admin/model/ModelList';
+import MakeModelList from '@/components/admin/make-model/MakeModelList';
 import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 
 const ModelsPage = () => {
@@ -9,10 +7,10 @@ const ModelsPage = () => {
     <>
       <PageBreadCrumb
         pageTitle="Make/Model Name"
-        pageDescription="Manage registered makes, brands, and model year entries."
+        pageDescription="Manage registered brands and models."
         breadcrumbs={[{ label: 'Settings', href: '/admin/settings' }]}
       />
-      <ModelList />
+      <MakeModelList />
     </>
   );
 };

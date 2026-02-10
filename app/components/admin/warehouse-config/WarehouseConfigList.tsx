@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Pagination, Table } from 'antd';
-import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { Button, Modal, Pagination, Table, Popconfirm } from 'antd';
+import { PlusOutlined, ReloadOutlined, DeleteOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 import WarehouseConfigFilter, { WarehouseConfigFilterValues } from './WarehouseConfigFilter';
@@ -46,6 +46,8 @@ const WarehouseConfigList = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<WarehouseConfigListResult>(defaultResult);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [modal, contextHolder] = Modal.useModal();
+
 
   useEffect(() => {
     const f: WarehouseConfigFilterValues = { ...defaultFilters };
@@ -169,11 +171,20 @@ const WarehouseConfigList = () => {
         width: 88,
         fixed: 'right',
         render: (_: unknown, record: WarehouseConfig) => (
-          <div className="flex w-full items-center justify-end">
-            <RowActionsMenu
-              entityLabel={`warehouse config ${record.id}`}
-              onView={() => router.push(`/admin/warehouse-config/${record.id}`)}
-              onEdit={() => router.push(`/admin/warehouse-config/form/${record.id}`)}
+          <div className="flex w-full items-center justify-end gap-2">
+            <Button
+              type="text"
+              size="small"
+              icon={<EyeOutlined />}
+              className="!text-app-muted hover:!text-app-primary"
+              onClick={() => router.push(`/admin/warehouse-config/${record.id}`)}
+            />
+            <Button
+              type="text"
+              size="small"
+              icon={<EditOutlined />}
+              className="!text-app-muted hover:!text-app-primary"
+              onClick={() => router.push(`/admin/warehouse-config/form/${record.id}`)}
             />
           </div>
         ),
@@ -184,6 +195,7 @@ const WarehouseConfigList = () => {
 
   return (
     <div className="space-y-4 sm:space-y-5">
+      {contextHolder}
       <section className="px-1 py-1 sm:px-0">
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
           <Button
