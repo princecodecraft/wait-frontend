@@ -22,6 +22,7 @@ export interface Warehouse {
   bagsPresent?: number | null;
   maxCapacityBags?: number | null;
   avgQuintalPerMt?: number | null;
+  currentWeight?: number | null;
   stateId: number;
   districtId: number;
   commissionaryId?: number | null;
@@ -50,6 +51,7 @@ export interface CreateWarehousePayload {
   bagsPresent?: number | null;
   maxCapacityBags?: number | null;
   avgQuintalPerMt?: number | null;
+  currentWeight?: number | null;
   stateId: number;
   districtId: number;
   commissionaryId?: number | null;
@@ -57,7 +59,7 @@ export interface CreateWarehousePayload {
   mapImages?: string[] | null;
 }
 
-export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> {}
+export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> { }
 
 export interface WarehouseQuery {
   page?: number;

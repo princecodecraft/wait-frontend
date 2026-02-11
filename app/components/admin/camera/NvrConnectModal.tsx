@@ -58,10 +58,18 @@ export default function NvrConnectModal({
       meta: {},
     },
     validationSchema: Yup.object({
-      nvr_ip: Yup.string().required(),
-      port: Yup.number().required(),
-      username: Yup.string().required(),
-      password: Yup.string().required(),
+      nvr_ip: Yup.string()
+        .matches(
+          /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/,
+          'Invalid IP Address'
+        )
+        .required('IP Address is required'),
+      port: Yup.number()
+        .min(1, 'Port must be between 1 and 65535')
+        .max(65535, 'Port must be between 1 and 65535')
+        .required('Port is required'),
+      username: Yup.string().required('Username is required'),
+      password: Yup.string().required('Password is required'),
     }),
     onSubmit: async values => {
       try {
@@ -181,7 +189,7 @@ export default function NvrConnectModal({
       }
       open={open}
       onClose={resetAndClose}
-      width={typeof window !== 'undefined' && window.innerWidth > 1024 ? 900 : '100%'}
+      size={typeof window !== 'undefined' && window.innerWidth > 1024 ? 'large' : 'default'}
       destroyOnHidden
       styles={{
         header: { borderBottom: '1px solid var(--color-app-border)' },
@@ -192,14 +200,12 @@ export default function NvrConnectModal({
         <Form className="space-y-8">
           <div className="grid grid-cols-2 gap-4">
             <div
-              className={`h-1.5 rounded-full transition-all duration-500 ${
-                step >= 1 ? 'bg-app-primary' : 'bg-app-default'
-              }`}
+              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 1 ? 'bg-app-primary' : 'bg-app-default'
+                }`}
             />
             <div
-              className={`h-1.5 rounded-full transition-all duration-500 ${
-                step >= 2 ? 'bg-app-primary' : 'bg-app-default'
-              }`}
+              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 2 ? 'bg-app-primary' : 'bg-app-default'
+                }`}
             />
           </div>
 
@@ -302,7 +308,11 @@ export default function NvrConnectModal({
                     onChange={setChannelFilter}
                     className="w-full md:w-44 h-11"
                     placeholder="Channels"
-                    popupClassName="rounded-xl border-app-default shadow-theme-lg"
+                    classNames={{
+                      popup: {
+                        root: "rounded-xl border-app-default shadow-theme-lg"
+                      }
+                    }}
                     options={[
                       { label: 'All Channels', value: 'all' },
                       ...channels.map(c => ({

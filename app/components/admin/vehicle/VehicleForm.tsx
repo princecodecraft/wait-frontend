@@ -47,7 +47,7 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
     const controller = new AbortController();
     const fetchModels = async () => {
       try {
-        const res = await MakeModelService.fetchModels({ limit: 100 }, controller.signal);
+        const res = await MakeModelService.fetchModels({ limit: 100 });
         setModels(res.data || []);
       } catch (error: any) {
         if (error.name !== 'CanceledError') {
