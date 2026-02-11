@@ -10,7 +10,7 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toasts } from '@/hooks/useToast';
 import { VehicleService } from '@/services/vehicles/vehicle.service';
-import { MakeModelService, VehicleModel } from '@/services/make-model/make-model.service';
+import { MakeModelService, VehicleModel, Brand } from '@/services/make-model/make-model.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { Truck, Save, ArrowLeft, Camera, FileText, Info } from 'lucide-react';
 import { useEffect } from 'react';
@@ -25,8 +25,8 @@ export interface VehicleFormProps {
 
 interface FormValues {
   truckNumber: string;
-  make: string | null;
-  model: string | null;
+  brandId: number | null;
+  modelId: number | null;
   tareWeight: string | number | null;
   maxCapacity: string | number | null;
   yearOfRegistration: number | null;
@@ -40,22 +40,27 @@ interface FormValues {
 const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
+  const [brands, setBrands] = useState<Brand[]>([]);
   const [models, setModels] = useState<VehicleModel[]>([]);
   const isCreate = mode === 'create';
 
   useEffect(() => {
     const controller = new AbortController();
-    const fetchModels = async () => {
+    const fetchData = async () => {
       try {
-        const res = await MakeModelService.fetchModels({ limit: 100 });
-        setModels(res.data || []);
+        const [brandsRes, modelsRes] = await Promise.all([
+          MakeModelService.fetchBrands(controller.signal),
+          MakeModelService.fetchModels({ limit: 1000 }),
+        ]);
+        setBrands(brandsRes || []);
+        setModels(modelsRes.data || []);
       } catch (error: any) {
         if (error.name !== 'CanceledError') {
-          console.error('Error fetching models:', error);
+          console.error('Error fetching data:', error);
         }
       }
     };
-    fetchModels();
+    fetchData();
     return () => {
       controller.abort();
     };
@@ -64,8 +69,8 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
   const initialValues: FormValues = useMemo(
     () => ({
       truckNumber: vehicle?.truckNumber || '',
-      make: vehicle?.make ?? null,
-      model: vehicle?.model ?? null,
+      brandId: vehicle?.brandId ?? vehicle?.brand?.id ?? null,
+      modelId: vehicle?.modelId ?? vehicle?.model?.id ?? null,
       tareWeight: vehicle?.tareWeight ?? null,
       maxCapacity: vehicle?.maxCapacity ?? null,
       yearOfRegistration: vehicle?.yearOfRegistration ?? null,
@@ -105,33 +110,32 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
   });
 
   // Derived options
-  const makeOptions = useMemo(() => {
-    const uniqueBrands = Array.from(new Set(models.map(m => m.brand.name))).sort();
-    return uniqueBrands.map(brand => ({ label: brand, value: brand }));
-  }, [models]);
+  const brandOptions = useMemo(() => {
+    return brands.map(b => ({ label: b.name, value: b.id }));
+  }, [brands]);
 
   const filteredModelOptions = useMemo(() => {
-    const selectedMake = formik.values.make;
-    if (!selectedMake) return [];
+    const selectedBrandId = formik.values.brandId;
+    if (!selectedBrandId) return [];
     return models
-      .filter(m => m.brand.name === selectedMake)
+      .filter(m => m.brand_id === selectedBrandId || m.brand?.id === selectedBrandId)
       .map(m => ({
         label: `${m.name} (${m.year})`,
-        value: m.name,
+        value: m.id,
       }));
-  }, [models, formik.values.make]);
+  }, [models, formik.values.brandId]);
 
   const buildPayload = (v: FormValues) => {
     const parseNum = (x: any) =>
       x !== null && x !== undefined && x !== '' ? Number(x) : undefined;
 
-    const selectedModelObj = models.find(m => m.name === v.model && m.brand.name === v.make);
+    const selectedBrand = brands.find(b => b.id === v.brandId);
+    const selectedModel = models.find(m => m.id === v.modelId);
 
     return {
       truckNumber: v.truckNumber?.trim(),
-      make: v.make?.trim() || undefined,
-      model: v.model?.trim() || undefined,
-      modelId: selectedModelObj?.id || undefined,
+      brandId: v.brandId,
+      modelId: v.modelId,
       tareWeight: parseNum(v.tareWeight),
       maxCapacity: parseNum(v.maxCapacity),
       yearOfRegistration: parseNum(v.yearOfRegistration),
@@ -166,23 +170,23 @@ const VehicleForm = ({ mode, vehicle }: VehicleFormProps) => {
                 placeholder="e.g. WB12AB3456"
               />
               <SelectInput
-                name="make"
+                name="brandId"
                 label="Make (Brand)"
                 placeholder="Select brand"
-                options={makeOptions}
+                options={brandOptions}
                 onChange={value => {
-                  formik.setFieldValue('make', value);
-                  formik.setFieldValue('model', null);
+                  formik.setFieldValue('brandId', value);
+                  formik.setFieldValue('modelId', null);
                 }}
               />
               <SelectInput
-                name="model"
+                name="modelId"
                 label="Make/Model Name"
-                placeholder={formik.values.make ? 'Select Make/Model Name' : 'Select make first'}
-                disabled={!formik.values.make}
+                placeholder={formik.values.brandId ? 'Select Make/Model Name' : 'Select make first'}
+                disabled={!formik.values.brandId}
                 options={filteredModelOptions}
                 onChange={value => {
-                  formik.setFieldValue('model', value);
+                  formik.setFieldValue('modelId', value);
                 }}
               />
             </div>

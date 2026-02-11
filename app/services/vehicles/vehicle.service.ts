@@ -8,8 +8,7 @@ export interface CreateVehiclePayload {
   truckNumber: string;
   vehicleImage?: string | null;
   numberPlateImage?: string | null;
-  make?: string | null;
-  model?: string | null;
+  brandId?: number | null;
   modelId?: number | null;
   tareWeight?: number | null;
   maxCapacity?: number | null;
@@ -21,7 +20,7 @@ export interface CreateVehiclePayload {
   isActive?: boolean;
 }
 
-export interface UpdateVehiclePayload extends Partial<CreateVehiclePayload> {}
+export interface UpdateVehiclePayload extends Partial<CreateVehiclePayload> { }
 
 export class VehicleService {
   static async fetchList(query: VehicleQuery): Promise<{

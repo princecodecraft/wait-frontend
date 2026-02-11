@@ -1,13 +1,10 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Modal, Pagination, Table, Popconfirm } from 'antd';
+import { Button, Modal, Pagination, Table } from 'antd';
 import {
   ExclamationCircleOutlined,
   PlusOutlined,
   ReloadOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  EyeOutlined,
 } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
@@ -54,9 +51,11 @@ const getUpdateTypePillTone = (value?: string) => {
   return 'border-app-default bg-app-elevated text-app-muted';
 };
 
-const formatCapacity = (value?: number | null) => {
-  if (typeof value !== 'number') return '-';
-  return value.toFixed(2);
+const formatCapacity = (value?: number | string | null) => {
+  if (value === null || value === undefined || value === '') return '-';
+  const num = typeof value === 'string' ? parseFloat(value) : value;
+  if (isNaN(num)) return '-';
+  return num.toFixed(2);
 };
 
 const VehicleList = () => {
@@ -204,21 +203,27 @@ const VehicleList = () => {
       },
       {
         title: 'Make',
-        dataIndex: 'make',
-        key: 'make',
-        render: (value: string) => <span className="text-app-muted">{value || '-'}</span>,
+        dataIndex: 'brand',
+        key: 'brand',
+        render: (value: any) => {
+          const name = typeof value === 'object' ? value?.name : value;
+          return <span className="text-app-muted">{name || '-'}</span>;
+        },
       },
       {
         title: 'Model',
         dataIndex: 'model',
         key: 'model',
-        render: (value: string) => <span className="text-app-muted">{value || '-'}</span>,
+        render: (value: any) => {
+          const name = typeof value === 'object' ? value?.name : value;
+          return <span className="text-app-muted">{name || '-'}</span>;
+        },
       },
       {
         title: 'Capacity (MT)',
         dataIndex: 'maxCapacity',
         key: 'maxCapacity',
-        render: (value: number) => formatCapacity(value),
+        render: (value: number | string) => formatCapacity(value),
       },
       {
         title: 'Added Type',
@@ -238,11 +243,10 @@ const VehicleList = () => {
         dataIndex: 'isActive',
         render: (active: boolean | undefined) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
-              active
-                ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
-                : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-            }`}
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${active
+              ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
+              : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
+              }`}
           >
             {active ? 'Active' : 'Inactive'}
           </span>

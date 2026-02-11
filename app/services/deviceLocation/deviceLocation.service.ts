@@ -90,4 +90,14 @@ export class DeviceLocationService {
     );
     return !!response.data?.success;
   }
+
+  static async fetchByWarehouseId(warehouseId: number): Promise<DeviceLocation[]> {
+    const response: AxiosResponse<ApiResponse<{ data: DeviceLocation[] }>> = await axiosClient.get(
+      `${API_ENDPOINTS.DEVICE_LOCATIONS}/warehouse/${warehouseId}`,
+    );
+
+    // Based on user provided JSON, the inner data might be in data.data
+    const payload = response.data?.data as any;
+    return Array.isArray(payload?.data) ? payload.data : [];
+  }
 }

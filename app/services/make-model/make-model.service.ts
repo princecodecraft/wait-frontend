@@ -43,11 +43,15 @@ export interface ModelQuery {
 
 export class MakeModelService {
   static async fetchBrands(signal?: AbortSignal): Promise<Brand[]> {
-    const response: AxiosResponse<ApiResponse<Brand[]>> = await axiosClient.get(
+    const response: AxiosResponse<ApiResponse<any>> = await axiosClient.get(
       API_ENDPOINTS.BRANDS,
       { signal },
     );
-    return response.data?.data || [];
+    const payload = response.data?.data;
+    if (payload && typeof payload === 'object' && Array.isArray(payload.data)) {
+      return payload.data;
+    }
+    return Array.isArray(payload) ? payload : [];
   }
 
   static async createBrand(data: CreateBrandPayload): Promise<Brand> {

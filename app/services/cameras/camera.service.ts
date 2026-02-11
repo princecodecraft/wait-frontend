@@ -16,11 +16,16 @@ export interface CreateCameraDevicePayload {
   status?: string | null;
   firmwareVersion?: string | null;
   ipAddress?: string | null;
+  manufacturer?: string | null;
+  model?: string | null;
+  channel?: string | null;
+  token?: string | null;
+  rtspUrl?: string | null;
   description?: string | null;
   config?: { [key: string]: any };
 }
 
-export interface UpdateCameraDevicePayload extends Partial<CreateCameraDevicePayload> {}
+export interface UpdateCameraDevicePayload extends Partial<CreateCameraDevicePayload> { }
 export type CameraStreamResponse = {
   success: boolean;
   cameraId: number;

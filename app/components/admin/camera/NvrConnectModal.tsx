@@ -31,6 +31,8 @@ interface Props {
   onClose: () => void;
   warehouseId: number;
   existingCameraCount: number;
+  deviceType?: string;
+  deviceSubType?: string;
 }
 
 export default function NvrConnectModal({
@@ -38,6 +40,8 @@ export default function NvrConnectModal({
   onClose,
   warehouseId,
   existingCameraCount,
+  deviceType = 'camera',
+  deviceSubType,
 }: Props) {
   const router = useRouter();
 
@@ -87,7 +91,7 @@ export default function NvrConnectModal({
         const payload = cameras
           .filter(c => selected[c.token])
           .map(c => ({
-            deviceType: 'camera',
+            deviceType: deviceType,
             deviceName: c.camera_name,
             deviceCode: `CAM_${warehouseId}_CH${c.channel}`,
             warehouseId,
@@ -102,6 +106,7 @@ export default function NvrConnectModal({
               firmware: c.firmware,
               port: c.port || formik.values.port,
               token: c.token,
+              deviceSubType: deviceSubType,
             },
             location: values.meta[c.token].location,
             description: values.meta[c.token].description,
@@ -200,14 +205,12 @@ export default function NvrConnectModal({
         <Form className="space-y-8">
           <div className="grid grid-cols-2 gap-4">
             <div
-              className={`h-1.5 rounded-full transition-all duration-500 ${
-                step >= 1 ? 'bg-app-primary' : 'bg-app-default'
-              }`}
+              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 1 ? 'bg-app-primary' : 'bg-app-default'
+                }`}
             />
             <div
-              className={`h-1.5 rounded-full transition-all duration-500 ${
-                step >= 2 ? 'bg-app-primary' : 'bg-app-default'
-              }`}
+              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 2 ? 'bg-app-primary' : 'bg-app-default'
+                }`}
             />
           </div>
 

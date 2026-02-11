@@ -9,10 +9,13 @@ export interface Vehicle {
   truckNumber: string;
   vehicleImage?: string | null;
   numberPlateImage?: string | null;
-  tareWeight?: number | null;
-  maxCapacity?: number | null;
+  tareWeight?: number | string | null;
+  maxCapacity?: number | string | null;
   make?: string | null;
-  model?: string | null;
+  model?: { id: number; name: string; year?: number } | string | null;
+  brand?: { id: number; name: string } | null;
+  brandId?: number | null;
+  modelId?: number | null;
   yearOfRegistration?: number | null;
   isInContract?: boolean;
   pollutionExpiryDate?: string | null;

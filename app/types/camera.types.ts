@@ -11,6 +11,11 @@ export interface CameraDevice {
   isActive: boolean;
   firmwareVersion?: string | null;
   ipAddress?: string | null;
+  manufacturer?: string | null;
+  model?: string | null;
+  channel?: string | null;
+  token?: string | null;
+  rtspUrl?: string | null;
   description?: string | null;
   status?: string | null; // reserved for runtime/heartbeat display
   lastHeartbeat?: string | null; // reserved if later implemented
