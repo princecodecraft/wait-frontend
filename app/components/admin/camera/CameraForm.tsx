@@ -4,9 +4,16 @@ import { useFormik, FormikProvider, Form } from 'formik';
 import * as Yup from 'yup';
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { CameraDeviceService, CreateCameraDevicePayload, UpdateCameraDevicePayload } from '@/services/cameras/camera.service';
+import {
+  CameraDeviceService,
+  CreateCameraDevicePayload,
+  UpdateCameraDevicePayload,
+} from '@/services/cameras/camera.service';
 import { WarehouseService, Warehouse } from '@/services/warehouse/warehouse.service';
-import { DeviceLocationService, DeviceLocation } from '@/services/deviceLocation/deviceLocation.service';
+import {
+  DeviceLocationService,
+  DeviceLocation,
+} from '@/services/deviceLocation/deviceLocation.service';
 import { CameraDevice, DEVICE_TYPES } from '@/types/camera.types';
 import TextInput from '@/components/common/form/TextInput';
 import SelectInput from '@/components/common/form/SelectInput';
@@ -180,7 +187,9 @@ const CameraForm = ({ mode, device }: Props) => {
     const fetchLocations = async () => {
       setLocationsLoading(true);
       try {
-        const locations = await DeviceLocationService.fetchByWarehouseId(formik.values.warehouseId!);
+        const locations = await DeviceLocationService.fetchByWarehouseId(
+          formik.values.warehouseId!,
+        );
         setDeviceLocations(locations);
       } catch (error) {
         handleApiError(error, toasts);
@@ -261,7 +270,6 @@ const CameraForm = ({ mode, device }: Props) => {
       >
         <FormikProvider value={formik}>
           <Form className="flex flex-col gap-6">
-
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               <SelectInput
                 label="Warehouse"

@@ -205,12 +205,14 @@ export default function NvrConnectModal({
         <Form className="space-y-8">
           <div className="grid grid-cols-2 gap-4">
             <div
-              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 1 ? 'bg-app-primary' : 'bg-app-default'
-                }`}
+              className={`h-1.5 rounded-full transition-all duration-500 ${
+                step >= 1 ? 'bg-app-primary' : 'bg-app-default'
+              }`}
             />
             <div
-              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 2 ? 'bg-app-primary' : 'bg-app-default'
-                }`}
+              className={`h-1.5 rounded-full transition-all duration-500 ${
+                step >= 2 ? 'bg-app-primary' : 'bg-app-default'
+              }`}
             />
           </div>
 
