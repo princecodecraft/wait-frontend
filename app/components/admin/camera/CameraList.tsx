@@ -43,8 +43,10 @@ const defaultResult: CameraListResult = {
   totalPages: 0,
 };
 
-const toTitleCase = (value?: string | null) => {
-  const normalized = (value || '').trim();
+const toTitleCase = (value?: any) => {
+  const str =
+    typeof value === 'object' && value !== null ? value.value || value.key : String(value || '');
+  const normalized = str.trim();
   if (!normalized) return 'Unknown';
   return normalized
     .replace(/[_-]+/g, ' ')
@@ -52,8 +54,10 @@ const toTitleCase = (value?: string | null) => {
     .replace(/\b\w/g, letter => letter.toUpperCase());
 };
 
-const getDeviceTypePillTone = (value?: string | null) => {
-  const normalized = (value || '').trim().toLowerCase();
+const getDeviceTypePillTone = (value?: any) => {
+  const str =
+    typeof value === 'object' && value !== null ? value.value || value.key : String(value || '');
+  const normalized = str.trim().toLowerCase();
   if (normalized === 'camera')
     return 'border-info-200 bg-info-50 text-[var(--color-app-status-info)]';
   if (normalized === 'sensor')
@@ -237,10 +241,22 @@ const CameraList = () => {
         title: 'Type',
         dataIndex: 'deviceType',
         key: 'deviceType',
-        render: (value: string) => (
+        render: (value: any) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${getDeviceTypePillTone(value)}`}
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${getDeviceTypePillTone(
+              value,
+            )}`}
           >
+            {toTitleCase(value)}
+          </span>
+        ),
+      },
+      {
+        title: 'Sub-Type',
+        dataIndex: 'deviceSubType',
+        key: 'deviceSubType',
+        render: (value: any) => (
+          <span className="inline-flex rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs font-semibold text-app-muted">
             {toTitleCase(value)}
           </span>
         ),
@@ -251,11 +267,10 @@ const CameraList = () => {
         key: 'isActive',
         render: (active: boolean | undefined) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
-              active
-                ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
-                : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-            }`}
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${active
+              ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
+              : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
+              }`}
           >
             {active ? 'Active' : 'Inactive'}
           </span>

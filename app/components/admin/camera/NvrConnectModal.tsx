@@ -3,13 +3,18 @@
 import { Drawer, Button, Alert, Select, Input, Divider } from 'antd';
 import { FormikProvider, Form, useFormik } from 'formik';
 import * as Yup from 'yup';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import TextInput from '@/components/common/form/TextInput';
 import { NvrService } from '@/services/nvr/nvr.service';
 import { StreamingService } from '@/services/streaming/streaming.service';
 import { CameraDeviceService } from '@/services/cameras/camera.service';
+import {
+  DeviceLocation,
+  DeviceLocationService,
+} from '@/services/deviceLocation/deviceLocation.service';
 import { useRouter } from 'next/navigation';
 import NvrCameraCard from './NvrCameraCard';
+import { Warehouse } from '@/services/warehouse/warehouse.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
 import { isCanceledError } from '@/lib/error-handler';
@@ -30,18 +35,24 @@ interface Props {
   open: boolean;
   onClose: () => void;
   warehouseId: number;
+  warehouse?: Warehouse | null;
   existingCameraCount: number;
   deviceType?: string;
+  deviceTypeId?: number;
   deviceSubType?: string;
+  deviceSubTypeId?: number;
 }
 
 export default function NvrConnectModal({
   open,
   onClose,
   warehouseId,
+  warehouse,
   existingCameraCount,
   deviceType = 'camera',
+  deviceTypeId,
   deviceSubType,
+  deviceSubTypeId,
 }: Props) {
   const router = useRouter();
 
@@ -50,8 +61,24 @@ export default function NvrConnectModal({
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [channelFilter, setChannelFilter] = useState<string | 'all'>('all');
   const [search, setSearch] = useState('');
+  const [deviceLocations, setDeviceLocations] = useState<DeviceLocation[]>([]);
 
   const remaining = MAX_CAMERAS - existingCameraCount;
+
+  useEffect(() => {
+    if (!open || !warehouseId) return;
+
+    const fetchLocations = async () => {
+      try {
+        const locations = await DeviceLocationService.fetchByWarehouseId(warehouseId);
+        setDeviceLocations(locations);
+      } catch (error) {
+        console.error('Failed to fetch locations:', error);
+      }
+    };
+
+    fetchLocations();
+  }, [open, warehouseId]);
 
   const formik = useFormik({
     initialValues: {
@@ -88,53 +115,69 @@ export default function NvrConnectModal({
         }
 
         // STEP 2: Add selected cameras to DB
-        const payload = cameras
-          .filter(c => selected[c.token])
-          .map(c => ({
-            deviceType: deviceType,
-            deviceName: c.camera_name,
-            deviceCode: `CAM_${warehouseId}_CH${c.channel}`,
-            warehouseId,
-            firmwareVersion: c.firmware,
-            ipAddress: formik.values.nvr_ip,
-            config: {
-              rtsp_url: c.rtsp,
+        const selectedCameras = cameras.filter(c => selected[c.token]);
+
+        // Initialize streams for all selected cameras first
+        const streamResults = await Promise.allSettled(
+          selectedCameras.map(async c => {
+            return StreamingService.addStream({
               name: c.camera_name,
-              channel: c.channel,
-              manufacturer: c.manufacturer,
-              model: c.model,
-              firmware: c.firmware,
-              port: c.port || formik.values.port,
+              rtsp: c.rtsp,
+            }).then(res => ({
               token: c.token,
-              deviceSubType: deviceSubType,
-            },
-            location: values.meta[c.token].location,
-            description: values.meta[c.token].description,
+              stream: res.stream,
+              hls_url: res.hls_url,
+            }));
+          }),
+        );
+
+        // Create a map for quick lookup of stream results
+        const streamMap: Record<string, { stream: string; hls_url: string }> = {};
+        streamResults.forEach(result => {
+          if (result.status === 'fulfilled') {
+            streamMap[result.value.token] = {
+              stream: result.value.stream,
+              hls_url: result.value.hls_url,
+            };
+          }
+        });
+
+        const payload = selectedCameras.map(c => ({
+          deviceType: deviceType,
+          deviceTypeId: deviceTypeId,
+          deviceSubTypeId: deviceSubTypeId,
+          deviceName: c.camera_name,
+          deviceCode: `CAM_${warehouseId}_CH${c.channel}`,
+          warehouseId,
+          warehouse: warehouse || null,
+          firmwareVersion: c.firmware,
+          ipAddress: formik.values.nvr_ip,
+          config: {
+            rtsp_url: c.rtsp,
+            name: c.camera_name,
+            channel: c.channel,
             manufacturer: c.manufacturer,
             model: c.model,
-            channel: c.channel,
+            firmware: c.firmware,
+            port: c.port || formik.values.port,
             token: c.token,
-            isActive: true,
-          }));
+          },
+          configStreaming: {
+            stream: streamMap[c.token]?.stream || null,
+            hls_url: streamMap[c.token]?.hls_url || null,
+          },
+          cameraMappingId: values.meta[c.token]?.cameraMappingId,
+          location: values.meta[c.token]?.location,
+          description: values.meta[c.token]?.description,
+          manufacturer: c.manufacturer,
+          model: c.model,
+          channel: c.channel,
+          token: c.token,
+          isActive: true,
+        }));
 
         // Add cameras in DB
         await CameraDeviceService.create(payload);
-
-        const streamResults = await Promise.allSettled(
-          payload.map(async cam => {
-            console.log(`Adding stream for ${cam.deviceName}...`, {
-              name: cam.deviceName,
-              rtsp: cam.config.rtsp_url,
-            });
-            return StreamingService.addStream({
-              name: cam.deviceName,
-              rtsp: cam.config.rtsp_url,
-            }).then(res => {
-              console.log(`Stream added successfully for ${cam.deviceName}:`, res);
-              return res;
-            });
-          }),
-        );
 
         const successfulStreams = streamResults.filter(r => r.status === 'fulfilled').length;
 
@@ -205,14 +248,12 @@ export default function NvrConnectModal({
         <Form className="space-y-8">
           <div className="grid grid-cols-2 gap-4">
             <div
-              className={`h-1.5 rounded-full transition-all duration-500 ${
-                step >= 1 ? 'bg-app-primary' : 'bg-app-default'
-              }`}
+              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 1 ? 'bg-app-primary' : 'bg-app-default'
+                }`}
             />
             <div
-              className={`h-1.5 rounded-full transition-all duration-500 ${
-                step >= 2 ? 'bg-app-primary' : 'bg-app-default'
-              }`}
+              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 2 ? 'bg-app-primary' : 'bg-app-default'
+                }`}
             />
           </div>
 
@@ -359,6 +400,7 @@ export default function NvrConnectModal({
                     key={cam.token}
                     camera={cam}
                     selected={!!selected[cam.token]}
+                    locations={deviceLocations}
                     disabled={
                       !selected[cam.token] &&
                       Object.values(selected).filter(Boolean).length >= remaining

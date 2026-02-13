@@ -1,13 +1,19 @@
+import { Warehouse } from '@/services/warehouse/warehouse.service';
+
 export interface CameraDevice {
   id: number;
   deviceName: string;
   deviceCode: string;
-  deviceType: string;
-  deviceSubType?: string | null;
+  deviceType: string | { value: string;[key: string]: any };
+  deviceSubType?: string | { value: string;[key: string]: any } | null;
   stateId?: number | null;
   districtId?: number | null;
   warehouseId?: number | null;
+  warehouse?: Warehouse | null;
   location?: string | null;
+  deviceTypeId?: number | null;
+  deviceSubTypeId?: number | null;
+  cameraMappingId?: number | null;
   isActive: boolean;
   firmwareVersion?: string | null;
   ipAddress?: string | null;
@@ -23,6 +29,7 @@ export interface CameraDevice {
   updatedAt?: string;
   deletedAt?: string | null;
   config?: { [key: string]: any };
+  configStreaming?: { [key: string]: any } | null;
 }
 export interface CameraDeviceQuery {
   page?: number;

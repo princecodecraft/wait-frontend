@@ -9,6 +9,7 @@ import {
   CreateCameraDevicePayload,
   UpdateCameraDevicePayload,
 } from '@/services/cameras/camera.service';
+import { StreamingService } from '@/services/streaming/streaming.service';
 import { WarehouseService, Warehouse } from '@/services/warehouse/warehouse.service';
 import {
   DeviceLocationService,
@@ -38,7 +39,10 @@ interface FormValues {
   deviceName: string | null;
   deviceCode: string | null;
   deviceType: string | null;
+  deviceTypeId: number | null;
+  deviceSubTypeId: number | null;
   warehouseId: number | null;
+  cameraMappingId: number | null;
   location: string | null;
   firmwareVersion: string | null;
   ipAddress: string | null;
@@ -68,8 +72,14 @@ const CameraForm = ({ mode, device }: Props) => {
     () => ({
       deviceName: device?.deviceName ?? null,
       deviceCode: device?.deviceCode ?? null,
-      deviceType: device?.deviceType ?? null,
+      deviceType:
+        typeof device?.deviceType === 'object'
+          ? (device.deviceType as any).key || (device.deviceType as any).value
+          : device?.deviceType ?? null,
+      deviceTypeId: device?.deviceTypeId ?? null,
+      deviceSubTypeId: device?.deviceSubTypeId ?? null,
       warehouseId: device?.warehouseId ?? null,
+      cameraMappingId: device?.cameraMappingId ?? null,
       location: device?.location ?? null,
       firmwareVersion: device?.firmwareVersion ?? null,
       ipAddress: device?.ipAddress ?? null,
@@ -106,45 +116,118 @@ const CameraForm = ({ mode, device }: Props) => {
     deviceCode: Yup.string().required('Device code is required'),
   });
 
+  const safeTrim = (val: any) => (typeof val === 'string' ? val.trim() : val);
+
   const formik = useFormik<FormValues>({
     initialValues,
     validationSchema,
     enableReinitialize: true,
     onSubmit: async values => {
+      const selectedWarehouse = warehouses.find(w => w.id === values.warehouseId);
       try {
         if (mode === 'create') {
           const createPayload: CreateCameraDevicePayload = {
-            deviceName: values.deviceName!.trim(),
-            deviceCode: values.deviceCode!.trim(),
-            deviceType: values.deviceType!,
+            deviceName: safeTrim(values.deviceName)!,
+            deviceCode: safeTrim(values.deviceCode)!,
+            deviceType: (values.deviceType as string)!,
             warehouseId: values.warehouseId!,
-            location: values.location?.trim() || null,
-            firmwareVersion: values.firmwareVersion?.trim() || null,
-            ipAddress: values.ipAddress?.trim() || null,
-            manufacturer: values.manufacturer?.trim() || null,
-            model: values.model?.trim() || null,
-            channel: values.channel?.trim() || null,
-            token: values.token?.trim() || null,
-            rtspUrl: values.rtspUrl?.trim() || null,
-            description: values.description?.trim() || null,
-            config: values.config || {},
+            warehouse: selectedWarehouse || null,
+            location: safeTrim(values.location) || null,
+            firmwareVersion: safeTrim(values.firmwareVersion) || null,
+            ipAddress: safeTrim(values.ipAddress) || null,
+            manufacturer: safeTrim(values.manufacturer) || null,
+            model: safeTrim(values.model) || null,
+            channel: safeTrim(values.channel) || null,
+            token: safeTrim(values.token) || null,
+            rtspUrl: safeTrim(values.rtspUrl) || null,
+            deviceTypeId: values.deviceTypeId,
+            deviceSubTypeId: values.deviceSubTypeId,
+            cameraMappingId: values.cameraMappingId,
+            description: safeTrim(values.description) || null,
+            config: {
+              ...(values.config || {}),
+              name: safeTrim(values.deviceName),
+              rtsp_url: safeTrim(values.rtspUrl),
+              channel: safeTrim(values.channel),
+              manufacturer: safeTrim(values.manufacturer),
+              model: safeTrim(values.model),
+              firmware: safeTrim(values.firmwareVersion),
+              token: safeTrim(values.token),
+            },
+            configStreaming: {
+              rtsp_url: safeTrim(values.rtspUrl),
+              stream: null,
+              hls_url: null,
+            },
             isActive: true,
           };
+
+          // Initialize stream first
+          try {
+            const streamRes = await StreamingService.addStream({
+              name: createPayload.deviceName,
+              rtsp: values.rtspUrl!,
+            });
+            if (streamRes) {
+              createPayload.configStreaming = {
+                stream: streamRes.stream || null,
+                hls_url: streamRes.hls_url || null,
+              };
+            }
+          } catch (e) {
+            console.error('Failed to initialize stream:', e);
+          }
+
           await CameraDeviceService.create(createPayload);
           toasts.success('Camera created');
         } else if (mode === 'update' && device?.id) {
           const updatePayload: UpdateCameraDevicePayload = {
-            location: values.location?.trim() || null,
-            firmwareVersion: values.firmwareVersion?.trim() || null,
-            ipAddress: values.ipAddress?.trim() || null,
-            manufacturer: values.manufacturer?.trim() || null,
-            model: values.model?.trim() || null,
-            channel: values.channel?.trim() || null,
-            token: values.token?.trim() || null,
-            rtspUrl: values.rtspUrl?.trim() || null,
-            description: values.description?.trim() || null,
-            config: values.config || {},
+            location: safeTrim(values.location) || null,
+            warehouseId: values.warehouseId,
+            warehouse: selectedWarehouse || null,
+            deviceTypeId: values.deviceTypeId,
+            deviceSubTypeId: values.deviceSubTypeId,
+            cameraMappingId: values.cameraMappingId,
+            firmwareVersion: safeTrim(values.firmwareVersion) || null,
+            ipAddress: safeTrim(values.ipAddress) || null,
+            manufacturer: safeTrim(values.manufacturer) || null,
+            model: safeTrim(values.model) || null,
+            channel: safeTrim(values.channel) || null,
+            token: safeTrim(values.token) || null,
+            rtspUrl: safeTrim(values.rtspUrl) || null,
+            description: safeTrim(values.description) || null,
+            config: {
+              ...(values.config || {}),
+              name: safeTrim(values.deviceName),
+              rtsp_url: safeTrim(values.rtspUrl),
+              channel: safeTrim(values.channel),
+              manufacturer: safeTrim(values.manufacturer),
+              model: safeTrim(values.model),
+              firmware: safeTrim(values.firmwareVersion),
+              token: safeTrim(values.token),
+            },
+            configStreaming: {
+              rtsp_url: safeTrim(values.rtspUrl),
+              stream: null,
+              hls_url: null,
+            },
           };
+
+          // Initialize stream first
+          try {
+            const streamRes = await StreamingService.addStream({
+              name: safeTrim(values.deviceName) || '',
+              rtsp: values.rtspUrl!,
+            });
+            if (streamRes) {
+              updatePayload.configStreaming = {
+                stream: streamRes.stream || null,
+                hls_url: streamRes.hls_url || null,
+              };
+            }
+          } catch (e) {
+            console.error('Failed to initialize stream:', e);
+          }
 
           await CameraDeviceService.update(device.id, updatePayload);
           toasts.success('Camera updated');
@@ -202,8 +285,8 @@ const CameraForm = ({ mode, device }: Props) => {
   }, [formik.values.warehouseId]);
 
   const selectedDeviceType = useMemo(() => {
-    return deviceTypes.find(dt => dt.key === formik.values.deviceType);
-  }, [deviceTypes, formik.values.deviceType]);
+    return deviceTypes.find(dt => dt.id === formik.values.deviceTypeId);
+  }, [deviceTypes, formik.values.deviceTypeId]);
 
   useEffect(() => {
     if (!selectedDeviceType?.id) return;
@@ -229,14 +312,14 @@ const CameraForm = ({ mode, device }: Props) => {
   }, [deviceSubTypes, selectedDeviceType]);
 
   useEffect(() => {
-    const selectedSubType = formik.values.config?.deviceSubType;
+    const selectedSubTypeId = formik.values.deviceSubTypeId;
 
-    if (!selectedSubType) return;
+    if (!selectedSubTypeId) return;
 
-    const isValid = filteredSubTypes.some(st => st.key === selectedSubType);
+    const isValid = filteredSubTypes.some(st => st.id === selectedSubTypeId);
 
     if (!isValid) {
-      formik.setFieldValue('config.deviceSubType', null);
+      formik.setFieldValue('deviceSubTypeId', null);
     }
   }, [filteredSubTypes, formik]);
 
@@ -284,7 +367,7 @@ const CameraForm = ({ mode, device }: Props) => {
               />
               <SelectInput
                 label="Camera Location"
-                name="location"
+                name="cameraMappingId"
                 placeholder={
                   !formik.values.warehouseId
                     ? 'Select warehouse first'
@@ -294,26 +377,37 @@ const CameraForm = ({ mode, device }: Props) => {
                 }
                 options={deviceLocations.map(loc => ({
                   label: loc.location,
-                  value: loc.location,
+                  value: loc.id,
                 }))}
+                onChange={value => {
+                  formik.setFieldValue('cameraMappingId', value);
+                  const selectedLoc = deviceLocations.find(l => l.id === value);
+                  formik.setFieldValue('location', selectedLoc?.location || null);
+                }}
                 disabled={!formik.values.warehouseId || locationsLoading}
               />
               <SelectInput
                 label="Device Type"
-                name="deviceType"
+                name="deviceTypeId"
                 placeholder={loadingTypes ? 'Loading types...' : 'Select type'}
                 required
                 options={deviceTypes.map(dt => ({
                   label: dt.value,
-                  value: dt.key,
+                  value: dt.id,
                 }))}
+                onChange={value => {
+                  formik.setFieldValue('deviceTypeId', value);
+                  const selected = deviceTypes.find(dt => dt.id === value);
+                  formik.setFieldValue('deviceType', selected?.key || null);
+                  formik.setFieldValue('deviceSubTypeId', null);
+                }}
                 disabled={formik.isSubmitting || mode === 'update'}
               />
               <SelectInput
                 label="Device Sub Type"
-                name="config.deviceSubType"
+                name="deviceSubTypeId"
                 placeholder={
-                  !formik.values.deviceType
+                  !formik.values.deviceTypeId
                     ? 'Select type first'
                     : !deviceSubTypes.length
                       ? 'Loading...'
@@ -321,9 +415,12 @@ const CameraForm = ({ mode, device }: Props) => {
                 }
                 options={filteredSubTypes.map(st => ({
                   label: st.value,
-                  value: st.key,
+                  value: st.id,
                 }))}
-                disabled={!formik.values.deviceType}
+                onChange={value => {
+                  formik.setFieldValue('deviceSubTypeId', value);
+                }}
+                disabled={!formik.values.deviceTypeId}
               />
             </div>
 
@@ -431,9 +528,11 @@ const CameraForm = ({ mode, device }: Props) => {
           setCameraMode('manual');
         }}
         warehouseId={formik.values.warehouseId!}
+        warehouse={warehouses.find(w => w.id === formik.values.warehouseId) || null}
         existingCameraCount={0}
         deviceType={formik.values.deviceType || undefined}
-        deviceSubType={formik.values.config?.deviceSubType || undefined}
+        deviceTypeId={formik.values.deviceTypeId || undefined}
+        deviceSubTypeId={formik.values.deviceSubTypeId || undefined}
       />
     </div>
   );

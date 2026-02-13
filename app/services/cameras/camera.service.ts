@@ -3,15 +3,20 @@ import { axiosClient } from '@/lib/http/axiosClient';
 import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
 import { ApiResponse, PaginatedData } from '@/types/common.types';
 import { CameraDevice, CameraDeviceQuery } from '@/types/camera.types';
+import { Warehouse } from '@/services/warehouse/warehouse.service';
 
 export interface CreateCameraDevicePayload {
   deviceName: string;
   deviceCode: string;
   deviceType: string;
   warehouseId?: number | null;
+  warehouse?: Warehouse | null;
   stateId?: number | null;
   districtId?: number | null;
   location?: string | null;
+  deviceTypeId?: number | null;
+  deviceSubTypeId?: number | null;
+  cameraMappingId?: number | null;
   isActive?: boolean;
   status?: string | null;
   firmwareVersion?: string | null;
@@ -23,9 +28,10 @@ export interface CreateCameraDevicePayload {
   rtspUrl?: string | null;
   description?: string | null;
   config?: { [key: string]: any };
+  configStreaming?: { [key: string]: any } | null;
 }
 
-export interface UpdateCameraDevicePayload extends Partial<CreateCameraDevicePayload> {}
+export interface UpdateCameraDevicePayload extends Partial<CreateCameraDevicePayload> { }
 export type CameraStreamResponse = {
   success: boolean;
   cameraId: number;
