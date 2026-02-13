@@ -75,7 +75,7 @@ const CameraForm = ({ mode, device }: Props) => {
       deviceType:
         typeof device?.deviceType === 'object'
           ? (device.deviceType as any).key || (device.deviceType as any).value
-          : device?.deviceType ?? null,
+          : (device?.deviceType ?? null),
       deviceTypeId: device?.deviceTypeId ?? null,
       deviceSubTypeId: device?.deviceSubTypeId ?? null,
       warehouseId: device?.warehouseId ?? null,

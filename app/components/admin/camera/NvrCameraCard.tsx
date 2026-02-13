@@ -20,9 +20,10 @@ export default function NvrCameraCard({ camera, selected, onSelect, locations, d
   return (
     <div
       className={`relative overflow-hidden rounded-xl border transition-all duration-200
-        ${selected
-          ? 'border-app-primary bg-app-primary/5 shadow-theme-sm'
-          : 'border-app-default bg-app-surface hover:border-app-primary/40'
+        ${
+          selected
+            ? 'border-app-primary bg-app-primary/5 shadow-theme-sm'
+            : 'border-app-default bg-app-surface hover:border-app-primary/40'
         }
         ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
       `}
