@@ -122,20 +122,26 @@ const OperationsLogList = () => {
         dataIndex: 'visitId',
         key: 'visitId',
         render: (text: string) => (
-          <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white">{text || '-'}</span>
+          <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white">
+            {text || '-'}
+          </span>
         ),
       },
       {
         title: 'Truck Number',
         dataIndex: 'truckNumber',
         key: 'truckNumber',
-        render: (text: string) => <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>,
+        render: (text: string) => (
+          <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>
+        ),
       },
       {
         title: 'Worker',
         dataIndex: 'worker',
         key: 'worker',
-        render: (text: string) => <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>,
+        render: (text: string) => (
+          <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>
+        ),
       },
       {
         title: 'Operation',
@@ -153,13 +159,17 @@ const OperationsLogList = () => {
         title: 'Commodity',
         dataIndex: 'commodity',
         key: 'commodity',
-        render: (t: string) => <span className="text-app-muted dark:text-gray-400">{t || '-'}</span>,
+        render: (t: string) => (
+          <span className="text-app-muted dark:text-gray-400">{t || '-'}</span>
+        ),
       },
       {
         title: 'Supervisor',
         dataIndex: 'supervisor',
         key: 'supervisor',
-        render: (value: string) => <span className="text-app-muted dark:text-gray-400">{value || '-'}</span>,
+        render: (value: string) => (
+          <span className="text-app-muted dark:text-gray-400">{value || '-'}</span>
+        ),
       },
       {
         title: 'Status',
@@ -177,7 +187,9 @@ const OperationsLogList = () => {
         title: 'Place Time',
         dataIndex: 'placeTime',
         key: 'placeTime',
-        render: (value: string) => <span className="text-app-muted dark:text-gray-400">{value || '-'}</span>,
+        render: (value: string) => (
+          <span className="text-app-muted dark:text-gray-400">{value || '-'}</span>
+        ),
       },
       {
         title: 'Video',
@@ -233,7 +245,9 @@ const OperationsLogList = () => {
         <div className="flex w-full flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-md">
             <Input
-              prefix={<Search className="mr-2 h-4 w-4 text-[var(--color-app-text-subtle)] dark:text-gray-400" />}
+              prefix={
+                <Search className="mr-2 h-4 w-4 text-[var(--color-app-text-subtle)] dark:text-gray-400" />
+              }
               placeholder="Search by ID, Vehicle, or Commodity..."
               className="h-11 rounded-xl border-app-default shadow-theme-xs dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
               value={searchText}
@@ -298,7 +312,10 @@ const OperationsLogList = () => {
               size="middle"
               locale={{
                 emptyText: (
-                  <div className="py-10 text-center text-sm text-app-muted dark:text-gray-400" role="status">
+                  <div
+                    className="py-10 text-center text-sm text-app-muted dark:text-gray-400"
+                    role="status"
+                  >
                     No operation logs found.
                   </div>
                 ),

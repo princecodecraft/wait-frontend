@@ -229,14 +229,18 @@ const WarehouseList = () => {
         dataIndex: 'warehouseName',
         key: 'warehouseName',
         render: (text: string) => (
-          <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white">{text || '-'}</span>
+          <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white">
+            {text || '-'}
+          </span>
         ),
       },
       {
         title: 'Code',
         dataIndex: 'warehouseCode',
         key: 'warehouseCode',
-        render: (value: string) => <span className="text-app-muted dark:text-gray-400">{value || '-'}</span>,
+        render: (value: string) => (
+          <span className="text-app-muted dark:text-gray-400">{value || '-'}</span>
+        ),
       },
       {
         title: 'Type',
@@ -254,19 +258,25 @@ const WarehouseList = () => {
         title: 'Storage (MT)',
         dataIndex: 'storageCapacity',
         key: 'storageCapacity',
-        render: (value: number) => <span className="dark:text-gray-300">{formatMetric(value)}</span>,
+        render: (value: number) => (
+          <span className="dark:text-gray-300">{formatMetric(value)}</span>
+        ),
       },
       {
         title: 'Bags Present',
         dataIndex: 'bagsPresent',
         key: 'bagsPresent',
-        render: (value: number) => <span className="dark:text-gray-300">{formatMetric(value)}</span>,
+        render: (value: number) => (
+          <span className="dark:text-gray-300">{formatMetric(value)}</span>
+        ),
       },
       {
         title: 'Max Bags',
         dataIndex: 'maxCapacityBags',
         key: 'maxCapacityBags',
-        render: (value: number) => <span className="dark:text-gray-300">{formatMetric(value)}</span>,
+        render: (value: number) => (
+          <span className="dark:text-gray-300">{formatMetric(value)}</span>
+        ),
       },
       {
         title: 'Active',
@@ -275,12 +285,13 @@ const WarehouseList = () => {
           const activeState = resolveWarehouseActive(record);
           return (
             <span
-              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${activeState === 'active'
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
+                activeState === 'active'
                   ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
                   : activeState === 'inactive'
                     ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
                     : 'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300'
-                } dark:border-transparent`}
+              } dark:border-transparent`}
             >
               {activeState === 'active'
                 ? 'Active'
@@ -379,7 +390,10 @@ const WarehouseList = () => {
               size="middle"
               locale={{
                 emptyText: (
-                  <div className="py-10 text-center text-sm text-app-muted dark:text-gray-400" role="status">
+                  <div
+                    className="py-10 text-center text-sm text-app-muted dark:text-gray-400"
+                    role="status"
+                  >
                     No warehouses found for current filters.
                   </div>
                 ),
@@ -390,7 +404,11 @@ const WarehouseList = () => {
         {!showInitialLoadingState && (
           <div className="border-t border-app-default px-4 py-3 sm:px-5 dark:border-gray-700">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-app-muted dark:text-gray-400" role="status" aria-live="polite">
+              <p
+                className="text-sm text-app-muted dark:text-gray-400"
+                role="status"
+                aria-live="polite"
+              >
                 Showing {(result.page - 1) * result.limit + 1}-
                 {Math.min(result.page * result.limit, result.total)} of {result.total}
               </p>

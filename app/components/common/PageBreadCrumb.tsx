@@ -21,7 +21,9 @@ const PageBreadCrumb: React.FC<BreadcrumbProps> = ({
         <h2 className="text-2xl font-semibold tracking-tight text-[var(--color-app-text-primary)] dark:text-white">
           {pageTitle}
         </h2>
-        {pageDescription && <p className="mt-1 text-sm text-app-muted dark:text-gray-400">{pageDescription}</p>}
+        {pageDescription && (
+          <p className="mt-1 text-sm text-app-muted dark:text-gray-400">{pageDescription}</p>
+        )}
       </div>
       <nav
         aria-label={`${pageTitle} breadcrumbs`}

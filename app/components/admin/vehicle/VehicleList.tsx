@@ -194,7 +194,9 @@ const VehicleList = () => {
         dataIndex: 'truckNumber',
         key: 'truckNumber',
         render: (text: string) => (
-          <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white">{text || '-'}</span>
+          <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white">
+            {text || '-'}
+          </span>
         ),
       },
       {
@@ -219,7 +221,9 @@ const VehicleList = () => {
         title: 'Capacity (MT)',
         dataIndex: 'maxCapacity',
         key: 'maxCapacity',
-        render: (value: number | string) => <span className="dark:text-gray-300">{formatCapacity(value)}</span>,
+        render: (value: number | string) => (
+          <span className="dark:text-gray-300">{formatCapacity(value)}</span>
+        ),
       },
       {
         title: 'Added Type',
@@ -239,10 +243,11 @@ const VehicleList = () => {
         dataIndex: 'isActive',
         render: (active: boolean | undefined) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${active
-              ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
-              : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-              }`}
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
+              active
+                ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
+                : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
+            }`}
           >
             {active ? 'Active' : 'Inactive'}
           </span>

@@ -19,7 +19,9 @@ const SidebarBrand: React.FC<SidebarBrandProps> = ({ isSidebarExpanded }) => {
               <p className="text-sm dark:text-white font-bold uppercase tracking-tight text-[var(--color-app-text-primary)]">
                 West Bengal
               </p>
-              <p className="text-[10px] leading-none text-app-muted dark:text-gray-400">State Warehousing Corp.</p>
+              <p className="text-[10px] leading-none text-app-muted dark:text-gray-400">
+                State Warehousing Corp.
+              </p>
             </div>
           </div>
         ) : (

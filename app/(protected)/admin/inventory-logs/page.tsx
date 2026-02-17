@@ -20,7 +20,7 @@ import {
 import Link from 'next/link';
 
 const { Title, Text } = Typography;
-const subscribe = () => () => { };
+const subscribe = () => () => {};
 
 const InventoryLogsSummaryPage = () => {
   const isClient = useSyncExternalStore(
@@ -139,10 +139,11 @@ const InventoryLogsSummaryPage = () => {
         key: 'purpose',
         render: (purpose: string) => (
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold border ${purpose === 'Loading'
-              ? 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800'
-              : 'bg-purple-50 text-purple-600 border-purple-100 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-800'
-              }`}
+            className={`rounded-full px-3 py-1 text-xs font-semibold border ${
+              purpose === 'Loading'
+                ? 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800'
+                : 'bg-purple-50 text-purple-600 border-purple-100 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-800'
+            }`}
           >
             {purpose}
           </span>
@@ -153,12 +154,17 @@ const InventoryLogsSummaryPage = () => {
         dataIndex: 'status',
         key: 'status',
         render: (status: string) => {
-          let colorClass = 'text-gray-600 bg-gray-50 border-gray-100 dark:text-gray-400 dark:bg-gray-800 dark:border-gray-700';
+          let colorClass =
+            'text-gray-600 bg-gray-50 border-gray-100 dark:text-gray-400 dark:bg-gray-800 dark:border-gray-700';
           if (status === 'Completed' || status === 'Gate Out')
-            colorClass = 'text-green-600 bg-green-50 border-green-100 dark:text-green-400 dark:bg-green-900/20 dark:border-green-800';
-          if (status === 'In Progress') colorClass = 'text-blue-600 bg-blue-50 border-blue-100 dark:text-blue-400 dark:bg-blue-900/20 dark:border-blue-800';
+            colorClass =
+              'text-green-600 bg-green-50 border-green-100 dark:text-green-400 dark:bg-green-900/20 dark:border-green-800';
+          if (status === 'In Progress')
+            colorClass =
+              'text-blue-600 bg-blue-50 border-blue-100 dark:text-blue-400 dark:bg-blue-900/20 dark:border-blue-800';
           if (status === 'Pending Weighment')
-            colorClass = 'text-orange-600 bg-orange-50 border-orange-100 dark:text-orange-400 dark:bg-orange-900/20 dark:border-orange-800';
+            colorClass =
+              'text-orange-600 bg-orange-50 border-orange-100 dark:text-orange-400 dark:bg-orange-900/20 dark:border-orange-800';
 
           return (
             <span className={`px-2 py-1 rounded text-xs font-medium border ${colorClass}`}>
@@ -183,7 +189,9 @@ const InventoryLogsSummaryPage = () => {
         dataIndex: 'exitTime',
         key: 'exitTime',
         render: (text: string) => (
-          <span className={`${text === '--:--' ? 'text-app-muted italic dark:text-gray-500' : 'text-gray-600 dark:text-gray-400'}`}>
+          <span
+            className={`${text === '--:--' ? 'text-app-muted italic dark:text-gray-500' : 'text-gray-600 dark:text-gray-400'}`}
+          >
             {text}
           </span>
         ),
@@ -192,14 +200,18 @@ const InventoryLogsSummaryPage = () => {
         title: 'Expected Qty',
         dataIndex: 'expectedQty',
         key: 'expectedQty',
-        render: (text: string) => <span className="font-medium text-gray-700 dark:text-gray-300">{text}</span>,
+        render: (text: string) => (
+          <span className="font-medium text-gray-700 dark:text-gray-300">{text}</span>
+        ),
       },
       {
         title: 'Actual Qty',
         dataIndex: 'actualQty',
         key: 'actualQty',
         render: (text: string) => (
-          <span className="font-bold text-[var(--color-app-text-primary)] dark:text-white">{text}</span>
+          <span className="font-bold text-[var(--color-app-text-primary)] dark:text-white">
+            {text}
+          </span>
         ),
       },
       {
@@ -277,11 +289,17 @@ const InventoryLogsSummaryPage = () => {
             <div className="p-4 bg-app-elevated rounded-lg border border-app-default dark:bg-gray-800 dark:border-gray-700">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <span className="text-xs text-app-muted block dark:text-gray-400">Expected Quantity</span>
-                  <span className="font-semibold text-lg dark:text-white">{selectedRecord.expectedQty}</span>
+                  <span className="text-xs text-app-muted block dark:text-gray-400">
+                    Expected Quantity
+                  </span>
+                  <span className="font-semibold text-lg dark:text-white">
+                    {selectedRecord.expectedQty}
+                  </span>
                 </div>
                 <div>
-                  <span className="text-xs text-app-muted block dark:text-gray-400">Actual Quantity</span>
+                  <span className="text-xs text-app-muted block dark:text-gray-400">
+                    Actual Quantity
+                  </span>
                   <span className="font-semibold text-lg text-blue-600 dark:text-blue-400">
                     {selectedRecord.actualQty}
                   </span>
@@ -297,7 +315,9 @@ const InventoryLogsSummaryPage = () => {
                   content: (
                     <div className="pb-4">
                       <div className="font-semibold dark:text-white">Gate In</div>
-                      <div className="text-xs text-app-muted dark:text-gray-400">{selectedRecord.entryTime}</div>
+                      <div className="text-xs text-app-muted dark:text-gray-400">
+                        {selectedRecord.entryTime}
+                      </div>
                       <div className="text-sm mt-1 dark:text-gray-300">
                         Vehicle entry recorded. Slip #G-1023 generated.
                       </div>
@@ -310,7 +330,9 @@ const InventoryLogsSummaryPage = () => {
                     <div className="pb-4">
                       <div className="font-semibold dark:text-white">Empty Weight (Tare)</div>
                       <div className="text-xs text-app-muted dark:text-gray-400">10:35 AM</div>
-                      <div className="text-sm mt-1 dark:text-gray-300">Weight: 4,500 Kg. Confirmed by station 2.</div>
+                      <div className="text-sm mt-1 dark:text-gray-300">
+                        Weight: 4,500 Kg. Confirmed by station 2.
+                      </div>
                     </div>
                   ),
                 },
@@ -318,9 +340,13 @@ const InventoryLogsSummaryPage = () => {
                   color: selectedRecord.status === 'Pending Weighment' ? 'gray' : 'blue',
                   content: (
                     <div className="pb-4">
-                      <div className="font-semibold dark:text-white">{selectedRecord.purpose} Operation</div>
+                      <div className="font-semibold dark:text-white">
+                        {selectedRecord.purpose} Operation
+                      </div>
                       <div className="text-xs text-app-muted dark:text-gray-400">In Progress</div>
-                      <div className="text-sm mt-1 dark:text-gray-300">Loading items from Warehouse A.</div>
+                      <div className="text-sm mt-1 dark:text-gray-300">
+                        Loading items from Warehouse A.
+                      </div>
                       <div
                         className="mt-2 text-xs flex items-center gap-1 text-blue-600 cursor-pointer hover:underline dark:text-blue-400"
                         onClick={() => {
@@ -370,7 +396,10 @@ const InventoryLogsSummaryPage = () => {
           <span className="text-sm font-medium text-[var(--color-app-text-primary)] dark:text-white">
             {todayLabel || 'Loading date...'}
           </span>
-          <Tag color="blue" className="mr-0 rounded-lg px-3 dark:bg-blue-900/30 dark:border-blue-800 dark:text-blue-300">
+          <Tag
+            color="blue"
+            className="mr-0 rounded-lg px-3 dark:bg-blue-900/30 dark:border-blue-800 dark:text-blue-300"
+          >
             Today
           </Tag>
         </div>
@@ -384,12 +413,13 @@ const InventoryLogsSummaryPage = () => {
           >
             <div className="mb-4 flex items-start justify-between">
               <div
-                className={`rounded-xl p-3 shadow-sm transition-transform duration-300 group-hover:scale-110 ${stat.title.includes('Total')
-                  ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400'
-                  : stat.title.includes('Pending')
-                    ? 'bg-orange-50 text-orange-600 dark:bg-orange-900/20 dark:text-orange-400'
-                    : 'bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400'
-                  }`}
+                className={`rounded-xl p-3 shadow-sm transition-transform duration-300 group-hover:scale-110 ${
+                  stat.title.includes('Total')
+                    ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400'
+                    : stat.title.includes('Pending')
+                      ? 'bg-orange-50 text-orange-600 dark:bg-orange-900/20 dark:text-orange-400'
+                      : 'bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400'
+                }`}
               >
                 {/* Clone element to override size/color if needed */}
                 {React.cloneElement(stat.icon as React.ReactElement<any>, { className: 'h-6 w-6' })}
@@ -401,8 +431,13 @@ const InventoryLogsSummaryPage = () => {
             </div>
 
             <div className="relative z-10">
-              <Text className="mb-1 block font-medium text-app-muted dark:text-gray-400">{stat.title}</Text>
-              <Title level={2} className="!m-0 !font-bold text-[var(--color-app-text-primary)] dark:text-white">
+              <Text className="mb-1 block font-medium text-app-muted dark:text-gray-400">
+                {stat.title}
+              </Text>
+              <Title
+                level={2}
+                className="!m-0 !font-bold text-[var(--color-app-text-primary)] dark:text-white"
+              >
                 {stat.value}
               </Title>
             </div>
@@ -481,7 +516,10 @@ const InventoryLogsSummaryPage = () => {
                   <div className="h-2 w-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)] animate-pulse" />
                 </div>
                 <div>
-                  <Text strong className="block text-[var(--color-app-text-primary)] dark:text-gray-200">
+                  <Text
+                    strong
+                    className="block text-[var(--color-app-text-primary)] dark:text-gray-200"
+                  >
                     Weight Mismatch
                   </Text>
                   <Text className="mb-2 block text-xs text-app-muted dark:text-gray-400">
@@ -500,10 +538,15 @@ const InventoryLogsSummaryPage = () => {
                   <CheckCircle2 className="h-4 w-4 text-blue-500" />
                 </div>
                 <div>
-                  <Text strong className="block text-[var(--color-app-text-primary)] dark:text-gray-200">
+                  <Text
+                    strong
+                    className="block text-[var(--color-app-text-primary)] dark:text-gray-200"
+                  >
                     Gate Pass Generated
                   </Text>
-                  <Text className="block text-xs text-app-muted dark:text-gray-400">V-4489 • 15 mins ago</Text>
+                  <Text className="block text-xs text-app-muted dark:text-gray-400">
+                    V-4489 • 15 mins ago
+                  </Text>
                   <Text className="mt-1 block text-sm text-[var(--color-app-text-primary)] dark:text-gray-300">
                     Pass sent to supervisor
                   </Text>
@@ -527,7 +570,9 @@ const InventoryLogsSummaryPage = () => {
               >
                 Recent Vehicle History
               </Title>
-              <p className="text-theme-xs text-app-muted dark:text-gray-400">Latest vehicle entries and operations</p>
+              <p className="text-theme-xs text-app-muted dark:text-gray-400">
+                Latest vehicle entries and operations
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-4">

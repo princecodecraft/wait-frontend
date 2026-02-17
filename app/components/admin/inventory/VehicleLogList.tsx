@@ -136,13 +136,17 @@ const VehicleLogList = () => {
         title: 'Vehicle Number',
         dataIndex: 'vehNo',
         key: 'vehNo',
-        render: (text: string) => <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>,
+        render: (text: string) => (
+          <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>
+        ),
       },
       {
         title: 'Driver',
         dataIndex: 'driver',
         key: 'driver',
-        render: (text: string) => <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>,
+        render: (text: string) => (
+          <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>
+        ),
       },
       {
         title: 'Type',
@@ -191,7 +195,9 @@ const VehicleLogList = () => {
         title: 'Entry Time',
         dataIndex: 'entryTime',
         key: 'entryTime',
-        render: (text: string) => <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>,
+        render: (text: string) => (
+          <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>
+        ),
       },
       {
         title: 'Actions',
@@ -228,7 +234,9 @@ const VehicleLogList = () => {
         <div className="flex w-full flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-md">
             <Input
-              prefix={<Search className="mr-2 h-4 w-4 text-[var(--color-app-text-subtle)] dark:text-gray-400" />}
+              prefix={
+                <Search className="mr-2 h-4 w-4 text-[var(--color-app-text-subtle)] dark:text-gray-400" />
+              }
               placeholder="Search by Visit ID or Vehicle No..."
               className="h-11 rounded-xl border-app-default shadow-theme-xs dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
               value={searchText}
@@ -293,7 +301,10 @@ const VehicleLogList = () => {
               size="middle"
               locale={{
                 emptyText: (
-                  <div className="py-10 text-center text-sm text-app-muted dark:text-gray-400" role="status">
+                  <div
+                    className="py-10 text-center text-sm text-app-muted dark:text-gray-400"
+                    role="status"
+                  >
                     No vehicle logs found.
                   </div>
                 ),

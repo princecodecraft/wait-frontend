@@ -81,8 +81,9 @@ const AppSidebar: React.FC = () => {
       id="app-sidebar"
       role="navigation"
       aria-label="Admin Sidebar"
-      className={`fixed top-0 left-0 dark:bg-gray-900 z-50 mt-16 flex h-screen flex-col border-r border-app-default dark:border-gray-800 bg-app-surface text-app-muted shadow-theme-sm transition-all duration-300 ease-out lg:mt-0 ${isSidebarExpanded ? 'w-[260px]' : 'w-[80px]'
-        } ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
+      className={`fixed top-0 left-0 dark:bg-gray-900 z-50 mt-16 flex h-screen flex-col border-r border-app-default dark:border-gray-800 bg-app-surface text-app-muted shadow-theme-sm transition-all duration-300 ease-out lg:mt-0 ${
+        isSidebarExpanded ? 'w-[260px]' : 'w-[80px]'
+      } ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
       onMouseEnter={() => {
         if (!isExpanded && !isMobileOpen) setIsHovered(true);
       }}

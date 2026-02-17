@@ -572,7 +572,9 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   {/* Max Storage */}
                   <div className="bg-app-elevated p-4 rounded-lg border border-app-default dark:bg-gray-800 dark:border-gray-700">
-                    <h4 className="font-medium text-app-muted mb-3 text-sm dark:text-gray-400">Max Storage Capacity</h4>
+                    <h4 className="font-medium text-app-muted mb-3 text-sm dark:text-gray-400">
+                      Max Storage Capacity
+                    </h4>
                     <div className="grid grid-cols-1 gap-4">
                       <TextInput
                         name="maximumCapacity"

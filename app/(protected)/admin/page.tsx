@@ -142,17 +142,29 @@ const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
         <div className="mt-auto grid grid-cols-2 items-stretch gap-3 text-sm">
           <div className="flex min-h-[120px] h-full flex-col items-center justify-center rounded-lg border border-app-default bg-app-surface px-3 py-2 text-center dark:bg-gray-800 dark:border-gray-600">
             <div className="mb-2 flex items-center justify-center gap-1">
-              <span className="text-theme-xs leading-none text-app-muted dark:text-gray-400">↓</span>
-              <span className="text-theme-xs font-semibold text-app-muted dark:text-gray-400">Entry</span>
+              <span className="text-theme-xs leading-none text-app-muted dark:text-gray-400">
+                ↓
+              </span>
+              <span className="text-theme-xs font-semibold text-app-muted dark:text-gray-400">
+                Entry
+              </span>
             </div>
-            <span className="text-xl font-bold text-[var(--color-app-text-primary)] dark:text-white">2</span>
+            <span className="text-xl font-bold text-[var(--color-app-text-primary)] dark:text-white">
+              2
+            </span>
           </div>
           <div className="flex min-h-[120px] h-full flex-col items-center justify-center rounded-lg border border-app-default bg-app-surface px-3 py-2 text-center dark:bg-gray-800 dark:border-gray-600">
             <div className="mb-2 flex items-center justify-center gap-1">
-              <span className="text-theme-xs leading-none text-app-muted dark:text-gray-400">↑</span>
-              <span className="text-theme-xs font-semibold text-app-muted dark:text-gray-400">Exit</span>
+              <span className="text-theme-xs leading-none text-app-muted dark:text-gray-400">
+                ↑
+              </span>
+              <span className="text-theme-xs font-semibold text-app-muted dark:text-gray-400">
+                Exit
+              </span>
             </div>
-            <span className="text-xl font-bold text-[var(--color-app-text-primary)] dark:text-white">1</span>
+            <span className="text-xl font-bold text-[var(--color-app-text-primary)] dark:text-white">
+              1
+            </span>
           </div>
         </div>
       </div>
@@ -188,7 +200,9 @@ const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
         <div className="mt-auto grid grid-cols-2 items-stretch gap-3">
           <div className="flex min-h-[120px] items-center justify-center rounded-lg border border-app-default bg-app-surface p-3 text-center dark:bg-gray-800 dark:border-gray-600">
             <div className="flex flex-col items-center justify-center">
-              <h6 className="text-theme-xs font-semibold text-app-muted dark:text-gray-400">Average Entry/Exit</h6>
+              <h6 className="text-theme-xs font-semibold text-app-muted dark:text-gray-400">
+                Average Entry/Exit
+              </h6>
               <span className="text-lg font-bold text-[var(--color-app-text-primary)] dark:text-white">
                 2.5 Hrs
               </span>
@@ -200,13 +214,17 @@ const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
             </h6>
             <div className="flex items-center justify-center gap-8">
               <div className="flex flex-col items-center">
-                <span className="mb-1 text-theme-xs font-semibold text-app-muted dark:text-gray-400">Loading</span>
+                <span className="mb-1 text-theme-xs font-semibold text-app-muted dark:text-gray-400">
+                  Loading
+                </span>
                 <span className="text-sm font-bold text-[var(--color-app-text-primary)] dark:text-white">
                   1.5 Hrs
                 </span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="mb-1 text-theme-xs font-semibold text-app-muted dark:text-gray-400">Unloading</span>
+                <span className="mb-1 text-theme-xs font-semibold text-app-muted dark:text-gray-400">
+                  Unloading
+                </span>
                 <span className="text-sm font-bold text-[var(--color-app-text-primary)] dark:text-white">
                   2 Hrs
                 </span>
@@ -382,7 +400,9 @@ export default function AdminPage() {
               <WarningOutlined className="mr-2 text-base text-app-danger" />
               <span className="font-semibold">Warning 1 -</span>{' '}
               <span>(Fire alert) - Camera 1 has observed fire in the premises.</span>{' '}
-              <span className="text-app-danger dark:text-red-400">Immediate attention required!</span>
+              <span className="text-app-danger dark:text-red-400">
+                Immediate attention required!
+              </span>
             </p>
             <button
               type="button"
@@ -402,7 +422,9 @@ export default function AdminPage() {
               <h2 className="text-xl font-semibold tracking-tight sm:text-2xl dark:text-white">
                 Warehouse Capacity
               </h2>
-              <p className="text-theme-xs text-app-muted dark:text-gray-400">Planned vs current capacity snapshot</p>
+              <p className="text-theme-xs text-app-muted dark:text-gray-400">
+                Planned vs current capacity snapshot
+              </p>
             </div>
 
             <div className="rounded-xl border border-app-default bg-app-elevated px-4 py-2.5 text-center dark:bg-gray-900 dark:border-gray-700">
@@ -450,7 +472,9 @@ export default function AdminPage() {
 
           <div className="flex flex-col rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5 dark:bg-gray-800 dark:border-gray-800">
             <div className="mb-4 space-y-1">
-              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl dark:text-white">ICT Devices</h2>
+              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl dark:text-white">
+                ICT Devices
+              </h2>
               <p className="text-theme-xs text-app-muted dark:text-gray-400">
                 Total connected devices vs currently working devices
               </p>
@@ -488,7 +512,9 @@ export default function AdminPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-theme-xs font-medium text-app-muted dark:text-gray-400">Priority</span>
+              <span className="text-theme-xs font-medium text-app-muted dark:text-gray-400">
+                Priority
+              </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">
                 <span className="h-2 w-2 rounded-full bg-error-100" />
                 High
@@ -556,8 +582,12 @@ export default function AdminPage() {
                         <LinkOutlined className="text-base" />
                       </button>
                     </div>
-                    <div className="text-sm text-app-muted dark:text-gray-400">{alert.dateTime}</div>
-                    <div className="text-sm text-app-muted dark:text-gray-400">{alert.accountablePerson}</div>
+                    <div className="text-sm text-app-muted dark:text-gray-400">
+                      {alert.dateTime}
+                    </div>
+                    <div className="text-sm text-app-muted dark:text-gray-400">
+                      {alert.accountablePerson}
+                    </div>
                     <div className="text-sm text-app-muted dark:text-gray-400">{alert.action}</div>
                   </div>
                 ))}

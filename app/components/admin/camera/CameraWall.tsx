@@ -159,9 +159,10 @@ export default function CameraWall({
                     onClick={() => setGridView(size as 2 | 3 | 4 | 5)}
                     className={`
                       px-4 py-2 text-[10px] font-black tracking-widest transition-all duration-300
-                      ${gridView === size
-                        ? 'bg-white text-app-primary shadow-sm border border-app-default dark:bg-gray-600 dark:text-white dark:border-gray-500'
-                        : 'text-app-muted hover:text-app-primary dark:text-gray-400 dark:hover:text-white'
+                      ${
+                        gridView === size
+                          ? 'bg-white text-app-primary shadow-sm border border-app-default dark:bg-gray-600 dark:text-white dark:border-gray-500'
+                          : 'text-app-muted hover:text-app-primary dark:text-gray-400 dark:hover:text-white'
                       }
                     `}
                   >
@@ -190,7 +191,7 @@ export default function CameraWall({
               <Formik
                 initialValues={{ warehouse: selectedWarehouseId }}
                 enableReinitialize
-                onSubmit={() => { }}
+                onSubmit={() => {}}
               >
                 {({ setFieldValue }) => (
                   <Form>

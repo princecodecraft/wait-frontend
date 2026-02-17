@@ -40,8 +40,9 @@ const FilterBox = ({
           </div>
         </div>
         <span
-          className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border border-app-default bg-app-elevated text-app-muted transition-transform duration-300 ${isFilterOpen ? 'rotate-180' : 'rotate-0'
-            } dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400`}
+          className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border border-app-default bg-app-elevated text-app-muted transition-transform duration-300 ${
+            isFilterOpen ? 'rotate-180' : 'rotate-0'
+          } dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400`}
         >
           <ChevronDown size={16} aria-hidden="true" />
         </span>
@@ -50,8 +51,9 @@ const FilterBox = ({
       <div
         id={panelId}
         role="region"
-        className={`grid border-t border-app-default transition-all duration-300 ease-out ${isFilterOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-          } dark:border-gray-700`}
+        className={`grid border-t border-app-default transition-all duration-300 ease-out ${
+          isFilterOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+        } dark:border-gray-700`}
       >
         <div className="overflow-hidden">
           <div className="max-h-[70vh] overflow-y-auto p-4 sm:p-5">{children}</div>

@@ -29,7 +29,13 @@ const SidebarNavItemRow: React.FC<{
       >
         {icon}
       </span>
-      {isSidebarExpanded && <span className={`truncate ${isHighlighted ? 'dark:text-app-primary' : 'dark:text-gray-300'}`}>{children ?? title}</span>}
+      {isSidebarExpanded && (
+        <span
+          className={`truncate ${isHighlighted ? 'dark:text-app-primary' : 'dark:text-gray-300'}`}
+        >
+          {children ?? title}
+        </span>
+      )}
       {isSidebarExpanded && trailing}
       {!isSidebarExpanded && <span className="sr-only">{title}</span>}
     </>
@@ -45,10 +51,11 @@ const SidebarNavItemComponent: React.FC<SidebarNavItemProps> = ({
   onToggleSubmenu,
   children,
 }) => {
-  const rowClass = `relative flex h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-theme-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)]/20 ${isActive
-    ? 'bg-app-elevated text-app-primary shadow-theme-xs dark:bg-white/5 dark:text-app-primary'
-    : 'text-app-muted hover:bg-app-elevated dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200'
-    }`;
+  const rowClass = `relative flex h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-theme-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)]/20 ${
+    isActive
+      ? 'bg-app-elevated text-app-primary shadow-theme-xs dark:bg-white/5 dark:text-app-primary'
+      : 'text-app-muted hover:bg-app-elevated dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200'
+  }`;
 
   const label = item.name;
   const submenuId = `sidebar-submenu-${item.id}`;
@@ -90,10 +97,11 @@ const SidebarNavItemComponent: React.FC<SidebarNavItemProps> = ({
         </button>
         <div
           id={submenuId}
-          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${isSidebarExpanded && isOpen
-            ? 'grid-rows-[1fr] opacity-100'
-            : 'grid-rows-[0fr] opacity-0'
-            }`}
+          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+            isSidebarExpanded && isOpen
+              ? 'grid-rows-[1fr] opacity-100'
+              : 'grid-rows-[0fr] opacity-0'
+          }`}
         >
           <div className="min-h-0 overflow-hidden">{children}</div>
         </div>
