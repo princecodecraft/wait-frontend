@@ -569,7 +569,9 @@ export default function AdminPage() {
         <div className="relative">
           {camerasLoading && (
             <div className="absolute inset-x-0 top-0 z-10 flex h-full items-center justify-center bg-app-surface/50 backdrop-blur-[1px]">
-              <Spin size="large" tip="Loading camera feeds..." />
+              <Spin size="large" tip="Loading camera feeds...">
+                <div />
+              </Spin>
             </div>
           )}
           <CameraWall
