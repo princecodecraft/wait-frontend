@@ -31,7 +31,7 @@ export interface CreateCameraDevicePayload {
   configStreaming?: { [key: string]: any } | null;
 }
 
-export interface UpdateCameraDevicePayload extends Partial<CreateCameraDevicePayload> {}
+export interface UpdateCameraDevicePayload extends Partial<CreateCameraDevicePayload> { }
 export type CameraStreamResponse = {
   success: boolean;
   cameraId: number;
@@ -100,17 +100,7 @@ export class CameraDeviceService {
     return response.data?.data as CameraDevice;
   }
 
-  // static async create(
-  //   data: CreateCameraDevicePayload,
-  //   signal?: AbortSignal,
-  // ): Promise<CameraDevice> {
-  //   const response: AxiosResponse<ApiResponse<CameraDevice>> = await axiosClient.post(
-  //     API_ENDPOINTS.CAMERAS,
-  //     data,
-  //     { signal },
-  //   );
-  //   return response.data?.data as CameraDevice;
-  // }
+
   static async create(
     data: CreateCameraDevicePayload | CreateCameraDevicePayload[],
     signal?: AbortSignal,

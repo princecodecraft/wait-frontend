@@ -8,10 +8,6 @@ import TextInput from '@/components/common/form/TextInput';
 import { NvrService } from '@/services/nvr/nvr.service';
 import { StreamingService } from '@/services/streaming/streaming.service';
 import { CameraDeviceService } from '@/services/cameras/camera.service';
-import {
-  DeviceLocation,
-  DeviceLocationService,
-} from '@/services/deviceLocation/deviceLocation.service';
 import { useRouter } from 'next/navigation';
 import NvrCameraCard from './NvrCameraCard';
 import { Warehouse } from '@/services/warehouse/warehouse.service';
@@ -23,9 +19,7 @@ import {
   Filter,
   Cpu,
   CheckCircle2,
-  RotateCcw,
   ArrowLeft,
-  ShieldCheck,
   Zap,
 } from 'lucide-react';
 
@@ -61,24 +55,8 @@ export default function NvrConnectModal({
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [channelFilter, setChannelFilter] = useState<string | 'all'>('all');
   const [search, setSearch] = useState('');
-  const [deviceLocations, setDeviceLocations] = useState<DeviceLocation[]>([]);
 
   const remaining = MAX_CAMERAS - existingCameraCount;
-
-  useEffect(() => {
-    if (!open || !warehouseId) return;
-
-    const fetchLocations = async () => {
-      try {
-        const locations = await DeviceLocationService.fetchByWarehouseId(warehouseId);
-        setDeviceLocations(locations);
-      } catch (error) {
-        console.error('Failed to fetch locations:', error);
-      }
-    };
-
-    fetchLocations();
-  }, [open, warehouseId]);
 
   const formik = useFormik({
     initialValues: {
@@ -166,8 +144,6 @@ export default function NvrConnectModal({
             stream: streamMap[c.token]?.stream || null,
             hls_url: streamMap[c.token]?.hls_url || null,
           },
-          cameraMappingId: values.meta[c.token]?.cameraMappingId,
-          location: values.meta[c.token]?.location,
           description: values.meta[c.token]?.description,
           manufacturer: c.manufacturer,
           model: c.model,
@@ -248,14 +224,12 @@ export default function NvrConnectModal({
         <Form className="space-y-8">
           <div className="grid grid-cols-2 gap-4">
             <div
-              className={`h-1.5 rounded-full transition-all duration-500 ${
-                step >= 1 ? 'bg-app-primary' : 'bg-app-default'
-              }`}
+              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 1 ? 'bg-app-primary' : 'bg-app-default'
+                }`}
             />
             <div
-              className={`h-1.5 rounded-full transition-all duration-500 ${
-                step >= 2 ? 'bg-app-primary' : 'bg-app-default'
-              }`}
+              className={`h-1.5 rounded-full transition-all duration-500 ${step >= 2 ? 'bg-app-primary' : 'bg-app-default'
+                }`}
             />
           </div>
 
@@ -402,7 +376,6 @@ export default function NvrConnectModal({
                     key={cam.token}
                     camera={cam}
                     selected={!!selected[cam.token]}
-                    locations={deviceLocations}
                     disabled={
                       !selected[cam.token] &&
                       Object.values(selected).filter(Boolean).length >= remaining

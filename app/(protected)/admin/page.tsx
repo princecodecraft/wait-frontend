@@ -1,9 +1,9 @@
 'use client';
 
-import { WarningOutlined, CloseOutlined, LinkOutlined } from '@ant-design/icons';
+import { WarningOutlined, CloseOutlined, LinkOutlined, PlayCircleOutlined } from '@ant-design/icons';
 import { Formik, Form } from 'formik';
 import SelectInput from '@/components/common/form/SelectInput';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import {
   Chart,
   BarController,
@@ -13,8 +13,12 @@ import {
   Legend,
   Tooltip,
 } from 'chart.js';
-import { DatePicker } from 'antd';
+import { DatePicker, Spin } from 'antd';
 import CameraWall from '@/components/admin/camera/CameraWall';
+import { WarehouseService, Warehouse } from '@/services/warehouse/warehouse.service';
+import { CameraDeviceService } from '@/services/cameras/camera.service';
+import { handleApiError } from '@/lib/http/handleApiError';
+import { toasts } from '@/hooks/useToast';
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Legend, Tooltip);
 
@@ -22,7 +26,7 @@ interface CameraData {
   id: number;
   warehouse: string;
   camera: string;
-  thumbnail: string;
+  thumbnail?: string;
   videoURL?: string;
 }
 
@@ -75,32 +79,7 @@ const alertRows: AlertItem[] = [
   },
 ];
 
-const cameraData: CameraData[] = [
-  {
-    id: 1,
-    warehouse: 'Warehouse1',
-    camera: 'Cam 1',
-    thumbnail:
-      'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
-    videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam1&mp4=flac',
-  },
-  {
-    id: 2,
-    warehouse: 'Warehouse2',
-    camera: 'Cam 2',
-    thumbnail:
-      'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
-    videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam2&mp4=flac',
-  },
-  {
-    id: 3,
-    warehouse: 'Warehouse3',
-    camera: 'Cam 3',
-    thumbnail:
-      'https://i.ytimg.com/an_webp/cNPrGBh7CI8/mqdefault_6s.webp?du=3000&sqp=CNieucYG&rs=AOn4CLB1rvSAzOSRHU-amU0EG8zWqPqX3A',
-    videoURL: 'https://stream.indicsoft.com/api/stream.m3u8?src=cam3&mp4=flac',
-  },
-];
+
 
 const operationRanges = ['Today', 'Last one week', 'Last one month'];
 
@@ -241,6 +220,66 @@ export default function AdminPage() {
   const chartRef = useRef<HTMLCanvasElement>(null);
   const chartInstanceRef = useRef<Chart<'bar'> | null>(null);
 
+  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
+  const [cameras, setCameras] = useState<CameraData[]>([]);
+  const [selectedWarehouseId, setSelectedWarehouseId] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [camerasLoading, setCamerasLoading] = useState(false);
+
+  const fetchWarehouses = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await WarehouseService.fetchList({ limit: 100 });
+      const data = res.data || [];
+      setWarehouses(data);
+      // Default to "All Warehouses" (0)
+      setSelectedWarehouseId(0);
+    } catch (e) {
+      handleApiError(e, toasts);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const fetchDevices = useCallback(async (warehouseId: number | null) => {
+    setCamerasLoading(true);
+    try {
+      let devices: any[] = [];
+      let sourceName = 'System';
+
+      if (warehouseId && warehouseId !== 0) {
+        const res = await WarehouseService.fetchWarehouseDevices(warehouseId);
+        devices = res?.devices || [];
+        sourceName = res?.warehouseName || 'Warehouse';
+      } else {
+        const res = await CameraDeviceService.fetchList({ limit: 100 });
+        devices = res.data || [];
+        sourceName = 'All Warehouses';
+      }
+
+      const mapped = devices.map((d: any) => ({
+        id: d.id,
+        warehouse: d.warehouse?.warehouseName || sourceName,
+        camera: d.deviceName,
+        videoURL: d.configStreaming?.hls_url || '',
+      }));
+      setCameras(mapped);
+    } catch (e) {
+      handleApiError(e, toasts);
+      setCameras([]);
+    } finally {
+      setCamerasLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchWarehouses();
+  }, [fetchWarehouses]);
+
+  useEffect(() => {
+    fetchDevices(selectedWarehouseId);
+  }, [selectedWarehouseId, fetchDevices]);
+
   useEffect(() => {
     const ctx = chartRef.current?.getContext('2d');
     if (!ctx) return;
@@ -319,28 +358,17 @@ export default function AdminPage() {
       <section className="rounded-2xl border border-app-default bg-app-surface px-4 py-4 shadow-theme-xs sm:px-5 sm:py-5">
         <div className="space-y-4 sm:space-y-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-0.5">
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                Video.js HLS Test
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-[var(--color-app-primary)] mb-1">
+                <PlayCircleOutlined className="text-xl" />
+                <span className="text-[10px] font-black uppercase tracking-[0.2em]">Live Monitoring</span>
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-4xl text-[var(--color-app-text-primary)]">
+                Surveillance Command Center
               </h1>
-              <p className="text-theme-xs text-app-muted">Overview by selected warehouse</p>
+              <p className="text-sm font-medium text-app-muted">Real-time intelligence and visual monitoring</p>
             </div>
-            <div className="w-full sm:w-36">
-              <Formik initialValues={{ warehouse: 1 }} onSubmit={() => {}}>
-                <Form>
-                  <SelectInput
-                    name="warehouse"
-                    label=""
-                    options={[
-                      { label: '1', value: 1 },
-                      { label: '2', value: 2 },
-                      { label: '3', value: 3 },
-                      { label: '4', value: 4 },
-                    ]}
-                  />
-                </Form>
-              </Formik>
-            </div>
+
           </div>
 
           <div className="flex flex-col gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 sm:flex-row sm:justify-between items-center">
@@ -532,7 +560,19 @@ export default function AdminPage() {
           </div>
         </div>
 
-        <CameraWall cameras={cameraData} />
+        <div className="relative">
+          {camerasLoading && (
+            <div className="absolute inset-x-0 top-0 z-10 flex h-full items-center justify-center bg-app-surface/50 backdrop-blur-[1px]">
+              <Spin size="large" tip="Loading camera feeds..." />
+            </div>
+          )}
+          <CameraWall
+            cameras={cameras}
+            warehouses={warehouses}
+            selectedWarehouseId={selectedWarehouseId}
+            onWarehouseChange={(id) => setSelectedWarehouseId(id)}
+          />
+        </div>
       </div>
     </div>
   );

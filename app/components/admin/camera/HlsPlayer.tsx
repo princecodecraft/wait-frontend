@@ -62,8 +62,22 @@ export default function HlsPlayer({ src, onLive, onError }: Props) {
 
     if (Hls.isSupported()) {
       const hls = new Hls({
+        // Performance optimizations
+        maxBufferLength: 10, // Limit buffer to 10 seconds
+        maxMaxBufferLength: 20,
+        enableWorker: true, // Offload to worker thread if possible
         lowLatencyMode: true,
+        backBufferLength: 10,
         liveSyncDurationCount: 3,
+        startLevel: -1, // Auto start level
+        capLevelToPlayerSize: true, // Limit quality to player size
+
+        // Error Recovery & Stability
+        manifestLoadingMaxRetry: 10,
+        manifestLoadingRetryDelay: 1000,
+        fragLoadingMaxRetry: 10,
+        fragLoadingRetryDelay: 1000,
+        levelLoadingMaxRetry: 10,
       });
 
       hlsRef.current = hls;
@@ -93,28 +107,49 @@ export default function HlsPlayer({ src, onLive, onError }: Props) {
       });
 
       hls.on(Hls.Events.ERROR, (_, data) => {
-        if (!data.fatal) return;
+        if (data.fatal) {
+          switch (data.type) {
+            case Hls.ErrorTypes.NETWORK_ERROR:
+              console.warn('HLS Network Error, recovering...', data);
+              hls.startLoad();
+              break;
 
-        switch (data.type) {
-          case Hls.ErrorTypes.NETWORK_ERROR:
-            hls.startLoad();
-            break;
+            case Hls.ErrorTypes.MEDIA_ERROR:
+              console.warn('HLS Media Error, recovering...', data);
+              hls.recoverMediaError();
+              break;
 
-          case Hls.ErrorTypes.MEDIA_ERROR:
-            hls.recoverMediaError();
-            break;
+            default:
+              console.error('HLS Fatal Error', data);
+              setHealth(CameraHealth.OFFLINE);
+              onError?.();
 
-          default:
-            setHealth(CameraHealth.OFFLINE);
-            onError?.();
+              // Auto-restart logic
+              if (!restartTimerRef.current) {
+                restartTimerRef.current = setTimeout(() => {
+                  restartTimerRef.current = null;
+                  setRestartKey(k => k + 1);
+                }, 5000);
+              }
+              break;
+          }
+        } else {
+          // Non-fatal errors (like 404 on a segment), try to continue
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+            console.log('Non-fatal network error, continuing...', data);
+            setHealth(CameraHealth.BUFFERING); // Show buffering/reconnecting UI
 
-            if (!restartTimerRef.current) {
-              restartTimerRef.current = setTimeout(() => {
-                restartTimerRef.current = null;
-                setRestartKey(k => k + 1);
-              }, 3000);
+            // Check if it's a 404 (Not Found)
+            if (data.response?.code === 404) {
+              console.warn('Stream 404 Not Found, attempting full restart...');
+              if (!restartTimerRef.current) {
+                restartTimerRef.current = setTimeout(() => {
+                  restartTimerRef.current = null;
+                  setRestartKey(k => k + 1);
+                }, 3000);
+              }
             }
-            break;
+          }
         }
       });
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
@@ -129,14 +164,14 @@ export default function HlsPlayer({ src, onLive, onError }: Props) {
 
   const healthMap = {
     live: { color: 'green', label: 'LIVE' },
-    buffering: { color: 'gold', label: 'BUFFERING' },
+    buffering: { color: 'gold', label: 'RECONNECTING...' }, // Updated label
     loading: { color: 'blue', label: 'LOADING' },
     offline: { color: 'red', label: 'OFFLINE' },
     inactive: { color: 'default', label: 'INACTIVE' },
   };
 
   return (
-    <div ref={containerRef} className="relative w-full h-full bg-black rounded-lg overflow-hidden">
+    <div ref={containerRef} className="relative w-full h-full bg-black overflow-hidden">
       <video
         ref={videoRef}
         className="w-full h-full object-cover"

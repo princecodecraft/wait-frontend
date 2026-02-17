@@ -2,28 +2,24 @@
 import { Checkbox, Tag } from 'antd';
 import { Cctv, Info, Cpu } from 'lucide-react';
 import TextInput from '@/components/common/form/TextInput';
-import SelectInput from '@/components/common/form/SelectInput';
 import { NvrCamera } from '@/services/nvr/nvr.service';
-import { DeviceLocation } from '@/services/deviceLocation/deviceLocation.service';
 import { useFormikContext } from 'formik';
 
 interface Props {
   camera: NvrCamera;
   selected: boolean;
   onSelect: (checked: boolean) => void;
-  locations: DeviceLocation[];
   disabled?: boolean;
 }
 
-export default function NvrCameraCard({ camera, selected, onSelect, locations, disabled }: Props) {
+export default function NvrCameraCard({ camera, selected, onSelect, disabled }: Props) {
   const { setFieldValue } = useFormikContext<any>();
   return (
     <div
       className={`relative overflow-hidden rounded-xl border transition-all duration-200
-        ${
-          selected
-            ? 'border-app-primary bg-app-primary/5 shadow-theme-sm'
-            : 'border-app-default bg-app-surface hover:border-app-primary/40'
+        ${selected
+          ? 'border-app-primary bg-app-primary/5 shadow-theme-sm'
+          : 'border-app-default bg-app-surface hover:border-app-primary/40'
         }
         ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
       `}
@@ -81,22 +77,6 @@ export default function NvrCameraCard({ camera, selected, onSelect, locations, d
             </div>
 
             <div className="grid grid-cols-1 gap-4">
-              <SelectInput
-                name={`meta.${camera.token}.cameraMappingId`}
-                label="Installation Location"
-                required
-                placeholder="Select location"
-                options={locations.map(loc => ({
-                  label: loc.location,
-                  value: loc.id,
-                }))}
-                onChange={value => {
-                  setFieldValue(`meta.${camera.token}.cameraMappingId`, value);
-                  const selectedLoc = locations.find(l => l.id === value);
-                  setFieldValue(`meta.${camera.token}.location`, selectedLoc?.location || null);
-                }}
-              />
-
               <TextInput
                 name={`meta.${camera.token}.description`}
                 label="Device Purpose"

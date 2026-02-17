@@ -59,7 +59,7 @@ export interface CreateWarehousePayload {
   mapImages?: string[] | null;
 }
 
-export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> {}
+export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> { }
 
 export interface WarehouseQuery {
   page?: number;
@@ -120,5 +120,12 @@ export class WarehouseService {
       `${API_ENDPOINTS.WAREHOUSE}/${id}`,
     );
     return !!response.data?.success;
+  }
+
+  static async fetchWarehouseDevices(warehouseId: number | string): Promise<any> {
+    const response: AxiosResponse<ApiResponse<any>> = await axiosClient.get(
+      `${API_ENDPOINTS.WAREHOUSE}/${warehouseId}/devices`,
+    );
+    return response.data?.data?.data;
   }
 }
