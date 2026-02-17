@@ -5,7 +5,12 @@ import { Formik, Form } from 'formik';
 import SelectInput from '@/components/common/form/SelectInput';
 import HlsPlayer from '@/components/admin/camera/HlsPlayer';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
-import { VideoCameraOutlined, DatabaseOutlined, PlayCircleOutlined, SearchOutlined } from '@ant-design/icons';
+import {
+  VideoCameraOutlined,
+  DatabaseOutlined,
+  PlayCircleOutlined,
+  SearchOutlined,
+} from '@ant-design/icons';
 import { Warehouse } from '@/services/warehouse/warehouse.service';
 
 export interface CameraData {
@@ -35,16 +40,16 @@ const CameraGridItem = ({ camera, mounted, isOnline, shouldAutoPlay }: CameraGri
   const isPlaying = isLive && (shouldAutoPlay || forcePlay);
 
   return (
-    <div
-      className="group relative overflow-hidden bg-black transition-all duration-700"
-    >
-      <div className={`relative aspect-video overflow-hidden transition-all duration-500 ${isLive ? 'ring-1 ring-inset ring-white/20 group-hover:ring-[var(--color-app-primary)]/60' : ''}`}>
+    <div className="group relative overflow-hidden bg-black transition-all duration-700">
+      <div
+        className={`relative aspect-video overflow-hidden transition-all duration-500 ${isLive ? 'ring-1 ring-inset ring-white/20 group-hover:ring-[var(--color-app-primary)]/60' : ''}`}
+      >
         {mounted && isPlaying && <HlsPlayer src={camera.videoURL!} />}
 
         {mounted && !isPlaying && isLive && (
           <div
             className="absolute inset-0 flex items-center justify-center bg-black/40 cursor-pointer z-20 transition-all duration-500 opacity-80 hover:opacity-100"
-            onClick={(e) => {
+            onClick={e => {
               e.stopPropagation();
               setForcePlay(true);
             }}
@@ -77,7 +82,9 @@ const CameraGridItem = ({ camera, mounted, isOnline, shouldAutoPlay }: CameraGri
               {isLive && (
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-90"></span>
               )}
-              <span className={`relative inline-flex rounded-full h-2 w-2 ${isLive ? 'bg-red-500 shadow-[0_0_12px_rgba(239,68,68,1)]' : 'bg-white/40'}`}></span>
+              <span
+                className={`relative inline-flex rounded-full h-2 w-2 ${isLive ? 'bg-red-500 shadow-[0_0_12px_rgba(239,68,68,1)]' : 'bg-white/40'}`}
+              ></span>
             </div>
             {isLive ? 'LIVE FEED' : 'SIGNAL LOST'}
           </div>
@@ -86,7 +93,9 @@ const CameraGridItem = ({ camera, mounted, isOnline, shouldAutoPlay }: CameraGri
         {!isLive && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-950/60 text-white/40 gap-3 z-10 transition-all duration-500 group-hover:bg-gray-950/40">
             <VideoCameraOutlined className="text-5xl opacity-30 animate-pulse" />
-            <span className="text-[10px] font-black tracking-[0.4em] uppercase opacity-70">Link Terminated</span>
+            <span className="text-[10px] font-black tracking-[0.4em] uppercase opacity-70">
+              Link Terminated
+            </span>
           </div>
         )}
       </div>
@@ -94,7 +103,12 @@ const CameraGridItem = ({ camera, mounted, isOnline, shouldAutoPlay }: CameraGri
   );
 };
 
-export default function CameraWall({ cameras, warehouses, selectedWarehouseId, onWarehouseChange }: CameraWallProps) {
+export default function CameraWall({
+  cameras,
+  warehouses,
+  selectedWarehouseId,
+  onWarehouseChange,
+}: CameraWallProps) {
   const [gridView, setGridView] = useState<2 | 3 | 4 | 5>(2);
   const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -105,9 +119,10 @@ export default function CameraWall({ cameras, warehouses, selectedWarehouseId, o
     return () => cancelAnimationFrame(id);
   }, []);
 
-  const filteredCameras = cameras.filter(cam =>
-    cam.camera.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    cam.warehouse.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredCameras = cameras.filter(
+    cam =>
+      cam.camera.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      cam.warehouse.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const totalSlots = gridView * gridView;
@@ -122,13 +137,16 @@ export default function CameraWall({ cameras, warehouses, selectedWarehouseId, o
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-[var(--color-app-primary)] mb-0.5">
                 <PlayCircleOutlined className="text-xl" />
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">All Warehouse Wall</span>
+                <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">
+                  All Warehouse Wall
+                </span>
               </div>
               <h2 className="text-2xl font-black text-app-primary md:text-3xl tracking-tight leading-none uppercase">
                 Live Monitoring Wall
               </h2>
               <p className="text-xs text-app-muted font-bold tracking-widest uppercase">
-                <span className="text-app-primary">{filteredCameras.length}</span> Active Stream Nodes
+                <span className="text-app-primary">{filteredCameras.length}</span> Active Stream
+                Nodes
               </p>
             </div>
 
@@ -141,9 +159,10 @@ export default function CameraWall({ cameras, warehouses, selectedWarehouseId, o
                     onClick={() => setGridView(size as 2 | 3 | 4 | 5)}
                     className={`
                       px-4 py-2 text-[10px] font-black tracking-widest transition-all duration-300
-                      ${gridView === size
-                        ? 'bg-white text-app-primary shadow-sm border border-app-default'
-                        : 'text-app-muted hover:text-app-primary'
+                      ${
+                        gridView === size
+                          ? 'bg-white text-app-primary shadow-sm border border-app-default'
+                          : 'text-app-muted hover:text-app-primary'
                       }
                     `}
                   >
@@ -163,7 +182,7 @@ export default function CameraWall({ cameras, warehouses, selectedWarehouseId, o
                 type="text"
                 placeholder="SEARCH BY CAMERA NAME OR WAREHOUSE..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={e => setSearchQuery(e.target.value)}
                 className="w-full h-12 pl-12 pr-4 border border-app-default rounded-2xl bg-gray-50/30 text-[11px] font-black tracking-[0.1em] focus:outline-none focus:ring-4 focus:ring-app-primary/5 transition-all placeholder:text-gray-300 uppercase"
               />
             </div>
@@ -172,7 +191,7 @@ export default function CameraWall({ cameras, warehouses, selectedWarehouseId, o
               <Formik
                 initialValues={{ warehouse: selectedWarehouseId }}
                 enableReinitialize
-                onSubmit={() => { }}
+                onSubmit={() => {}}
               >
                 {({ setFieldValue }) => (
                   <Form>
@@ -184,7 +203,7 @@ export default function CameraWall({ cameras, warehouses, selectedWarehouseId, o
                         ...warehouses.map(w => ({
                           label: w.warehouseName,
                           value: w.id,
-                        }))
+                        })),
                       ]}
                       onChange={val => {
                         const id = Number(val);
@@ -240,7 +259,9 @@ export default function CameraWall({ cameras, warehouses, selectedWarehouseId, o
                 <div className="absolute -top-1 -right-1 h-3.5 w-3.5 bg-app-primary rounded-full border-2 border-white shadow-sm"></div>
               </div>
               <div className="text-center">
-                <p className="text-[9px] uppercase font-black text-app-primary tracking-[0.4em] mb-1">Node Available</p>
+                <p className="text-[9px] uppercase font-black text-app-primary tracking-[0.4em] mb-1">
+                  Node Available
+                </p>
                 <div className="h-[2px] w-10 bg-[var(--color-app-primary)]/20 mx-auto rounded-full group-hover:w-16 transition-all duration-500"></div>
               </div>
             </div>

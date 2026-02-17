@@ -1,6 +1,11 @@
 'use client';
 
-import { WarningOutlined, CloseOutlined, LinkOutlined, PlayCircleOutlined } from '@ant-design/icons';
+import {
+  WarningOutlined,
+  CloseOutlined,
+  LinkOutlined,
+  PlayCircleOutlined,
+} from '@ant-design/icons';
 import { Formik, Form } from 'formik';
 import SelectInput from '@/components/common/form/SelectInput';
 import { useEffect, useRef, useState, useCallback } from 'react';
@@ -78,8 +83,6 @@ const alertRows: AlertItem[] = [
     priority: 'low',
   },
 ];
-
-
 
 const operationRanges = ['Today', 'Last one week', 'Last one month'];
 
@@ -361,14 +364,17 @@ export default function AdminPage() {
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-[var(--color-app-primary)] mb-1">
                 <PlayCircleOutlined className="text-xl" />
-                <span className="text-[10px] font-black uppercase tracking-[0.2em]">Live Monitoring</span>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em]">
+                  Live Monitoring
+                </span>
               </div>
               <h1 className="text-2xl font-bold tracking-tight sm:text-4xl text-[var(--color-app-text-primary)]">
                 Surveillance Command Center
               </h1>
-              <p className="text-sm font-medium text-app-muted">Real-time intelligence and visual monitoring</p>
+              <p className="text-sm font-medium text-app-muted">
+                Real-time intelligence and visual monitoring
+              </p>
             </div>
-
           </div>
 
           <div className="flex flex-col gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 sm:flex-row sm:justify-between items-center">
@@ -570,7 +576,7 @@ export default function AdminPage() {
             cameras={cameras}
             warehouses={warehouses}
             selectedWarehouseId={selectedWarehouseId}
-            onWarehouseChange={(id) => setSelectedWarehouseId(id)}
+            onWarehouseChange={id => setSelectedWarehouseId(id)}
           />
         </div>
       </div>
