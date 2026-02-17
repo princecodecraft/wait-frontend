@@ -41,11 +41,15 @@ const AppHeader: React.FC = () => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-10 flex w-full border-b border-app-default bg-[var(--color-app-surface-default)]/95 backdrop-blur supports-[backdrop-filter]:bg-[var(--color-app-surface-default)]/85">
+    <header className="sticky top-0 z-10 flex w-full 
+border-b border-app-default 
+bg-[var(--color-app-surface-default)]/95 
+dark:bg-gray-900 dark:border-gray-700
+backdrop-blur supports-[backdrop-filter]:bg-[var(--color-app-surface-default)]/85">
       <div className="flex flex-col items-center justify-between grow lg:flex-row lg:px-6">
         <div className="flex items-center justify-between w-full gap-2 border-b border-app-default px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4">
           <button
-            className="z-99999 h-10 w-10 items-center justify-center rounded-xl border border-app-default text-app-muted transition-colors hover:bg-app-elevated lg:flex lg:h-11 lg:w-11"
+            className="z-99999 h-10 w-10 items-center justify-center rounded-xl border border-app-default text-app-muted transition-colors hover:bg-app-elevated lg:flex lg:h-11 lg:w-11 dark:text-gray-400 dark:border-gray-700 dark:hover:bg-gray-800 dark:hover:text-white"
             onClick={handleToggle}
             aria-label="Toggle Sidebar"
             aria-controls="app-sidebar"
@@ -104,7 +108,7 @@ const AppHeader: React.FC = () => {
 
           <button
             onClick={toggleApplicationMenu}
-            className="z-99999 flex h-10 w-10 items-center justify-center rounded-xl text-app-muted transition-colors hover:bg-app-elevated lg:hidden"
+            className="z-99999 flex h-10 w-10 items-center justify-center rounded-xl text-app-muted transition-colors hover:bg-app-elevated lg:hidden dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
           >
             <svg
               width="24"
@@ -127,7 +131,7 @@ const AppHeader: React.FC = () => {
               <div className="relative">
                 <span className="absolute -translate-y-1/2 left-4 top-1/2 pointer-events-none">
                   <svg
-                    className="fill-[var(--color-app-text-subtle)]"
+                    className="fill-[var(--color-app-text-subtle)] dark:fill-gray-400"
                     width="20"
                     height="20"
                     viewBox="0 0 20 20"
@@ -146,10 +150,10 @@ const AppHeader: React.FC = () => {
                   ref={inputRef}
                   type="text"
                   placeholder="Search or type command..."
-                  className="h-11 w-full rounded-xl border border-app-default bg-[var(--color-app-surface-default)] py-2.5 pl-12 pr-14 text-sm text-[var(--color-app-text-primary)] shadow-theme-xs placeholder:text-[var(--color-app-text-subtle)] focus:border-[var(--color-app-primary)] focus:outline-hidden focus:ring-3 focus:ring-[var(--color-app-primary)]/15 xl:w-[430px]"
+                  className="h-11 w-full rounded-xl border border-app-default bg-[var(--color-app-surface-default)] py-2.5 pl-12 pr-14 text-sm text-[var(--color-app-text-primary)] shadow-theme-xs placeholder:text-[var(--color-app-text-subtle)] focus:border-[var(--color-app-primary)] focus:outline-hidden focus:ring-3 focus:ring-[var(--color-app-primary)]/15 xl:w-[430px] dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
                 />
 
-                <button className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-app-default bg-app-elevated px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-app-muted">
+                <button className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-app-default bg-app-elevated px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">
                   <span> ⌘ </span>
                   <span> K </span>
                 </button>
@@ -158,9 +162,8 @@ const AppHeader: React.FC = () => {
           </div>
         </div>
         <div
-          className={`${
-            isApplicationMenuOpen ? 'flex' : 'hidden'
-          } items-center justify-between w-full gap-4 px-5 py-4 shadow-theme-xs lg:flex lg:justify-end lg:px-0 lg:shadow-none`}
+          className={`${isApplicationMenuOpen ? 'flex' : 'hidden'
+            } items-center justify-between w-full gap-4 px-5 py-4 shadow-theme-xs lg:flex lg:justify-end lg:px-0 lg:shadow-none`}
         >
           <div className="flex items-center gap-2 2xsm:gap-3">
             {/* <!-- Dark Mode Toggler --> */}

@@ -67,7 +67,7 @@ const RowActionsMenu = ({ entityLabel, onView, onEdit, onDelete }: RowActionsMen
       <Button
         icon={<EllipsisOutlined />}
         aria-label={`Actions for ${entityLabel}`}
-        className="!h-8 !w-8 !rounded-lg !border-app-default !bg-app-surface !p-0 !text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)]"
+        className="!h-8 !w-8 !rounded-lg !border-app-default !bg-app-surface !p-0 !text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)] dark:!bg-gray-800 dark:!border-gray-700 dark:!text-gray-400 dark:hover:!text-white dark:hover:!border-gray-600"
       />
     </Dropdown>
   );

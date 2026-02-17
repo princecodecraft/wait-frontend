@@ -46,12 +46,12 @@ const RichTextInput = ({
     <FormFieldWrapper label={label} error={meta.error} touched={meta.touched} required={required}>
       <div
         className="
-          overflow-hidden rounded-xl border border-app-default bg-app-surface
-          [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-app-default [&_.ql-toolbar]:p-1
+          overflow-hidden rounded-xl border border-app-default bg-app-surface dark:bg-gray-900 dark:border-gray-700
+          [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-app-default [&_.ql-toolbar]:p-1 dark:[&_.ql-toolbar]:border-gray-700
           [&_.ql-toolbar_button]:p-1 [&_.ql-toolbar_button]:mx-0.5
-          [&_.ql-toolbar_svg]:h-4 [&_.ql-toolbar_svg]:w-4 [&_.ql-toolbar_svg]:stroke-[var(--color-app-text-muted)]
+          [&_.ql-toolbar_svg]:h-4 [&_.ql-toolbar_svg]:w-4 [&_.ql-toolbar_svg]:stroke-[var(--color-app-text-muted)] dark:[&_.ql-toolbar_svg]:stroke-gray-400
           [&_.ql-container]:border-0
-          [&_.ql-editor]:min-h-[120px] [&_.ql-editor]:p-3 [&_.ql-editor]:text-sm [&_.ql-editor]:text-[var(--color-app-text-primary)]
+          [&_.ql-editor]:min-h-[120px] [&_.ql-editor]:p-3 [&_.ql-editor]:text-sm [&_.ql-editor]:text-[var(--color-app-text-primary)] dark:[&_.ql-editor]:text-gray-300
         "
       >
         <ReactQuill

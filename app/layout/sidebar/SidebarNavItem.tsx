@@ -25,11 +25,11 @@ const SidebarNavItemRow: React.FC<{
   return (
     <>
       <span
-        className={`shrink-0 text-current transition-colors [&>svg]:h-[18px] [&>svg]:w-[18px] ${isHighlighted ? 'text-app-primary' : 'text-app-muted'}`}
+        className={`shrink-0 transition-colors [&>svg]:h-[18px] [&>svg]:w-[18px] ${isHighlighted ? 'text-app-primary dark:text-app-primary' : 'text-app-muted dark:text-gray-400'}`}
       >
         {icon}
       </span>
-      {isSidebarExpanded && <span className="truncate">{children ?? title}</span>}
+      {isSidebarExpanded && <span className={`truncate ${isHighlighted ? 'dark:text-app-primary' : 'dark:text-gray-300'}`}>{children ?? title}</span>}
       {isSidebarExpanded && trailing}
       {!isSidebarExpanded && <span className="sr-only">{title}</span>}
     </>
@@ -45,11 +45,10 @@ const SidebarNavItemComponent: React.FC<SidebarNavItemProps> = ({
   onToggleSubmenu,
   children,
 }) => {
-  const rowClass = `relative flex h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-theme-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)]/20 ${
-    isActive
-      ? 'bg-app-elevated text-app-primary shadow-theme-xs'
-      : 'text-app-muted hover:bg-app-elevated'
-  }`;
+  const rowClass = `relative flex h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-theme-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)]/20 ${isActive
+    ? 'bg-app-elevated text-app-primary shadow-theme-xs dark:bg-white/5 dark:text-app-primary'
+    : 'text-app-muted hover:bg-app-elevated dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200'
+    }`;
 
   const label = item.name;
   const submenuId = `sidebar-submenu-${item.id}`;
@@ -84,18 +83,17 @@ const SidebarNavItemComponent: React.FC<SidebarNavItemProps> = ({
             icon={item.icon}
             trailing={
               <ChevronDownIcon
-                className={`ml-auto h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180 text-app-primary' : 'text-app-muted'}`}
+                className={`ml-auto h-4 w-4 dark:text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-app-primary' : 'text-app-muted'}`}
               />
             }
           />
         </button>
         <div
           id={submenuId}
-          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-            isSidebarExpanded && isOpen
-              ? 'grid-rows-[1fr] opacity-100'
-              : 'grid-rows-[0fr] opacity-0'
-          }`}
+          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${isSidebarExpanded && isOpen
+            ? 'grid-rows-[1fr] opacity-100'
+            : 'grid-rows-[0fr] opacity-0'
+            }`}
         >
           <div className="min-h-0 overflow-hidden">{children}</div>
         </div>

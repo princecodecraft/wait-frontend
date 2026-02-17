@@ -194,7 +194,7 @@ const VehicleList = () => {
         dataIndex: 'truckNumber',
         key: 'truckNumber',
         render: (text: string) => (
-          <span className="font-semibold text-[var(--color-app-text-primary)]">{text || '-'}</span>
+          <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white">{text || '-'}</span>
         ),
       },
       {
@@ -203,7 +203,7 @@ const VehicleList = () => {
         key: 'brand',
         render: (value: any) => {
           const name = typeof value === 'object' ? value?.name : value;
-          return <span className="text-app-muted">{name || '-'}</span>;
+          return <span className="text-app-muted dark:text-gray-400">{name || '-'}</span>;
         },
       },
       {
@@ -212,14 +212,14 @@ const VehicleList = () => {
         key: 'model',
         render: (value: any) => {
           const name = typeof value === 'object' ? value?.name : value;
-          return <span className="text-app-muted">{name || '-'}</span>;
+          return <span className="text-app-muted dark:text-gray-400">{name || '-'}</span>;
         },
       },
       {
         title: 'Capacity (MT)',
         dataIndex: 'maxCapacity',
         key: 'maxCapacity',
-        render: (value: number | string) => formatCapacity(value),
+        render: (value: number | string) => <span className="dark:text-gray-300">{formatCapacity(value)}</span>,
       },
       {
         title: 'Added Type',
@@ -239,11 +239,10 @@ const VehicleList = () => {
         dataIndex: 'isActive',
         render: (active: boolean | undefined) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
-              active
-                ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
-                : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-            }`}
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${active
+              ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
+              : 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
+              }`}
           >
             {active ? 'Active' : 'Inactive'}
           </span>
@@ -303,7 +302,7 @@ const VehicleList = () => {
       />
 
       <section
-        className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs"
+        className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700"
         aria-busy={loading}
       >
         {showInitialLoadingState ? (

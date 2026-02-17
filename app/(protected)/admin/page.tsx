@@ -89,13 +89,13 @@ const operationRanges = ['Today', 'Last one week', 'Last one month'];
 const getPriorityRowTone = (priority: AlertItem['priority']) => {
   switch (priority) {
     case 'high':
-      return 'bg-error-100';
+      return 'bg-error-100 dark:bg-red-900/20 dark:border-red-900/30';
     case 'medium':
-      return 'bg-error-50';
+      return 'bg-error-50 dark:bg-red-900/10 dark:border-red-900/20';
     case 'low':
-      return 'bg-warning-100';
+      return 'bg-warning-100 dark:bg-amber-900/20 dark:border-amber-900/30';
     default:
-      return 'bg-app-surface';
+      return 'bg-app-surface dark:bg-gray-800 dark:border-gray-700';
   }
 };
 
@@ -108,12 +108,12 @@ const ValueTile = ({
 }) => {
   const toneClass =
     tone === 'danger'
-      ? 'border-error-700 bg-error-700 text-[var(--color-app-text-inverse)]'
+      ? 'border-error-700 bg-error-700 text-[var(--color-app-text-inverse)] dark:bg-red-900 dark:border-red-800 dark:text-white'
       : tone === 'soft-danger'
-        ? 'border-error-200 bg-error-50 text-[var(--color-app-secondary)]'
+        ? 'border-error-200 bg-error-50 text-[var(--color-app-secondary)] dark:bg-red-900/20 dark:border-red-900/30 dark:text-red-200'
         : tone === 'muted'
-          ? 'border-app-default bg-[var(--color-app-surface-muted)] text-[var(--color-app-secondary)]'
-          : 'border-app-default bg-[var(--color-app-surface-elevated)] text-[var(--color-app-secondary)]';
+          ? 'border-app-default bg-[var(--color-app-surface-muted)] text-[var(--color-app-secondary)] dark:bg-gray-800/50 dark:border-gray-700 dark:text-gray-400'
+          : 'border-app-default bg-[var(--color-app-surface-elevated)] text-[var(--color-app-secondary)] dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300';
 
   return (
     <div
@@ -125,89 +125,89 @@ const ValueTile = ({
 };
 
 const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
-  <section className="border-b border-app-default p-4 last:border-b-0 sm:p-5">
+  <section className="border-b border-app-default p-4 last:border-b-0 sm:p-5 dark:border-gray-700">
     <div className="mb-2">
       <DatePicker
         placeholder={rangeLabel}
         aria-label={`${rangeLabel} operational snapshot range`}
-        className="w-full rounded-lg sm:w-56"
+        className="w-full rounded-lg sm:w-56 dark:bg-gray-900 dark:border-gray-700 dark:text-white"
       />
     </div>
 
     <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
-      <div className="flex min-w-0 h-full flex-col rounded-xl border border-app-default bg-app-elevated p-4">
-        <h4 className="mb-3 text-center text-theme-xs font-semibold uppercase tracking-[0.14em] text-app-muted">
+      <div className="flex min-w-0 h-full flex-col rounded-xl border border-app-default bg-app-elevated p-4 dark:bg-gray-900 dark:border-gray-700">
+        <h4 className="mb-3 text-center text-theme-xs font-semibold uppercase tracking-[0.14em] text-app-muted dark:text-gray-400">
           Vehicles
         </h4>
         <div className="mt-auto grid grid-cols-2 items-stretch gap-3 text-sm">
-          <div className="flex min-h-[120px] h-full flex-col items-center justify-center rounded-lg border border-app-default bg-app-surface px-3 py-2 text-center">
+          <div className="flex min-h-[120px] h-full flex-col items-center justify-center rounded-lg border border-app-default bg-app-surface px-3 py-2 text-center dark:bg-gray-800 dark:border-gray-600">
             <div className="mb-2 flex items-center justify-center gap-1">
-              <span className="text-theme-xs leading-none text-app-muted">↓</span>
-              <span className="text-theme-xs font-semibold text-app-muted">Entry</span>
+              <span className="text-theme-xs leading-none text-app-muted dark:text-gray-400">↓</span>
+              <span className="text-theme-xs font-semibold text-app-muted dark:text-gray-400">Entry</span>
             </div>
-            <span className="text-xl font-bold text-[var(--color-app-text-primary)]">2</span>
+            <span className="text-xl font-bold text-[var(--color-app-text-primary)] dark:text-white">2</span>
           </div>
-          <div className="flex min-h-[120px] h-full flex-col items-center justify-center rounded-lg border border-app-default bg-app-surface px-3 py-2 text-center">
+          <div className="flex min-h-[120px] h-full flex-col items-center justify-center rounded-lg border border-app-default bg-app-surface px-3 py-2 text-center dark:bg-gray-800 dark:border-gray-600">
             <div className="mb-2 flex items-center justify-center gap-1">
-              <span className="text-theme-xs leading-none text-app-muted">↑</span>
-              <span className="text-theme-xs font-semibold text-app-muted">Exit</span>
+              <span className="text-theme-xs leading-none text-app-muted dark:text-gray-400">↑</span>
+              <span className="text-theme-xs font-semibold text-app-muted dark:text-gray-400">Exit</span>
             </div>
-            <span className="text-xl font-bold text-[var(--color-app-text-primary)]">1</span>
+            <span className="text-xl font-bold text-[var(--color-app-text-primary)] dark:text-white">1</span>
           </div>
         </div>
       </div>
 
-      <div className="flex h-full flex-col rounded-xl border border-app-default bg-app-elevated p-4">
-        <h5 className="mb-3 text-center text-theme-xs font-semibold uppercase tracking-[0.14em] text-app-muted">
+      <div className="flex h-full flex-col rounded-xl border border-app-default bg-app-elevated p-4 dark:bg-gray-900 dark:border-gray-700">
+        <h5 className="mb-3 text-center text-theme-xs font-semibold uppercase tracking-[0.14em] text-app-muted dark:text-gray-400">
           Grains
         </h5>
         <div className="mt-auto grid grid-cols-2 items-stretch gap-3">
-          <div className="flex min-h-[120px] w-full flex-col items-center justify-center rounded-lg border border-warning-200 bg-warning-100 p-3 text-center">
-            <span className="block text-theme-xs font-semibold text-[var(--color-app-secondary)]">
+          <div className="flex min-h-[120px] w-full flex-col items-center justify-center rounded-lg border border-warning-200 bg-warning-100 p-3 text-center dark:bg-amber-900/20 dark:border-amber-900/30">
+            <span className="block text-theme-xs font-semibold text-[var(--color-app-secondary)] dark:text-amber-200">
               Unloading
             </span>
-            <span className="block text-sm font-bold text-[var(--color-app-secondary)]">
+            <span className="block text-sm font-bold text-[var(--color-app-secondary)] dark:text-amber-100">
               50MT | 1000 Bora
             </span>
           </div>
-          <div className="flex min-h-[120px] w-full flex-col items-center justify-center rounded-lg border border-success-200 bg-success-100 p-3 text-center">
-            <span className="block text-theme-xs font-semibold text-[var(--color-app-secondary)]">
+          <div className="flex min-h-[120px] w-full flex-col items-center justify-center rounded-lg border border-success-200 bg-success-100 p-3 text-center dark:bg-green-900/20 dark:border-green-900/30">
+            <span className="block text-theme-xs font-semibold text-[var(--color-app-secondary)] dark:text-green-200">
               Loading
             </span>
-            <span className="block text-sm font-bold text-[var(--color-app-secondary)]">
+            <span className="block text-sm font-bold text-[var(--color-app-secondary)] dark:text-green-100">
               50 MT | 1000 Bora
             </span>
           </div>
         </div>
       </div>
 
-      <div className="flex h-full flex-col rounded-xl border border-app-default bg-app-elevated p-4">
-        <h5 className="mb-3 text-center text-theme-xs font-semibold uppercase tracking-[0.14em] text-app-muted">
+      <div className="flex h-full flex-col rounded-xl border border-app-default bg-app-elevated p-4 dark:bg-gray-900 dark:border-gray-700">
+        <h5 className="mb-3 text-center text-theme-xs font-semibold uppercase tracking-[0.14em] text-app-muted dark:text-gray-400">
           Operational Efficiency
         </h5>
         <div className="mt-auto grid grid-cols-2 items-stretch gap-3">
-          <div className="flex min-h-[120px] items-center justify-center rounded-lg border border-app-default bg-app-surface p-3 text-center">
+          <div className="flex min-h-[120px] items-center justify-center rounded-lg border border-app-default bg-app-surface p-3 text-center dark:bg-gray-800 dark:border-gray-600">
             <div className="flex flex-col items-center justify-center">
-              <h6 className="text-theme-xs font-semibold text-app-muted">Average Entry/Exit</h6>
-              <span className="text-lg font-bold text-[var(--color-app-text-primary)]">
+              <h6 className="text-theme-xs font-semibold text-app-muted dark:text-gray-400">Average Entry/Exit</h6>
+              <span className="text-lg font-bold text-[var(--color-app-text-primary)] dark:text-white">
                 2.5 Hrs
               </span>
             </div>
           </div>
-          <div className="relative flex min-h-[120px] items-center justify-center rounded-lg border border-app-default bg-app-surface p-3">
-            <h6 className="absolute left-1/2 top-3 -translate-x-1/2 text-theme-xs font-semibold text-app-muted">
+          <div className="relative flex min-h-[120px] items-center justify-center rounded-lg border border-app-default bg-app-surface p-3 dark:bg-gray-800 dark:border-gray-600">
+            <h6 className="absolute left-1/2 top-3 -translate-x-1/2 text-theme-xs font-semibold text-app-muted dark:text-gray-400">
               Vehicles
             </h6>
             <div className="flex items-center justify-center gap-8">
               <div className="flex flex-col items-center">
-                <span className="mb-1 text-theme-xs font-semibold text-app-muted">Loading</span>
-                <span className="text-sm font-bold text-[var(--color-app-text-primary)]">
+                <span className="mb-1 text-theme-xs font-semibold text-app-muted dark:text-gray-400">Loading</span>
+                <span className="text-sm font-bold text-[var(--color-app-text-primary)] dark:text-white">
                   1.5 Hrs
                 </span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="mb-1 text-theme-xs font-semibold text-app-muted">Unloading</span>
-                <span className="text-sm font-bold text-[var(--color-app-text-primary)]">
+                <span className="mb-1 text-theme-xs font-semibold text-app-muted dark:text-gray-400">Unloading</span>
+                <span className="text-sm font-bold text-[var(--color-app-text-primary)] dark:text-white">
                   2 Hrs
                 </span>
               </div>
@@ -357,8 +357,8 @@ export default function AdminPage() {
   }, []);
 
   return (
-    <div className="w-full space-y-5 text-[var(--color-app-text-primary)] sm:space-y-6">
-      <section className="rounded-2xl border border-app-default bg-app-surface px-4 py-4 shadow-theme-xs sm:px-5 sm:py-5">
+    <div className="w-full space-y-5 dark:bg-gray-900 text-[var(--color-app-text-primary)] sm:space-y-6">
+      <section className="rounded-2xl border dark:bg-gray-800 dark:border-gray-800 border-app-default bg-app-surface px-4 py-4 shadow-theme-xs sm:px-5 sm:py-5">
         <div className="space-y-4 sm:space-y-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-1">
@@ -368,7 +368,7 @@ export default function AdminPage() {
                   Live Monitoring
                 </span>
               </div>
-              <h1 className="text-2xl font-bold tracking-tight sm:text-4xl text-[var(--color-app-text-primary)]">
+              <h1 className="text-2xl font-bold dark:text-white tracking-tight sm:text-4xl text-[var(--color-app-text-primary)]">
                 Surveillance Command Center
               </h1>
               <p className="text-sm font-medium text-app-muted">
@@ -377,16 +377,16 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 sm:flex-row sm:justify-between items-center">
-            <p className="text-sm leading-relaxed text-[var(--color-app-text-primary)]">
+          <div className="flex flex-col gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 sm:flex-row sm:justify-between items-center dark:bg-red-900/10 dark:border-red-900/30">
+            <p className="text-sm leading-relaxed text-[var(--color-app-text-primary)] dark:text-red-200">
               <WarningOutlined className="mr-2 text-base text-app-danger" />
               <span className="font-semibold">Warning 1 -</span>{' '}
               <span>(Fire alert) - Camera 1 has observed fire in the premises.</span>{' '}
-              <span className="text-app-danger">Immediate attention required!</span>
+              <span className="text-app-danger dark:text-red-400">Immediate attention required!</span>
             </p>
             <button
               type="button"
-              className="self-end rounded-lg p-1 text-app-muted transition-colors hover:bg-app-surface hover:text-[var(--color-app-text-primary)] sm:self-start"
+              className="self-end rounded-lg p-1 text-app-muted transition-colors hover:bg-app-surface hover:text-[var(--color-app-text-primary)] sm:self-start dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800"
               aria-label="Dismiss warning"
             >
               <CloseOutlined className="text-base" />
@@ -397,30 +397,30 @@ export default function AdminPage() {
 
       <div className="space-y-4 sm:space-y-5">
         <div className="grid w-full grid-cols-1 gap-5 xl:grid-cols-2 xl:items-stretch">
-          <div className="flex flex-col rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
+          <div className="flex flex-col rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5 dark:bg-gray-800 dark:border-gray-800">
             <div className="mb-4 space-y-1">
-              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl dark:text-white">
                 Warehouse Capacity
               </h2>
-              <p className="text-theme-xs text-app-muted">Planned vs current capacity snapshot</p>
+              <p className="text-theme-xs text-app-muted dark:text-gray-400">Planned vs current capacity snapshot</p>
             </div>
 
-            <div className="rounded-xl border border-app-default bg-app-elevated px-4 py-2.5 text-center">
-              <p className="text-base font-semibold text-[var(--color-app-secondary)] sm:text-lg">
+            <div className="rounded-xl border border-app-default bg-app-elevated px-4 py-2.5 text-center dark:bg-gray-900 dark:border-gray-700">
+              <p className="text-base font-semibold text-[var(--color-app-secondary)] sm:text-lg dark:text-gray-300">
                 No. of Warehouses: 5
               </p>
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-app-default bg-app-surface p-4 shadow-theme-xs">
-                <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)]">
+              <div className="rounded-xl border border-app-default bg-app-surface p-4 shadow-theme-xs dark:bg-gray-900 dark:border-gray-700">
+                <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)] dark:text-white">
                   Planned Capacity
                 </h5>
                 <div className="my-4 grid grid-cols-2 gap-3 sm:gap-4">
                   <ValueTile value="6L (MT)" tone="base" />
                   <ValueTile value="1,20L Bags" tone="muted" />
                 </div>
-                <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)]">
+                <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)] dark:text-white">
                   As per State ERP
                 </h5>
                 <div className="my-4 grid grid-cols-2 gap-3 sm:gap-4">
@@ -429,15 +429,15 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-app-default bg-app-surface p-4 shadow-theme-xs">
-                <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)]">
+              <div className="rounded-xl border border-app-default bg-app-surface p-4 shadow-theme-xs dark:bg-gray-900 dark:border-gray-700">
+                <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)] dark:text-white">
                   Current Status
                 </h5>
                 <div className="my-4 grid grid-cols-2 gap-3 sm:gap-4">
                   <ValueTile value="4.5L (MT)" tone="soft-danger" />
                   <ValueTile value="90K Bags" tone="danger" />
                 </div>
-                <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)]">
+                <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)] dark:text-white">
                   As per State ERP
                 </h5>
                 <div className="my-4 grid grid-cols-2 gap-3 sm:gap-4">
@@ -448,14 +448,14 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="flex flex-col rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
+          <div className="flex flex-col rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5 dark:bg-gray-800 dark:border-gray-800">
             <div className="mb-4 space-y-1">
-              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">ICT Devices</h2>
-              <p className="text-theme-xs text-app-muted">
+              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl dark:text-white">ICT Devices</h2>
+              <p className="text-theme-xs text-app-muted dark:text-gray-400">
                 Total connected devices vs currently working devices
               </p>
             </div>
-            <div className="relative mt-4 min-h-[300px] w-full flex-1 rounded-xl border border-app-default bg-app-elevated p-3 sm:min-h-[340px] sm:p-4 lg:min-h-[380px]">
+            <div className="relative mt-4 min-h-[300px] w-full flex-1 rounded-xl border border-app-default bg-app-elevated p-3 sm:min-h-[340px] sm:p-4 lg:min-h-[380px] dark:bg-gray-900 dark:border-gray-700">
               <canvas
                 ref={chartRef}
                 role="img"
@@ -465,9 +465,9 @@ export default function AdminPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs">
-          <div className="border-b border-app-default p-4 sm:p-5">
-            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+        <div className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-800">
+          <div className="border-b border-app-default p-4 sm:p-5 dark:border-gray-700">
+            <h2 className="text-lg font-semibold tracking-tight sm:text-xl dark:text-white">
               Vehicle Entry Exit and Operational Efficiency
             </h2>
           </div>
@@ -476,32 +476,32 @@ export default function AdminPage() {
           ))}
         </div>
 
-        <div className="w-full rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5">
-          <div className="mb-4 flex flex-col gap-3 border-b border-app-default pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="w-full rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5 dark:bg-gray-800 dark:border-gray-800">
+          <div className="mb-4 flex flex-col gap-3 border-b border-app-default pb-4 lg:flex-row lg:items-center lg:justify-between dark:border-gray-700">
             <div className="space-y-0.5">
-              <h2 className="text-lg font-semibold text-[var(--color-app-text-primary)] sm:text-xl">
+              <h2 className="text-lg font-semibold text-[var(--color-app-text-primary)] sm:text-xl dark:text-white">
                 Recent Alerts (2)
               </h2>
-              <p className="text-theme-xs text-app-muted">
+              <p className="text-theme-xs text-app-muted dark:text-gray-400">
                 Latest critical and operational notifications
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-theme-xs font-medium text-app-muted">Priority</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted">
+              <span className="text-theme-xs font-medium text-app-muted dark:text-gray-400">Priority</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">
                 <span className="h-2 w-2 rounded-full bg-error-100" />
                 High
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">
                 <span className="h-2 w-2 rounded-full bg-error-50" />
                 Medium
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted">
-                <span className="h-2 w-2 rounded-full bg-app-surface-elevated" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">
+                <span className="h-2 w-2 rounded-full bg-app-surface-elevated dark:bg-white/10" />
                 Normal
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">
                 <span className="h-2 w-2 rounded-full bg-warning-100" />
                 Low
               </span>
@@ -510,27 +510,27 @@ export default function AdminPage() {
 
           <div className="overflow-x-auto">
             <div className="min-w-[980px]">
-              <div className="rounded-lg border border-app-default bg-app-elevated">
+              <div className="rounded-lg border border-app-default bg-app-elevated dark:bg-gray-900 dark:border-gray-700">
                 <div className="grid grid-cols-7 gap-4 px-4 py-3">
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
                     Location
                   </div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
                     Type
                   </div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
                     Message
                   </div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
                     Video/Pic Url
                   </div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
                     Date/Time
                   </div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
                     Accountable Person
                   </div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted">
+                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
                     Action
                   </div>
                 </div>
@@ -540,25 +540,25 @@ export default function AdminPage() {
                 {alertRows.map((alert, index) => (
                   <div
                     key={index}
-                    className={`grid grid-cols-7 gap-4 rounded-lg border border-app-default px-4 py-3 ${getPriorityRowTone(alert.priority)}`}
+                    className={`grid grid-cols-7 gap-4 rounded-lg border border-app-default px-4 py-3 dark:border-gray-700 ${getPriorityRowTone(alert.priority)}`}
                   >
-                    <div className="text-sm font-semibold text-[var(--color-app-text-primary)]">
+                    <div className="text-sm font-semibold text-[var(--color-app-text-primary)] dark:text-white">
                       {alert.location}
                     </div>
-                    <div className="text-sm text-app-muted">{alert.type}</div>
-                    <div className="text-sm text-app-muted">{alert.message}</div>
+                    <div className="text-sm text-app-muted dark:text-gray-400">{alert.type}</div>
+                    <div className="text-sm text-app-muted dark:text-gray-400">{alert.message}</div>
                     <div className="flex justify-center">
                       <button
                         type="button"
                         aria-label={`Open alert media for ${alert.location}`}
-                        className="rounded-md p-1 text-app-muted transition-colors hover:bg-app-surface hover:text-[var(--color-app-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-app-surface)]"
+                        className="rounded-md p-1 text-app-muted transition-colors hover:bg-app-surface hover:text-[var(--color-app-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-app-surface)] dark:text-gray-400 dark:hover:text-white"
                       >
                         <LinkOutlined className="text-base" />
                       </button>
                     </div>
-                    <div className="text-sm text-app-muted">{alert.dateTime}</div>
-                    <div className="text-sm text-app-muted">{alert.accountablePerson}</div>
-                    <div className="text-sm text-app-muted">{alert.action}</div>
+                    <div className="text-sm text-app-muted dark:text-gray-400">{alert.dateTime}</div>
+                    <div className="text-sm text-app-muted dark:text-gray-400">{alert.accountablePerson}</div>
+                    <div className="text-sm text-app-muted dark:text-gray-400">{alert.action}</div>
                   </div>
                 ))}
               </div>

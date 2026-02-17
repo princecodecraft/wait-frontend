@@ -2,9 +2,10 @@ import './globals.css';
 import { SidebarProvider } from '@/context/SidebarContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AntdRegistry } from '@ant-design/nextjs-registry';
-import { ConfigProvider } from 'antd';
-import theme from '@theme/themeConfig';
+// import { ConfigProvider } from 'antd';
+// import theme from '@theme/themeConfig';
 import { ToastProvider } from '@/providers/ToastProvider';
+import AntdConfigProvider from '@/providers/AntdConfigProvider';
 import type { Viewport } from 'next';
 import React from 'react';
 import GlobalLoader from './components/loaders/GlobalLoader';
@@ -83,12 +84,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <body className="dark:bg-gray-900" suppressHydrationWarning>
           <AntdRegistry>
             <ToastProvider>
-              <ConfigProvider theme={theme} prefixCls="wait">
-                <ThemeProvider>
+              <ThemeProvider>
+                <AntdConfigProvider>
                   <GlobalLoader />
                   <SidebarProvider>{children}</SidebarProvider>
-                </ThemeProvider>
-              </ConfigProvider>
+                </AntdConfigProvider>
+              </ThemeProvider>
             </ToastProvider>
           </AntdRegistry>
         </body>

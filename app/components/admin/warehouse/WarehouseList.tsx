@@ -229,14 +229,14 @@ const WarehouseList = () => {
         dataIndex: 'warehouseName',
         key: 'warehouseName',
         render: (text: string) => (
-          <span className="font-semibold text-[var(--color-app-text-primary)]">{text || '-'}</span>
+          <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white">{text || '-'}</span>
         ),
       },
       {
         title: 'Code',
         dataIndex: 'warehouseCode',
         key: 'warehouseCode',
-        render: (value: string) => <span className="text-app-muted">{value || '-'}</span>,
+        render: (value: string) => <span className="text-app-muted dark:text-gray-400">{value || '-'}</span>,
       },
       {
         title: 'Type',
@@ -244,7 +244,7 @@ const WarehouseList = () => {
         key: 'warehouseType',
         render: (value: string) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${getTypePillTone(value)}`}
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${getTypePillTone(value)} dark:border-transparent`}
           >
             {value || 'Unknown'}
           </span>
@@ -254,19 +254,19 @@ const WarehouseList = () => {
         title: 'Storage (MT)',
         dataIndex: 'storageCapacity',
         key: 'storageCapacity',
-        render: (value: number) => formatMetric(value),
+        render: (value: number) => <span className="dark:text-gray-300">{formatMetric(value)}</span>,
       },
       {
         title: 'Bags Present',
         dataIndex: 'bagsPresent',
         key: 'bagsPresent',
-        render: (value: number) => formatMetric(value),
+        render: (value: number) => <span className="dark:text-gray-300">{formatMetric(value)}</span>,
       },
       {
         title: 'Max Bags',
         dataIndex: 'maxCapacityBags',
         key: 'maxCapacityBags',
-        render: (value: number) => formatMetric(value),
+        render: (value: number) => <span className="dark:text-gray-300">{formatMetric(value)}</span>,
       },
       {
         title: 'Active',
@@ -275,13 +275,12 @@ const WarehouseList = () => {
           const activeState = resolveWarehouseActive(record);
           return (
             <span
-              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
-                activeState === 'active'
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${activeState === 'active'
                   ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
                   : activeState === 'inactive'
                     ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-                    : 'border-app-default bg-app-elevated text-app-muted'
-              }`}
+                    : 'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300'
+                } dark:border-transparent`}
             >
               {activeState === 'active'
                 ? 'Active'
@@ -322,7 +321,7 @@ const WarehouseList = () => {
             onClick={fetchData}
             disabled={loading}
             aria-label="Refresh warehouse list"
-            className="h-11 rounded-xl border-app-default px-4 text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)]"
+            className="h-11 rounded-xl border-app-default px-4 text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)] dark:border-gray-700 dark:text-gray-400 dark:hover:!border-gray-500 dark:hover:!text-white dark:bg-transparent"
           >
             Refresh
           </Button>
@@ -347,7 +346,7 @@ const WarehouseList = () => {
       />
 
       <section
-        className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs"
+        className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700"
         aria-busy={loading}
       >
         {showInitialLoadingState ? (
@@ -360,7 +359,7 @@ const WarehouseList = () => {
             {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-11 animate-pulse rounded-lg border border-app-default bg-app-elevated"
+                className="h-11 animate-pulse rounded-lg border border-app-default bg-app-elevated dark:bg-gray-700 dark:border-gray-600"
               />
             ))}
           </div>
@@ -380,7 +379,7 @@ const WarehouseList = () => {
               size="middle"
               locale={{
                 emptyText: (
-                  <div className="py-10 text-center text-sm text-app-muted" role="status">
+                  <div className="py-10 text-center text-sm text-app-muted dark:text-gray-400" role="status">
                     No warehouses found for current filters.
                   </div>
                 ),
@@ -389,9 +388,9 @@ const WarehouseList = () => {
           </div>
         )}
         {!showInitialLoadingState && (
-          <div className="border-t border-app-default px-4 py-3 sm:px-5">
+          <div className="border-t border-app-default px-4 py-3 sm:px-5 dark:border-gray-700">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-app-muted" role="status" aria-live="polite">
+              <p className="text-sm text-app-muted dark:text-gray-400" role="status" aria-live="polite">
                 Showing {(result.page - 1) * result.limit + 1}-
                 {Math.min(result.page * result.limit, result.total)} of {result.total}
               </p>

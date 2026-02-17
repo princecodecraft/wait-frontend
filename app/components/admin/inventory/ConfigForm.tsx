@@ -71,7 +71,7 @@ export const ConfigForm: React.FC<ConfigFormProps> = ({
           <Input
             {...commonProps}
             disabled
-            className="!border-app-default !bg-app-elevated !text-app-muted"
+            className="!border-app-default !bg-app-elevated !text-app-muted dark:!border-gray-700 dark:!bg-gray-800 dark:!text-gray-400"
           />
         );
       case 'date-range':
@@ -88,7 +88,7 @@ export const ConfigForm: React.FC<ConfigFormProps> = ({
       layout="vertical"
       onFinish={onFinish}
       initialValues={initialValues}
-      className="[&_.ant-form-item-label>label]:!text-[var(--color-app-text-primary)] [&_.ant-form-item-label>label]:!font-medium"
+      className="[&_.ant-form-item-label>label]:!text-[var(--color-app-text-primary)] dark:[&_.ant-form-item-label>label]:!text-gray-300 [&_.ant-form-item-label>label]:!font-medium"
     >
       <Row gutter={20}>
         {config.map(field => (

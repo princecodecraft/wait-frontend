@@ -128,7 +128,7 @@ const FileInput = ({
         disabled={disabled}
       >
         {!disabled && (
-          <div>
+          <div className="dark:text-gray-400">
             <PlusOutlined />
             <div style={{ marginTop: 8 }}>Upload</div>
           </div>

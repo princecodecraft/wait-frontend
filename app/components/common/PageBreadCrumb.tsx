@@ -13,19 +13,19 @@ const PageBreadCrumb: React.FC<BreadcrumbProps> = ({
   breadcrumbs = [],
 }) => {
   const baseCrumbClass =
-    'inline-flex items-center text-sm text-app-muted transition-colors hover:text-[var(--color-app-text-primary)]';
+    'inline-flex items-center text-sm text-app-muted transition-colors hover:text-[var(--color-app-text-primary)] dark:text-gray-400 dark:hover:text-white';
 
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight text-[var(--color-app-text-primary)]">
+        <h2 className="text-2xl font-semibold tracking-tight text-[var(--color-app-text-primary)] dark:text-white">
           {pageTitle}
         </h2>
-        {pageDescription && <p className="mt-1 text-sm text-app-muted">{pageDescription}</p>}
+        {pageDescription && <p className="mt-1 text-sm text-app-muted dark:text-gray-400">{pageDescription}</p>}
       </div>
       <nav
         aria-label={`${pageTitle} breadcrumbs`}
-        className="rounded-xl border border-app-default bg-app-surface px-3 py-2 shadow-theme-xs"
+        className="rounded-xl border border-app-default bg-app-surface px-3 py-2 shadow-theme-xs dark:bg-gray-800 dark:border-gray-700"
       >
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
@@ -73,7 +73,7 @@ const PageBreadCrumb: React.FC<BreadcrumbProps> = ({
                 strokeLinejoin="round"
               />
             </svg>
-            <span className="text-sm font-medium text-[var(--color-app-text-primary)]">
+            <span className="text-sm font-medium text-[var(--color-app-text-primary)] dark:text-white">
               {pageTitle}
             </span>
           </li>

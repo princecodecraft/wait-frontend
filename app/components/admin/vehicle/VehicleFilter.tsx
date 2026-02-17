@@ -73,7 +73,7 @@ const VehicleFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
     >
       <FormikProvider value={formik}>
         <Form className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 rounded-xl border border-app-default bg-app-elevated p-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 rounded-xl border border-app-default bg-app-elevated p-4 sm:grid-cols-2 xl:grid-cols-4 dark:bg-gray-800 dark:border-gray-700">
             <TextInput
               name="search"
               label="Search"
@@ -142,7 +142,7 @@ const VehicleFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
               }}
               disabled={loading}
               aria-label="Reset vehicle filters"
-              className="!h-10 !w-full !rounded-lg !border-app-default !px-4 !text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)] focus-visible:!outline-none focus-visible:!border-[var(--color-app-primary)] sm:!w-auto"
+              className="!h-10 !w-full !rounded-lg !border-app-default !px-4 !text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)] focus-visible:!outline-none focus-visible:!border-[var(--color-app-primary)] sm:!w-auto dark:border-gray-600 dark:text-gray-400 dark:hover:text-white dark:hover:border-gray-500 dark:bg-transparent"
             >
               Reset
             </Button>

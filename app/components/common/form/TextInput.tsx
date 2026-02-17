@@ -43,7 +43,7 @@ const TextInput = ({
 }: TextInputProps) => {
   const [field, meta, helpers] = useField(name);
   const baseClassName =
-    '!rounded-xl !border-app-default !bg-app-surface !text-[var(--color-app-text-primary)] placeholder:!text-[var(--color-app-text-subtle)] hover:!border-[var(--color-app-border-strong)] focus:!border-[var(--color-app-primary)] focus:!shadow-none';
+    '!rounded-xl !border-app-default !bg-app-surface !text-[var(--color-app-text-primary)] placeholder:!text-[var(--color-app-text-subtle)] hover:!border-[var(--color-app-border-strong)] focus:!border-[var(--color-app-primary)] focus:!shadow-none dark:!bg-gray-900 dark:!border-gray-700 dark:!text-white dark:placeholder:!text-gray-500';
 
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -96,11 +96,10 @@ const TextInput = ({
         onChange={handleChange}
         min={type === 'number' ? min : undefined}
         max={type === 'number' ? max : undefined}
-        className={`${baseClassName} ${
-          type === 'number'
+        className={`${baseClassName} ${type === 'number'
             ? '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none'
             : ''
-        } ${className || ''}`}
+          } ${className || ''}`}
         size="large"
       />
     </FormFieldWrapper>

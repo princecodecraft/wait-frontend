@@ -130,28 +130,28 @@ export default function CameraWall({
   const dummyCameras = Array.from({ length: dummyCount });
 
   return (
-    <div className="w-full bg-white border border-app-default overflow-hidden shadow-theme-sm">
+    <div className="w-full bg-white border border-app-default overflow-hidden shadow-theme-sm dark:bg-gray-800 dark:border-gray-800">
       <div className="p-8 pb-0">
         <div className="mb-6 space-y-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-[var(--color-app-primary)] mb-0.5">
                 <PlayCircleOutlined className="text-xl" />
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">
+                <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 dark:text-gray-400">
                   All Warehouse Wall
                 </span>
               </div>
-              <h2 className="text-2xl font-black text-app-primary md:text-3xl tracking-tight leading-none uppercase">
+              <h2 className="text-2xl font-black text-app-primary md:text-3xl tracking-tight leading-none uppercase dark:text-white">
                 Live Monitoring Wall
               </h2>
-              <p className="text-xs text-app-muted font-bold tracking-widest uppercase">
+              <p className="text-xs text-app-muted font-bold tracking-widest uppercase dark:text-gray-400">
                 <span className="text-app-primary">{filteredCameras.length}</span> Active Stream
                 Nodes
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1 bg-gray-100/50 p-1.5 border border-app-default shadow-inner">
+              <div className="flex items-center gap-1 bg-gray-100/50 p-1.5 border border-app-default shadow-inner dark:bg-gray-700/50 dark:border-gray-600">
                 {[2, 3, 4, 5].map(size => (
                   <button
                     key={size}
@@ -159,10 +159,9 @@ export default function CameraWall({
                     onClick={() => setGridView(size as 2 | 3 | 4 | 5)}
                     className={`
                       px-4 py-2 text-[10px] font-black tracking-widest transition-all duration-300
-                      ${
-                        gridView === size
-                          ? 'bg-white text-app-primary shadow-sm border border-app-default'
-                          : 'text-app-muted hover:text-app-primary'
+                      ${gridView === size
+                        ? 'bg-white text-app-primary shadow-sm border border-app-default dark:bg-gray-600 dark:text-white dark:border-gray-500'
+                        : 'text-app-muted hover:text-app-primary dark:text-gray-400 dark:hover:text-white'
                       }
                     `}
                   >
@@ -173,9 +172,9 @@ export default function CameraWall({
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-4 items-center justify-between border-t border-app-default pt-6">
+          <div className="flex flex-col sm:flex-row gap-4 items-center justify-between border-t border-app-default pt-6 dark:border-gray-700">
             <div className="relative w-full sm:flex-1 max-w-md">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10 text-app-muted pointer-events-none">
+              <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10 text-app-muted pointer-events-none dark:text-gray-400">
                 <SearchOutlined className="text-lg" />
               </div>
               <input
@@ -183,7 +182,7 @@ export default function CameraWall({
                 placeholder="SEARCH BY CAMERA NAME OR WAREHOUSE..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full h-12 pl-12 pr-4 border border-app-default rounded-2xl bg-gray-50/30 text-[11px] font-black tracking-[0.1em] focus:outline-none focus:ring-4 focus:ring-app-primary/5 transition-all placeholder:text-gray-300 uppercase"
+                className="w-full h-12 pl-12 pr-4 border border-app-default rounded-2xl bg-gray-50/30 text-[11px] font-black tracking-[0.1em] focus:outline-none focus:ring-4 focus:ring-app-primary/5 transition-all placeholder:text-gray-300 uppercase dark:bg-gray-900 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
               />
             </div>
 
@@ -191,7 +190,7 @@ export default function CameraWall({
               <Formik
                 initialValues={{ warehouse: selectedWarehouseId }}
                 enableReinitialize
-                onSubmit={() => {}}
+                onSubmit={() => { }}
               >
                 {({ setFieldValue }) => (
                   <Form>
@@ -222,7 +221,7 @@ export default function CameraWall({
       {/* PANORAMIC GRID - SEAMLESS MATRIX */}
       <div
         className={`
-          grid bg-app-default gap-[1px] border-t border-app-default
+          grid bg-app-default gap-[1px] border-t border-app-default dark:bg-gray-900 dark:border-gray-700
           grid-cols-1
           sm:grid-cols-2
           ${gridView >= 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}
@@ -249,20 +248,20 @@ export default function CameraWall({
         {dummyCameras.map((_, idx) => (
           <div
             key={`dummy-${idx}`}
-            className="group relative overflow-hidden bg-gray-50 flex flex-col transition-all duration-500 hover:bg-white"
+            className="group relative overflow-hidden bg-gray-50 flex flex-col transition-all duration-500 hover:bg-white dark:bg-gray-900 dark:hover:bg-gray-800"
           >
-            <div className="aspect-video flex flex-col items-center justify-center gap-4 p-4 border border-white/60 ring-1 ring-inset ring-black/10 opacity-60 group-hover:opacity-100 transition-opacity">
+            <div className="aspect-video flex flex-col items-center justify-center gap-4 p-4 border border-white/60 ring-1 ring-inset ring-black/10 opacity-60 group-hover:opacity-100 transition-opacity dark:border-gray-700 dark:ring-white/10">
               <div className="relative">
-                <div className="h-12 w-12 flex items-center justify-center rounded-full bg-white text-app-primary border border-app-default shadow-md transition-transform duration-700 group-hover:rotate-180">
+                <div className="h-12 w-12 flex items-center justify-center rounded-full bg-white text-app-primary border border-app-default shadow-md transition-transform duration-700 group-hover:rotate-180 dark:bg-gray-800 dark:border-gray-600 dark:text-app-primary">
                   <VideoCameraOutlined className="text-lg" />
                 </div>
-                <div className="absolute -top-1 -right-1 h-3.5 w-3.5 bg-app-primary rounded-full border-2 border-white shadow-sm"></div>
+                <div className="absolute -top-1 -right-1 h-3.5 w-3.5 bg-app-primary rounded-full border-2 border-white shadow-sm dark:border-gray-800"></div>
               </div>
               <div className="text-center">
-                <p className="text-[9px] uppercase font-black text-app-primary tracking-[0.4em] mb-1">
+                <p className="text-[9px] uppercase font-black text-app-primary tracking-[0.4em] mb-1 dark:text-gray-400">
                   Node Available
                 </p>
-                <div className="h-[2px] w-10 bg-[var(--color-app-primary)]/20 mx-auto rounded-full group-hover:w-16 transition-all duration-500"></div>
+                <div className="h-[2px] w-10 bg-[var(--color-app-primary)]/20 mx-auto rounded-full group-hover:w-16 transition-all duration-500 dark:bg-gray-700"></div>
               </div>
             </div>
           </div>

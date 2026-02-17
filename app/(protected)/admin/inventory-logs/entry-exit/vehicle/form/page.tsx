@@ -68,8 +68,8 @@ const VehicleEntryExitPage = () => {
         </span>
       ),
       children: (
-        <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs">
-          <Title level={4} className="mb-4 !text-[var(--color-app-text-primary)]">
+        <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700">
+          <Title level={4} className="mb-4 !text-[var(--color-app-text-primary)] dark:!text-white">
             Vehicle Entry (Gate In)
           </Title>
           <ConfigForm
@@ -78,7 +78,7 @@ const VehicleEntryExitPage = () => {
             onFinish={handleGateInFinish}
             submitButtonText="Save Entry (PROVISIONAL)"
             extra={
-              <span className="text-xs italic text-app-muted">
+              <span className="text-xs italic text-app-muted dark:text-gray-400">
                 ✳️ Visit ID will be generated automatically
               </span>
             }
@@ -99,8 +99,8 @@ const VehicleEntryExitPage = () => {
         </span>
       ),
       children: (
-        <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs">
-          <Title level={4} className="mb-4 !text-[var(--color-app-text-primary)]">
+        <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700">
+          <Title level={4} className="mb-4 !text-[var(--color-app-text-primary)] dark:!text-white">
             Weight & Verification
           </Title>
           <ConfigForm
@@ -127,13 +127,13 @@ const VehicleEntryExitPage = () => {
         </span>
       ),
       children: (
-        <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs">
-          <Title level={4} className="mb-4 !text-[var(--color-app-text-primary)]">
+        <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700">
+          <Title level={4} className="mb-4 !text-[var(--color-app-text-primary)] dark:!text-white">
             Final Confirmation (Gate Out)
           </Title>
-          <div className="mb-6 flex gap-3 rounded-lg border border-warning-100 bg-warning-25 p-4">
-            <AlertCircle className="mt-1 h-5 w-5 text-[var(--color-app-status-warning)]" />
-            <div className="text-sm text-[var(--color-app-status-warning)]">
+          <div className="mb-6 flex gap-3 rounded-lg border border-warning-100 bg-warning-25 p-4 dark:bg-orange-900/20 dark:border-orange-900/30">
+            <AlertCircle className="mt-1 h-5 w-5 text-[var(--color-app-status-warning)] dark:text-orange-400" />
+            <div className="text-sm text-[var(--color-app-status-warning)] dark:text-orange-400">
               <strong>Warning:</strong> Confirming exit will close the visit cycle for this vehicle.
             </div>
           </div>
@@ -161,7 +161,7 @@ const VehicleEntryExitPage = () => {
         ]}
       />
       <div className="w-full">
-        <div className="rounded-2xl border border-app-default bg-app-surface p-6 shadow-theme-xs">
+        <div className="rounded-2xl border border-app-default bg-app-surface p-6 shadow-theme-xs dark:bg-gray-800 dark:border-gray-700">
           <Tabs
             activeKey={activeTab}
             onChange={setActiveTab}

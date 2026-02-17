@@ -122,20 +122,20 @@ const OperationsLogList = () => {
         dataIndex: 'visitId',
         key: 'visitId',
         render: (text: string) => (
-          <span className="font-semibold text-[var(--color-app-text-primary)]">{text || '-'}</span>
+          <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white">{text || '-'}</span>
         ),
       },
       {
         title: 'Truck Number',
         dataIndex: 'truckNumber',
         key: 'truckNumber',
-        render: (text: string) => <span className="text-app-muted">{text || '-'}</span>,
+        render: (text: string) => <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>,
       },
       {
         title: 'Worker',
         dataIndex: 'worker',
         key: 'worker',
-        render: (text: string) => <span className="text-app-muted">{text || '-'}</span>,
+        render: (text: string) => <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>,
       },
       {
         title: 'Operation',
@@ -143,7 +143,7 @@ const OperationsLogList = () => {
         key: 'operation',
         render: (t: string) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold capitalize ${getOperationPillTone(t)}`}
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold capitalize ${getOperationPillTone(t)} dark:border-transparent`}
           >
             {t || 'Unknown'}
           </span>
@@ -153,13 +153,13 @@ const OperationsLogList = () => {
         title: 'Commodity',
         dataIndex: 'commodity',
         key: 'commodity',
-        render: (t: string) => <span className="text-app-muted">{t || '-'}</span>,
+        render: (t: string) => <span className="text-app-muted dark:text-gray-400">{t || '-'}</span>,
       },
       {
         title: 'Supervisor',
         dataIndex: 'supervisor',
         key: 'supervisor',
-        render: (value: string) => <span className="text-app-muted">{value || '-'}</span>,
+        render: (value: string) => <span className="text-app-muted dark:text-gray-400">{value || '-'}</span>,
       },
       {
         title: 'Status',
@@ -167,7 +167,7 @@ const OperationsLogList = () => {
         key: 'status',
         render: (status: string) => (
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold capitalize ${getStatusPillTone(status)}`}
+            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold capitalize ${getStatusPillTone(status)} dark:border-transparent`}
           >
             {status}
           </span>
@@ -177,7 +177,7 @@ const OperationsLogList = () => {
         title: 'Place Time',
         dataIndex: 'placeTime',
         key: 'placeTime',
-        render: (value: string) => <span className="text-app-muted">{value || '-'}</span>,
+        render: (value: string) => <span className="text-app-muted dark:text-gray-400">{value || '-'}</span>,
       },
       {
         title: 'Video',
@@ -189,13 +189,13 @@ const OperationsLogList = () => {
               href={link}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 text-app-primary hover:text-[var(--color-app-secondary)]"
+              className="flex items-center gap-1.5 text-app-primary hover:text-[var(--color-app-secondary)] dark:text-blue-400 dark:hover:text-blue-300"
             >
               <Video className="h-4 w-4" />
               <ExternalLink className="h-3 w-3" />
             </a>
           ) : (
-            <span className="text-app-muted">-</span>
+            <span className="text-app-muted dark:text-gray-500">-</span>
           ),
       },
       {
@@ -233,9 +233,9 @@ const OperationsLogList = () => {
         <div className="flex w-full flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-md">
             <Input
-              prefix={<Search className="mr-2 h-4 w-4 text-[var(--color-app-text-subtle)]" />}
+              prefix={<Search className="mr-2 h-4 w-4 text-[var(--color-app-text-subtle)] dark:text-gray-400" />}
               placeholder="Search by ID, Vehicle, or Commodity..."
-              className="h-11 rounded-xl border-app-default shadow-theme-xs"
+              className="h-11 rounded-xl border-app-default shadow-theme-xs dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
               value={searchText}
               onChange={handleSearchChange}
               allowClear
@@ -247,13 +247,13 @@ const OperationsLogList = () => {
               onClick={runRefresh}
               disabled={loading}
               aria-label="Refresh operation logs"
-              className="h-11 rounded-xl border-app-default px-4 text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)]"
+              className="h-11 rounded-xl border-app-default px-4 text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)] dark:border-gray-700 dark:text-gray-400 dark:hover:!border-gray-500 dark:hover:!text-white dark:bg-transparent"
             >
               Refresh
             </Button>
             <Button
               icon={<Filter className="h-4 w-4" />}
-              className="h-11 rounded-xl border-app-default px-6 text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)]"
+              className="h-11 rounded-xl border-app-default px-6 text-app-muted hover:!border-[var(--color-app-primary)] hover:!text-[var(--color-app-text-primary)] dark:border-gray-700 dark:text-gray-400 dark:hover:!border-gray-500 dark:hover:!text-white dark:bg-transparent"
             >
               Filters
             </Button>
@@ -270,7 +270,7 @@ const OperationsLogList = () => {
       </section>
 
       <section
-        className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs"
+        className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700"
         aria-busy={loading}
       >
         {showInitialLoadingState ? (
@@ -278,7 +278,7 @@ const OperationsLogList = () => {
             {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-11 animate-pulse rounded-lg border border-app-default bg-app-elevated"
+                className="h-11 animate-pulse rounded-lg border border-app-default bg-app-elevated dark:bg-gray-700 dark:border-gray-600"
               />
             ))}
           </div>
@@ -298,7 +298,7 @@ const OperationsLogList = () => {
               size="middle"
               locale={{
                 emptyText: (
-                  <div className="py-10 text-center text-sm text-app-muted" role="status">
+                  <div className="py-10 text-center text-sm text-app-muted dark:text-gray-400" role="status">
                     No operation logs found.
                   </div>
                 ),
@@ -308,9 +308,9 @@ const OperationsLogList = () => {
         )}
 
         {!showInitialLoadingState && (
-          <div className="border-t border-app-default px-4 py-3 sm:px-5">
+          <div className="border-t border-app-default px-4 py-3 sm:px-5 dark:border-gray-700">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-sm text-app-muted">
+              <span className="text-sm text-app-muted dark:text-gray-400">
                 Showing {displayData.length > 0 ? (page - 1) * limit + 1 : 0}-
                 {Math.min(page * limit, displayData.length)} of {displayData.length} records
               </span>

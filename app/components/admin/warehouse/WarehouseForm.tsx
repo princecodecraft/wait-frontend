@@ -1,5 +1,5 @@
 'use client';
-import { Button, Typography } from 'antd';
+import { Button, Card, Typography } from 'antd';
 import { useFormik, FormikProvider, Form } from 'formik';
 import FileInput from '@/components/common/form/FileInput';
 import RichTextInput from '@/components/common/form/RichTextInput';
@@ -360,331 +360,342 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
   }, [formik.values.maximumCapacity, formik.values.currentCapacity]);
 
   return (
-    <div className="app-form-surface min-h-full">
-      <FormikProvider value={formik}>
-        <Form>
-          <div className="space-y-8">
-            {/* Basic Information Section */}
-            <div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <SelectInput
-                  name="stateId"
-                  label="State"
-                  required
-                  options={stateOptions as any}
-                  disabled={isDisabled || mode === 'update' || statesLoading}
-                  placeholder="Select state"
-                />
-                <SelectInput
-                  name="commissionaryId"
-                  label="Commissionary"
-                  options={commissionaryOptions as any}
-                  disabled={
-                    isDisabled ||
-                    mode === 'update' ||
-                    !formik.values.stateId ||
-                    commissionariesLoading
-                  }
-                  placeholder="Select commissionary (optional)"
-                />
-                <SelectInput
-                  name="districtId"
-                  label="District"
-                  required
-                  options={districtOptions as any}
-                  disabled={isDisabled || mode === 'update' || districtsLoading}
-                  placeholder="Select district"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                <SelectInput
-                  name="type"
-                  label="Warehouse Type"
-                  required
-                  options={WAREHOUSE_TYPES}
-                  disabled={isDisabled || mode === 'update'}
-                  placeholder="Select warehouse type"
-                />
-                <TextInput
-                  name="warehouseCode"
-                  label="Warehouse Code"
-                  required
-                  disabled={true}
-                  placeholder="Auto-generated Code"
-                  minLength={3}
-                  maxLength={100}
-                />
-                <TextInput
-                  name="name"
-                  label="Name"
-                  required
-                  disabled={isDisabled}
-                  placeholder="e.g. Central Warehouse - Kolkata"
-                  minLength={3}
-                  maxLength={100}
-                />
-              </div>
-            </div>
-
-            <div className="border-t border-app-default" />
-
-            {/* Location Details Section */}
-            <div>
-              <TextAreaInput
-                name="address"
-                label="Address"
-                required
-                disabled={isDisabled}
-                placeholder="Enter Complete Address of Warehouse"
-                minLength={10}
-                maxLength={500}
-              />
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                <TextInput
-                  name="pinCode"
-                  label="Pin Code"
-                  required
-                  disabled={isDisabled}
-                  placeholder="Enter Pin Code"
-                  type="number"
-                  minLength={6}
-                  maxLength={6}
-                  pattern="\d{6}"
-                />
-                <TextInput
-                  name="latitude"
-                  label="Latitude"
-                  disabled={isDisabled}
-                  placeholder="e.g. 22.5726"
-                  type="text"
-                  pattern="^-?\d*(\.\d*)?$"
-                />
-                <TextInput
-                  name="longitude"
-                  label="Longitude"
-                  disabled={isDisabled}
-                  placeholder="e.g. 88.3639"
-                  type="text"
-                  pattern="^-?\d*(\.\d*)?$"
-                />
-              </div>
-            </div>
-
-            <div className="border-t border-app-default" />
-
-            {/* Media & Description Section */}
-            <div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FileInput
-                  name="whImageAndVideo"
-                  label="Warehouse Images & Videos"
-                  accept="image/*,video/*"
-                  multiple
-                  disabled={isDisabled}
-                  isEditMode={mode === 'update'}
-                  folder="warehouse-images"
-                />
-                <FileInput
-                  name="mapImages"
-                  label="Map Images"
-                  accept="image/*"
-                  multiple
-                  disabled={isDisabled}
-                  isEditMode={mode === 'update'}
-                  folder="warehouse-maps"
-                />
-              </div>
-              <div className="mt-4">
-                <RichTextInput
-                  name="aboutWarehouse"
-                  label="About Warehouse"
-                  placeholder="Enter details about the warehouse..."
-                  disabled={isDisabled}
-                  maxLength={2000}
-                />
-              </div>
-            </div>
-
-            <div className="border-t border-app-default" />
-
-            {/* Dimensions Section */}
-            <div>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <TextInput
-                  name="landArea"
-                  label="Land Area (Sq m)"
-                  placeholder="Total land area"
-                  required
-                  disabled={isDisabled}
-                  type="number"
-                  min={0}
-                  max={1000000}
-                />
-                <TextInput
-                  name="warehouseLength"
-                  label="Length (m)"
-                  placeholder="Length in meters"
-                  disabled={isDisabled}
-                  type="number"
-                  min={0}
-                  max={1000}
-                  required={true}
-                />
-                <TextInput
-                  name="width"
-                  label="Width (m)"
-                  placeholder="Width in meters"
-                  required
-                  disabled={isDisabled}
-                  type="number"
-                  min={0}
-                  max={1000}
-                />
-                <TextInput
-                  name="height"
-                  label="Height (m)"
-                  placeholder="Height in meters"
-                  required
-                  disabled={isDisabled}
-                  type="number"
-                  min={0}
-                  max={500}
-                />
-              </div>
-            </div>
-
-            <div className="border-t border-app-default" />
-
-            {/* Capacity Information Section */}
-            <div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {/* Max Storage */}
-                <div className="bg-app-elevated p-4 rounded-lg border border-app-default">
-                  <h4 className="font-medium text-app-muted mb-3 text-sm">Max Storage Capacity</h4>
-                  <div className="grid grid-cols-1 gap-4">
-                    <TextInput
-                      name="maximumCapacity"
-                      label="No of Bags (50 KG)"
-                      placeholder="Max no. of bags"
-                      required
-                      disabled={isDisabled}
-                      type="number"
-                      min={0}
-                      max={1000000}
-                    />
-                    <TextInput
-                      name="storageCapacity"
-                      label="Max Weight (MT)"
-                      placeholder="Auto Calculated"
-                      required
-                      disabled={true}
-                      type="number"
-                      min={0}
-                      max={100000}
-                    />
-                  </div>
-                </div>
-
-                {/* Current Storage */}
-                <div className="bg-app-elevated p-4 rounded-lg border border-app-default">
-                  <h4 className="font-medium text-app-muted mb-3 text-sm">
-                    Current Storage Capacity
-                  </h4>
-                  <div className="grid grid-cols-1 gap-4">
-                    <TextInput
-                      name="currentCapacity"
-                      label="No Of Bags (50 KG Each)"
-                      placeholder="Current no. of bags"
-                      required
-                      disabled={isDisabled}
-                      type="number"
-                      min={0}
-                      max={1000000}
-                    />
-                    <TextInput
-                      name="currentWeight"
-                      label="Current Weight (MT)"
-                      placeholder="Auto Calculated"
-                      disabled={true}
-                      type="number"
-                      min={0}
-                      max={100000}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="border-t border-app-default" />
-
-            {/* Incharge Details Section */}
-            <div>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <SelectInput
-                  name="inchargeUserId"
-                  label="Warehouse Incharge"
-                  options={userOptions as any}
-                  disabled={isDisabled || mode === 'update' || usersLoading}
-                  placeholder="Select incharge"
-                />
-                <TextInput
-                  name="inchargeDesignation"
-                  label="Designation"
-                  placeholder="Incharge Designation"
-                  disabled={true}
-                />
-                <TextInput
-                  name="inchargeEmail"
-                  label="Email"
-                  placeholder="Incharge Email"
-                  disabled={true}
-                />
-                <TextInput
-                  name="mobile"
-                  label="Mobile"
-                  placeholder="Incharge Phone"
-                  disabled={true}
-                />
-              </div>
-            </div>
+    <div className="w-full pb-10">
+      <Card
+        className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-md dark:bg-gray-800 dark:border-gray-700"
+        title={
+          <div className="flex items-center gap-3 py-1">
+            <span className="text-xl font-bold text-[var(--color-app-text-primary)] dark:text-white">
+              {mode === 'create' ? 'Add New Warehouse' : 'Update Warehouse Details'}
+            </span>
           </div>
+        }
+      >
+        <FormikProvider value={formik}>
+          <Form>
+            <div className="space-y-8">
+              {/* Basic Information Section */}
+              <div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <SelectInput
+                    name="stateId"
+                    label="State"
+                    required
+                    options={stateOptions as any}
+                    disabled={isDisabled || mode === 'update' || statesLoading}
+                    placeholder="Select state"
+                  />
+                  <SelectInput
+                    name="commissionaryId"
+                    label="Commissionary"
+                    options={commissionaryOptions as any}
+                    disabled={
+                      isDisabled ||
+                      mode === 'update' ||
+                      !formik.values.stateId ||
+                      commissionariesLoading
+                    }
+                    placeholder="Select commissionary (optional)"
+                  />
+                  <SelectInput
+                    name="districtId"
+                    label="District"
+                    required
+                    options={districtOptions as any}
+                    disabled={isDisabled || mode === 'update' || districtsLoading}
+                    placeholder="Select district"
+                  />
+                </div>
 
-          {/* <CameraMapper
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                  <SelectInput
+                    name="type"
+                    label="Warehouse Type"
+                    required
+                    options={WAREHOUSE_TYPES}
+                    disabled={isDisabled || mode === 'update'}
+                    placeholder="Select warehouse type"
+                  />
+                  <TextInput
+                    name="warehouseCode"
+                    label="Warehouse Code"
+                    required
+                    disabled={true}
+                    placeholder="Auto-generated Code"
+                    minLength={3}
+                    maxLength={100}
+                  />
+                  <TextInput
+                    name="name"
+                    label="Name"
+                    required
+                    disabled={isDisabled}
+                    placeholder="e.g. Central Warehouse - Kolkata"
+                    minLength={3}
+                    maxLength={100}
+                  />
+                </div>
+              </div>
+
+              <div className="border-t border-app-default dark:border-gray-700" />
+
+              {/* Location Details Section */}
+              <div>
+                <TextAreaInput
+                  name="address"
+                  label="Address"
+                  required
+                  disabled={isDisabled}
+                  placeholder="Enter Complete Address of Warehouse"
+                  minLength={10}
+                  maxLength={500}
+                />
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                  <TextInput
+                    name="pinCode"
+                    label="Pin Code"
+                    required
+                    disabled={isDisabled}
+                    placeholder="Enter Pin Code"
+                    type="number"
+                    minLength={6}
+                    maxLength={6}
+                    pattern="\d{6}"
+                  />
+                  <TextInput
+                    name="latitude"
+                    label="Latitude"
+                    disabled={isDisabled}
+                    placeholder="e.g. 22.5726"
+                    type="text"
+                    pattern="^-?\d*(\.\d*)?$"
+                  />
+                  <TextInput
+                    name="longitude"
+                    label="Longitude"
+                    disabled={isDisabled}
+                    placeholder="e.g. 88.3639"
+                    type="text"
+                    pattern="^-?\d*(\.\d*)?$"
+                  />
+                </div>
+              </div>
+
+              <div className="border-t border-app-default dark:border-gray-700" />
+
+              {/* Media & Description Section */}
+              <div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FileInput
+                    name="whImageAndVideo"
+                    label="Warehouse Images & Videos"
+                    accept="image/*,video/*"
+                    multiple
+                    disabled={isDisabled}
+                    isEditMode={mode === 'update'}
+                    folder="warehouse-images"
+                  />
+                  <FileInput
+                    name="mapImages"
+                    label="Map Images"
+                    accept="image/*"
+                    multiple
+                    disabled={isDisabled}
+                    isEditMode={mode === 'update'}
+                    folder="warehouse-maps"
+                  />
+                </div>
+                <div className="mt-4">
+                  <RichTextInput
+                    name="aboutWarehouse"
+                    label="About Warehouse"
+                    placeholder="Enter details about the warehouse..."
+                    disabled={isDisabled}
+                    maxLength={2000}
+                  />
+                </div>
+              </div>
+
+              <div className="border-t border-app-default dark:border-gray-700" />
+
+              {/* Dimensions Section */}
+              <div>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <TextInput
+                    name="landArea"
+                    label="Land Area (Sq m)"
+                    placeholder="Total land area"
+                    required
+                    disabled={isDisabled}
+                    type="number"
+                    min={0}
+                    max={1000000}
+                  />
+                  <TextInput
+                    name="warehouseLength"
+                    label="Length (m)"
+                    placeholder="Length in meters"
+                    disabled={isDisabled}
+                    type="number"
+                    min={0}
+                    max={1000}
+                    required={true}
+                  />
+                  <TextInput
+                    name="width"
+                    label="Width (m)"
+                    placeholder="Width in meters"
+                    required
+                    disabled={isDisabled}
+                    type="number"
+                    min={0}
+                    max={1000}
+                  />
+                  <TextInput
+                    name="height"
+                    label="Height (m)"
+                    placeholder="Height in meters"
+                    required
+                    disabled={isDisabled}
+                    type="number"
+                    min={0}
+                    max={500}
+                  />
+                </div>
+              </div>
+
+              <div className="border-t border-app-default dark:border-gray-700" />
+
+              {/* Capacity Information Section */}
+              <div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {/* Max Storage */}
+                  <div className="bg-app-elevated p-4 rounded-lg border border-app-default dark:bg-gray-800 dark:border-gray-700">
+                    <h4 className="font-medium text-app-muted mb-3 text-sm dark:text-gray-400">Max Storage Capacity</h4>
+                    <div className="grid grid-cols-1 gap-4">
+                      <TextInput
+                        name="maximumCapacity"
+                        label="No of Bags (50 KG)"
+                        placeholder="Max no. of bags"
+                        required
+                        disabled={isDisabled}
+                        type="number"
+                        min={0}
+                        max={1000000}
+                      />
+                      <TextInput
+                        name="storageCapacity"
+                        label="Max Weight (MT)"
+                        placeholder="Auto Calculated"
+                        required
+                        disabled={true}
+                        type="number"
+                        min={0}
+                        max={100000}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Current Storage */}
+                  <div className="bg-app-elevated p-4 rounded-lg border border-app-default dark:bg-gray-800 dark:border-gray-700">
+                    <h4 className="font-medium text-app-muted mb-3 text-sm dark:text-gray-400">
+                      Current Storage Capacity
+                    </h4>
+                    <div className="grid grid-cols-1 gap-4">
+                      <TextInput
+                        name="currentCapacity"
+                        label="No Of Bags (50 KG Each)"
+                        placeholder="Current no. of bags"
+                        required
+                        disabled={isDisabled}
+                        type="number"
+                        min={0}
+                        max={1000000}
+                      />
+                      <TextInput
+                        name="currentWeight"
+                        label="Current Weight (MT)"
+                        placeholder="Auto Calculated"
+                        disabled={true}
+                        type="number"
+                        min={0}
+                        max={100000}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-app-default dark:border-gray-700" />
+
+              {/* Incharge Details Section */}
+              <div>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <SelectInput
+                    name="inchargeUserId"
+                    label="Warehouse Incharge"
+                    options={userOptions as any}
+                    disabled={isDisabled || mode === 'update' || usersLoading}
+                    placeholder="Select incharge"
+                  />
+                  <TextInput
+                    name="inchargeDesignation"
+                    label="Designation"
+                    placeholder="Incharge Designation"
+                    disabled={true}
+                  />
+                  <TextInput
+                    name="inchargeEmail"
+                    label="Email"
+                    placeholder="Incharge Email"
+                    disabled={true}
+                  />
+                  <TextInput
+                    name="mobile"
+                    label="Mobile"
+                    placeholder="Incharge Phone"
+                    disabled={true}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* <CameraMapper
             value={formik.values.cameraIds}
             onChange={ids => formik.setFieldValue('cameraIds', ids)}
             disabled={isDisabled}
           /> */}
 
-          <div className="app-form-actions">
-            {mode === 'update' && !isEditMode && (
-              <button
-                type="button"
-                onClick={() => setIsEditMode(true)}
-                className="rounded bg-app-primary px-4 py-2 text-white transition-colors hover:bg-[var(--color-app-secondary)]"
-              >
-                Edit
-              </button>
-            )}
-            {(isEditMode || mode === 'create') && (
-              <Button
-                type="primary"
-                htmlType="submit"
-                className="min-w-30 !border-none !bg-[var(--color-app-primary)] px-6 py-2 !shadow-sm hover:!bg-[var(--color-app-secondary)]"
-                size="large"
-                loading={formik.isSubmitting}
-                disabled={!formik.isValid || formik.isSubmitting}
-                style={{
-                  color: !formik.isValid || formik.isSubmitting ? 'white' : '#f8fafc',
-                }}
-              >
-                {mode === 'create' ? 'Save' : 'Update'}
-              </Button>
-            )}
-          </div>
-        </Form>
-      </FormikProvider>
+            <div className="app-form-actions">
+              {mode === 'update' && !isEditMode && (
+                <button
+                  type="button"
+                  onClick={() => setIsEditMode(true)}
+                  className="rounded bg-app-primary px-4 py-2 text-white transition-colors hover:bg-[var(--color-app-secondary)]"
+                >
+                  Edit
+                </button>
+              )}
+              {(isEditMode || mode === 'create') && (
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  className="min-w-30 !border-none !bg-[var(--color-app-primary)] px-6 py-2 !shadow-sm hover:!bg-[var(--color-app-secondary)]"
+                  size="large"
+                  loading={formik.isSubmitting}
+                  disabled={!formik.isValid || formik.isSubmitting}
+                  style={{
+                    color: !formik.isValid || formik.isSubmitting ? 'white' : '#f8fafc',
+                  }}
+                >
+                  {mode === 'create' ? 'Save' : 'Update'}
+                </Button>
+              )}
+            </div>
+          </Form>
+        </FormikProvider>
+      </Card>
     </div>
   );
 };
