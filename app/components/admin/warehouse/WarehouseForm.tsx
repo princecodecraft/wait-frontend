@@ -1,5 +1,5 @@
 'use client';
-import { Button, Card, Typography } from 'antd';
+import { Button, Card, Checkbox, Typography } from 'antd';
 import { useFormik, FormikProvider, Form } from 'formik';
 import FileInput from '@/components/common/form/FileInput';
 import RichTextInput from '@/components/common/form/RichTextInput';
@@ -69,6 +69,8 @@ interface FormValues {
   inchargeDesignation?: string;
   cameraIds: string[];
   mapImages: string[];
+  isDividedInSections: boolean;
+  isMultiShed: boolean;
 }
 
 const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
@@ -521,112 +523,138 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
 
               {/* Dimensions Section */}
               <div>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <TextInput
-                    name="landArea"
-                    label="Land Area (Sq m)"
-                    placeholder="Total land area"
-                    required
-                    disabled={isDisabled}
-                    type="number"
-                    min={0}
-                    max={1000000}
-                  />
-                  <TextInput
-                    name="warehouseLength"
-                    label="Length (m)"
-                    placeholder="Length in meters"
-                    disabled={isDisabled}
-                    type="number"
-                    min={0}
-                    max={1000}
-                    required={true}
-                  />
-                  <TextInput
-                    name="width"
-                    label="Width (m)"
-                    placeholder="Width in meters"
-                    required
-                    disabled={isDisabled}
-                    type="number"
-                    min={0}
-                    max={1000}
-                  />
-                  <TextInput
-                    name="height"
-                    label="Height (m)"
-                    placeholder="Height in meters"
-                    required
-                    disabled={isDisabled}
-                    type="number"
-                    min={0}
-                    max={500}
-                  />
+                <div className="mb-4">
+                  <Checkbox
+                    checked={formik.values.isMultiShed}
+                    onChange={e => {
+                      const isChecked = e.target.checked;
+                      formik.setFieldValue('isMultiShed', isChecked);
+                    }}
+                  >
+                    Are there multiple sheds in the warehouse?
+                  </Checkbox>
                 </div>
+
+                {!formik.values.isMultiShed && (
+                  <div>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <TextInput
+                        name="landArea"
+                        label="Total Land Area (Sq m)"
+                        placeholder="Total land area"
+                        disabled={isDisabled}
+                        type="number"
+                        min={0}
+                        max={1000000}
+                      />
+                      <TextInput
+                        name="warehouseLength"
+                        label="Warehouse Length (m)"
+                        placeholder="Warehouse Length in meters"
+                        disabled={isDisabled}
+                        type="number"
+                        min={0}
+                        max={1000}
+                      />
+                      <TextInput
+                        name="width"
+                        label="Warehouse Width (m)"
+                        placeholder="Warehouse Width in meters"
+                        disabled={isDisabled}
+                        type="number"
+                        min={0}
+                        max={1000}
+                      />
+                      <TextInput
+                        name="height"
+                        label="Warehouse Height (m)"
+                        placeholder="Warehouse Height in meters"
+                        disabled={isDisabled}
+                        type="number"
+                        min={0}
+                        max={500}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="border-t border-app-default dark:border-gray-700" />
 
               {/* Capacity Information Section */}
               <div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  {/* Max Storage */}
-                  <div className="bg-app-elevated p-4 rounded-lg border border-app-default dark:bg-gray-800 dark:border-gray-700">
-                    <h4 className="font-medium text-app-muted mb-3 text-sm dark:text-gray-400">
-                      Max Storage Capacity
-                    </h4>
-                    <div className="grid grid-cols-1 gap-4">
-                      <TextInput
-                        name="maximumCapacity"
-                        label="No of Bags (50 KG)"
-                        placeholder="Max no. of bags"
-                        required
-                        disabled={isDisabled}
-                        type="number"
-                        min={0}
-                        max={1000000}
-                      />
-                      <TextInput
-                        name="storageCapacity"
-                        label="Max Weight (MT)"
-                        placeholder="Auto Calculated"
-                        required
-                        disabled={true}
-                        type="number"
-                        min={0}
-                        max={100000}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Current Storage */}
-                  <div className="bg-app-elevated p-4 rounded-lg border border-app-default dark:bg-gray-800 dark:border-gray-700">
-                    <h4 className="font-medium text-app-muted mb-3 text-sm dark:text-gray-400">
-                      Current Storage Capacity
-                    </h4>
-                    <div className="grid grid-cols-1 gap-4">
-                      <TextInput
-                        name="currentCapacity"
-                        label="No Of Bags (50 KG Each)"
-                        placeholder="Current no. of bags"
-                        required
-                        disabled={isDisabled}
-                        type="number"
-                        min={0}
-                        max={1000000}
-                      />
-                      <TextInput
-                        name="currentWeight"
-                        label="Current Weight (MT)"
-                        placeholder="Auto Calculated"
-                        disabled={true}
-                        type="number"
-                        min={0}
-                        max={100000}
-                      />
-                    </div>
-                  </div>
+                <div className="mb-4">
+                  <Checkbox
+                    checked={formik.values.isDividedInSections}
+                    onChange={e => {
+                      const isChecked = e.target.checked;
+                      formik.setFieldValue('isDividedInSections', isChecked);
+                    }}
+                  >
+                    Is the warehouse divided in sections?
+                  </Checkbox>
                 </div>
+
+                {!formik.values.isDividedInSections && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {/* Max Storage */}
+                    <div className="bg-app-elevated p-4 rounded-lg border border-app-default dark:bg-gray-800 dark:border-gray-700">
+                      <h4 className="font-medium text-app-muted mb-3 text-sm dark:text-gray-400">
+                        Max Storage Capacity
+                      </h4>
+                      <div className="grid grid-cols-1 gap-4">
+                        <TextInput
+                          name="maximumCapacity"
+                          label="No of Bags (50 KG)"
+                          placeholder="Max no. of bags"
+                          required
+                          disabled={isDisabled}
+                          type="number"
+                          min={0}
+                          max={1000000}
+                        />
+                        <TextInput
+                          name="storageCapacity"
+                          label="Max Weight (MT)"
+                          placeholder="Auto Calculated"
+                          required
+                          disabled={true}
+                          type="number"
+                          min={0}
+                          max={100000}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Current Storage */}
+                    <div className="bg-app-elevated p-4 rounded-lg border border-app-default dark:bg-gray-800 dark:border-gray-700">
+                      <h4 className="font-medium text-app-muted mb-3 text-sm dark:text-gray-400">
+                        Current Storage Capacity
+                      </h4>
+                      <div className="grid grid-cols-1 gap-4">
+                        <TextInput
+                          name="currentCapacity"
+                          label="No Of Bags (50 KG Each)"
+                          placeholder="Current no. of bags"
+                          required
+                          disabled={isDisabled}
+                          type="number"
+                          min={0}
+                          max={1000000}
+                        />
+                        <TextInput
+                          name="currentWeight"
+                          label="Current Weight (MT)"
+                          placeholder="Auto Calculated"
+                          disabled={true}
+                          type="number"
+                          min={0}
+                          max={100000}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="border-t border-app-default dark:border-gray-700" />

@@ -78,9 +78,28 @@ export const mainNavItems: SidebarNavItem[] = [
     id: 'warehouse',
     name: 'Warehouse',
     icon: <Warehouse />,
-    path: '/admin/warehouse',
     roles: [UserRole.SuperAdmin, UserRole.Admin, UserRole.WhInCharge],
-    permission: 'warehouse:list',
+    subItems: [
+      {
+        id: 'warehouse-list',
+        name: 'Warehouse List',
+        path: '/admin/warehouse',
+        icon: <Warehouse />,
+        permission: 'warehouse:list',
+      },
+      {
+        id: 'wh-sheds',
+        name: 'WH Sheds',
+        path: '/admin/warehouse/sheds',
+        icon: <Warehouse />,
+      },
+      {
+        id: 'wh-sections',
+        name: 'WH Sections',
+        path: '/admin/warehouse/sections',
+        icon: <Warehouse />,
+      },
+    ],
   },
   {
     id: 'vehicles',

@@ -1,13 +1,14 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Modal, Pagination, Table, Popconfirm } from 'antd';
+import { Button, Modal, Pagination, Table } from 'antd';
 import {
   ExclamationCircleOutlined,
   PlusOutlined,
   ReloadOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  EyeOutlined,
+  RightOutlined,
+  DownOutlined,
+  PlusSquareOutlined,
+  MinusOutlined,
 } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
@@ -285,13 +286,12 @@ const WarehouseList = () => {
           const activeState = resolveWarehouseActive(record);
           return (
             <span
-              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
-                activeState === 'active'
-                  ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
-                  : activeState === 'inactive'
-                    ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-                    : 'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300'
-              } dark:border-transparent`}
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${activeState === 'active'
+                ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
+                : activeState === 'inactive'
+                  ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
+                  : 'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300'
+                } dark:border-transparent`}
             >
               {activeState === 'active'
                 ? 'Active'
@@ -305,7 +305,6 @@ const WarehouseList = () => {
       {
         title: 'Actions',
         key: 'actions',
-        fixed: 'right',
         width: 120,
         render: (_: unknown, record: WarehouseRecord) => (
           <div className="flex w-full items-center justify-end">
@@ -388,6 +387,89 @@ const WarehouseList = () => {
               pagination={false}
               scroll={{ x: 'max-content' }}
               size="middle"
+              expandable={{
+                expandIcon: ({ expanded, onExpand, record }) => {
+                  if (!record.sheds || record.sheds.length === 0) return null;
+                  return (
+                    <div
+                      className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors ${expanded
+                        ? 'border-app-primary bg-app-primary text-white'
+                        : 'border-gray-300 bg-white text-gray-500 hover:border-app-primary hover:text-app-primary dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                        }`}
+                      onClick={e => onExpand(record, e)}
+                    >
+                      {expanded ? <MinusOutlined className="text-xs" /> : <PlusOutlined className="text-xs" />}
+                    </div>
+                  );
+                },
+                expandedRowRender: (warehouse) => {
+                  if (!warehouse.sheds || warehouse.sheds.length === 0) {
+                    return <p className="m-0 text-app-muted dark:text-gray-400">No sheds available.</p>;
+                  }
+                  return (
+                    <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                      <h4 className="mb-2 font-semibold text-gray-700 dark:text-gray-200">Sheds</h4>
+                      <Table
+                        columns={[
+                          { title: 'Shed Name', dataIndex: 'shedName', key: 'shedName' },
+                          { title: 'Code', dataIndex: 'shedCode', key: 'shedCode' },
+                          { title: 'Type', dataIndex: 'shedType', key: 'shedType' },
+                          { title: 'Length (m)', dataIndex: 'length', key: 'length' },
+                          { title: 'Width (m)', dataIndex: 'width', key: 'width' },
+                          { title: 'Height (m)', dataIndex: 'height', key: 'height' },
+                          { title: 'Status', dataIndex: 'status', key: 'status' },
+                        ]}
+                        dataSource={warehouse.sheds}
+                        pagination={false}
+                        rowKey="id"
+                        size="small"
+                        scroll={{ x: 'max-content' }}
+                        expandable={{
+                          expandIcon: ({ expanded, onExpand, record }) => {
+                            if (!record.sections || record.sections.length === 0) return null;
+                            return (
+                              <div
+                                className={`flex h-5 w-5 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
+                                  ? 'border-orange-500 bg-orange-500 text-white'
+                                  : 'border-gray-300 bg-white text-gray-500 hover:border-orange-500 hover:text-orange-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                                  }`}
+                                onClick={e => onExpand(record, e)}
+                              >
+                                {expanded ? <MinusOutlined className="text-[10px]" /> : <PlusOutlined className="text-[10px]" />}
+                              </div>
+                            );
+                          },
+                          expandedRowRender: (shed) => {
+                            if (!shed.sections || shed.sections.length === 0) {
+                              return <p className="m-0 text-app-muted dark:text-gray-400">No sections available.</p>;
+                            }
+                            return (
+                              <div className="p-4 bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-700">
+                                <h5 className="mb-2 font-semibold text-gray-700 dark:text-gray-200">Sections</h5>
+                                <Table
+                                  columns={[
+                                    { title: 'Section Name', dataIndex: 'sectionName', key: 'sectionName' },
+                                    { title: 'Code', dataIndex: 'sectionCode', key: 'sectionCode' },
+                                    { title: 'Type', dataIndex: 'sectionType', key: 'sectionType' },
+                                    { title: 'Capacity', dataIndex: 'capacity', key: 'capacity' },
+                                    { title: 'Rack Count', dataIndex: 'rackCount', key: 'rackCount' },
+                                    { title: 'Status', dataIndex: 'status', key: 'status' },
+                                  ]}
+                                  dataSource={shed.sections}
+                                  pagination={false}
+                                  rowKey="id"
+                                  size="small"
+                                  scroll={{ x: 'max-content' }}
+                                />
+                              </div>
+                            );
+                          }
+                        }}
+                      />
+                    </div>
+                  );
+                },
+              }}
               locale={{
                 emptyText: (
                   <div

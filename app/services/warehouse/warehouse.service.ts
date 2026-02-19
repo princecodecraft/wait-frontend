@@ -2,6 +2,7 @@ import { AxiosResponse } from 'axios';
 import { axiosClient } from '@/lib/http/axiosClient';
 import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
 import { ApiResponse, PaginatedData } from '@/types/common.types';
+import { Shed } from '@/types/shed.types';
 
 export interface Warehouse {
   id: number;
@@ -31,6 +32,7 @@ export interface Warehouse {
   mapImages?: string[] | null;
   createdAt?: string;
   updatedAt?: string;
+  sheds?: Shed[];
 }
 
 export interface CreateWarehousePayload {
@@ -59,7 +61,7 @@ export interface CreateWarehousePayload {
   mapImages?: string[] | null;
 }
 
-export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> {}
+export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> { }
 
 export interface WarehouseQuery {
   page?: number;

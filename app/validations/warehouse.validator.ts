@@ -33,6 +33,8 @@ export interface WarehouseFormValues {
   inchargeDesignation?: string;
   cameraIds: string[]; // Added
   mapImages: string[];
+  isDividedInSections: boolean;
+  isMultiShed: boolean;
 }
 
 const num = Yup.number()
@@ -84,29 +86,56 @@ export const buildWarehouseSchema = () =>
     aboutWarehouse: Yup.string().max(2000, 'About Warehouse cannot exceed 2000 characters'),
 
     landArea: num
-      .required('Land Area is required')
+      .nullable()
+      .optional()
       .max(1000000, 'Land Area cannot exceed 1,000,000'),
 
     warehouseLength: num
+      .nullable()
       .optional()
-      .max(1000, 'Warehouse Length cannot exceed 1000')
-      .required('Warehouse Length is required'),
+      .max(1000, 'Warehouse Length cannot exceed 1000'),
 
-    width: num.required('Width is required').max(1000, 'Width cannot exceed 1000'),
+    width: num.nullable().optional().max(1000, 'Width cannot exceed 1000'),
 
-    height: num.required('Height is required').max(500, 'Height cannot exceed 500'),
+    height: num.nullable().optional().max(500, 'Height cannot exceed 500'),
 
-    maximumCapacity: num
-      .required('Maximum Capacity is required')
-      .max(1000000, 'Maximum Capacity cannot exceed 1,000,000'),
+    isDividedInSections: Yup.boolean(),
 
-    currentCapacity: num
-      .required('Current Capacity is required')
-      .max(1000000, 'Current Capacity cannot exceed 1,000,000'),
+    maximumCapacity: Yup.number().when('isDividedInSections', {
+      is: false,
+      then: schema =>
+        schema
+          .transform(v => (v === '' || v === null ? undefined : Number(v)))
+          .typeError('Must be a number')
+          .positive('Must be positive')
+          .required('Maximum Capacity is required')
+          .max(1000000, 'Maximum Capacity cannot exceed 1,000,000'),
+      otherwise: schema => schema.nullable().optional(),
+    }),
 
-    storageCapacity: num
-      .required('Storage Capacity is required')
-      .max(100000, 'Storage Capacity cannot exceed 100,000'),
+    currentCapacity: Yup.number().when('isDividedInSections', {
+      is: false,
+      then: schema =>
+        schema
+          .transform(v => (v === '' || v === null ? undefined : Number(v)))
+          .typeError('Must be a number')
+          .positive('Must be positive')
+          .required('Current Capacity is required')
+          .max(1000000, 'Current Capacity cannot exceed 1,000,000'),
+      otherwise: schema => schema.nullable().optional(),
+    }),
+
+    storageCapacity: Yup.number().when('isDividedInSections', {
+      is: false,
+      then: schema =>
+        schema
+          .transform(v => (v === '' || v === null ? undefined : Number(v)))
+          .typeError('Must be a number')
+          .positive('Must be positive')
+          .required('Storage Capacity is required')
+          .max(100000, 'Storage Capacity cannot exceed 100,000'),
+      otherwise: schema => schema.nullable().optional(),
+    }),
 
     currentWeight: num.optional(),
 
@@ -114,51 +143,99 @@ export const buildWarehouseSchema = () =>
 
     cameraIds: Yup.array().of(Yup.string()).default([]),
     mapImages: Yup.array().of(Yup.string()),
+    isMultiShed: Yup.boolean(),
   });
 
 export const normalizeWarehouseToFormValues = (
   warehouse?: Warehouse | null,
-): WarehouseFormValues => ({
-  name: warehouse?.warehouseName ?? (warehouse as any)?.name ?? null,
-  warehouseCode: warehouse?.warehouseCode ?? (warehouse as any)?.code ?? null,
-  type: warehouse?.warehouseType ?? (warehouse as any)?.type ?? null,
-  stateId: warehouse?.stateId ?? (warehouse as any)?.state?.id ?? null,
-  commissionaryId: warehouse?.commissionaryId ?? (warehouse as any)?.commissionary?.id ?? null,
-  districtId: warehouse?.districtId ?? (warehouse as any)?.district?.id ?? null,
-  address: warehouse?.warehouseAddress ?? (warehouse as any)?.address ?? null,
-  pinCode: warehouse?.pincode ? String(warehouse.pincode) : ((warehouse as any)?.pinCode ?? null),
-  latitude: warehouse?.latitude ?? null,
-  longitude: warehouse?.longitude ?? null,
-  whImageAndVideo: warehouse?.warehouseMedia ?? (warehouse as any)?.whImageAndVideo ?? [],
-  aboutWarehouse: warehouse?.warehouseDetail ?? (warehouse as any)?.aboutWarehouse ?? null,
-  landArea: warehouse?.landArea ?? null,
-  warehouseLength: warehouse?.warehouseLength ?? null,
-  width: warehouse?.warehouseWidth ?? (warehouse as any)?.width ?? null,
-  height: warehouse?.warehouseHeight ?? (warehouse as any)?.height ?? null,
-  maximumCapacity: warehouse?.maxCapacityBags ?? (warehouse as any)?.maximumCapacity ?? null,
-  currentCapacity: warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity ?? null,
-  storageCapacity: warehouse?.storageCapacity ?? null,
-  currentWeight:
-    (warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity)
-      ? Number(warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity) * 0.05
-      : null,
-  inchargeUserId:
-    warehouse?.inchargeUserId ??
-    (warehouse as any)?.inchargesId ??
-    (warehouse as any)?.incharges?.id ??
-    null,
-  inchargeEmail: (warehouse as any)?.incharges?.email ?? undefined,
-  mobile: (warehouse as any)?.incharges?.mobile ?? undefined,
-  inchargeDesignation: (warehouse as any)?.incharges?.designation ?? undefined,
-  cameraIds: (warehouse as any)?.cameras?.map((c: any) => c.id || c.cameraId) ?? [],
-  mapImages: (warehouse as any)?.mapImages ?? [],
-});
+): WarehouseFormValues => {
+  // Logic to determine isDividedInSections:
+  // If creating new (warehouse is null), default to TRUE (checked).
+  // If updating:
+  //   - If maxCapacityBags is > 0, then it's NOT divided in sections (checkbox unchecked).
+  //   - Else (0 or null), it IS divided in sections (checkbox checked).
+  let isDivided = true;
+  if (warehouse) {
+    const cap = warehouse.maxCapacityBags ?? (warehouse as any)?.maximumCapacity;
+    if (cap && Number(cap) > 0) {
+      isDivided = false;
+    } else {
+      isDivided = true;
+    }
+  }
+
+  // Logic for isMultiShed (formerly hasDimensions):
+  // If creating new: default to TRUE (Checked -> Dimensions HIDDEN).
+  // If updating:
+  //   - If any dimension > 0, then isMultiShed = FALSE (Unchecked -> Dimensions VISIBLE).
+  //   - Else, isMultiShed = TRUE.
+  let isMultiShed = true;
+  if (warehouse) {
+    if (
+      (warehouse.landArea && warehouse.landArea > 0) ||
+      (warehouse.warehouseLength && warehouse.warehouseLength > 0) ||
+      (warehouse.warehouseWidth && warehouse.warehouseWidth > 0) ||
+      (warehouse.warehouseHeight && warehouse.warehouseHeight > 0)
+    ) {
+      isMultiShed = false;
+    }
+  }
+
+  return {
+    name: warehouse?.warehouseName ?? (warehouse as any)?.name ?? null,
+    warehouseCode: warehouse?.warehouseCode ?? (warehouse as any)?.code ?? null,
+    type: warehouse?.warehouseType ?? (warehouse as any)?.type ?? null,
+    stateId: warehouse?.stateId ?? (warehouse as any)?.state?.id ?? null,
+    commissionaryId: warehouse?.commissionaryId ?? (warehouse as any)?.commissionary?.id ?? null,
+    districtId: warehouse?.districtId ?? (warehouse as any)?.district?.id ?? null,
+    address: warehouse?.warehouseAddress ?? (warehouse as any)?.address ?? null,
+    pinCode: warehouse?.pincode
+      ? String(warehouse.pincode)
+      : (warehouse as any)?.pinCode ?? null,
+    latitude: warehouse?.latitude ?? null,
+    longitude: warehouse?.longitude ?? null,
+    whImageAndVideo: warehouse?.warehouseMedia ?? (warehouse as any)?.whImageAndVideo ?? [],
+    aboutWarehouse: warehouse?.warehouseDetail ?? (warehouse as any)?.aboutWarehouse ?? null,
+    landArea: warehouse?.landArea ?? null,
+    warehouseLength: warehouse?.warehouseLength ?? null,
+    width: warehouse?.warehouseWidth ?? (warehouse as any)?.width ?? null,
+    height: warehouse?.warehouseHeight ?? (warehouse as any)?.height ?? null,
+
+    isDividedInSections: isDivided,
+    isMultiShed: isMultiShed,
+
+    maximumCapacity: warehouse?.maxCapacityBags ?? (warehouse as any)?.maximumCapacity ?? null,
+    currentCapacity: warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity ?? null,
+    storageCapacity: warehouse?.storageCapacity ?? null,
+    currentWeight:
+      warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity
+        ? Number(warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity) * 0.05
+        : null,
+    inchargeUserId:
+      warehouse?.inchargeUserId ??
+      (warehouse as any)?.inchargesId ??
+      (warehouse as any)?.incharges?.id ??
+      null,
+    inchargeEmail: (warehouse as any)?.incharges?.email ?? undefined,
+    mobile: (warehouse as any)?.incharges?.mobile ?? undefined,
+    inchargeDesignation: (warehouse as any)?.incharges?.designation ?? undefined,
+    cameraIds: (warehouse as any)?.cameras?.map((c: any) => c.id || c.cameraId) ?? [],
+    mapImages: (warehouse as any)?.mapImages ?? [],
+  };
+};
 
 export const buildWarehousePayload = (
   values: WarehouseFormValues,
 ): Partial<CreateWarehousePayload> | Partial<UpdateWarehousePayload> => {
-  const parseNum = (v: any) => (v !== null && v !== undefined && v !== '' ? Number(v) : undefined);
-  const parseNumOrNull = (v: any) => (v !== null && v !== undefined && v !== '' ? Number(v) : null);
+  const parseNum = (v: any) =>
+    v !== null && v !== undefined && v !== '' ? Number(v) : undefined;
+  const parseNumOrNull = (v: any) =>
+    v !== null && v !== undefined && v !== '' ? Number(v) : null;
+
+  // If divided in sections, send null for these capacities
+  // If divided in sections, send null for these capacities
+  const isDivided = values.isDividedInSections;
+  const isMultiShed = values.isMultiShed;
 
   return {
     warehouseName: values.name?.trim(),
@@ -170,19 +247,21 @@ export const buildWarehousePayload = (
     warehouseMedia: values.whImageAndVideo?.length ? values.whImageAndVideo : null,
     mapImages: values.mapImages?.length ? values.mapImages : [],
     warehouseDetail: values.aboutWarehouse || null,
-    landArea: parseNum(values.landArea),
-    warehouseLength: parseNumOrNull(values.warehouseLength),
-    warehouseWidth: parseNum(values.width),
-    warehouseHeight: parseNum(values.height),
-    storageCapacity: parseNum(values.storageCapacity),
-    bagsPresent: parseNum(values.currentCapacity),
-    maxCapacityBags: parseNum(values.maximumCapacity),
+    landArea: !isMultiShed ? parseNum(values.landArea) : null,
+    warehouseLength: !isMultiShed ? parseNumOrNull(values.warehouseLength) : null,
+    warehouseWidth: !isMultiShed ? parseNum(values.width) : null,
+    warehouseHeight: !isMultiShed ? parseNum(values.height) : null,
+
+    storageCapacity: isDivided ? null : parseNum(values.storageCapacity),
+    bagsPresent: isDivided ? null : parseNum(values.currentCapacity),
+    maxCapacityBags: isDivided ? null : parseNum(values.maximumCapacity),
+
     stateId: values.stateId || undefined,
     districtId: values.districtId || undefined,
     commissionaryId: values.commissionaryId ?? null,
     inchargeUserId: values.inchargeUserId ?? null,
     cameraIds: values.cameraIds ?? [],
     // avgQuintalPerMt: values.currentWeight ? Number(values.currentWeight) * 10 : null, // Assuming 1 MT = 10 Quintals, or leave null if unknown
-    currentWeight: parseNum(values.currentWeight),
+    currentWeight: isDivided ? null : parseNum(values.currentWeight),
   } as any;
 };
