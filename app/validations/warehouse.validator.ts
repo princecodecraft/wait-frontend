@@ -85,15 +85,9 @@ export const buildWarehouseSchema = () =>
 
     aboutWarehouse: Yup.string().max(2000, 'About Warehouse cannot exceed 2000 characters'),
 
-    landArea: num
-      .nullable()
-      .optional()
-      .max(1000000, 'Land Area cannot exceed 1,000,000'),
+    landArea: num.nullable().optional().max(1000000, 'Land Area cannot exceed 1,000,000'),
 
-    warehouseLength: num
-      .nullable()
-      .optional()
-      .max(1000, 'Warehouse Length cannot exceed 1000'),
+    warehouseLength: num.nullable().optional().max(1000, 'Warehouse Length cannot exceed 1000'),
 
     width: num.nullable().optional().max(1000, 'Width cannot exceed 1000'),
 
@@ -189,9 +183,7 @@ export const normalizeWarehouseToFormValues = (
     commissionaryId: warehouse?.commissionaryId ?? (warehouse as any)?.commissionary?.id ?? null,
     districtId: warehouse?.districtId ?? (warehouse as any)?.district?.id ?? null,
     address: warehouse?.warehouseAddress ?? (warehouse as any)?.address ?? null,
-    pinCode: warehouse?.pincode
-      ? String(warehouse.pincode)
-      : (warehouse as any)?.pinCode ?? null,
+    pinCode: warehouse?.pincode ? String(warehouse.pincode) : ((warehouse as any)?.pinCode ?? null),
     latitude: warehouse?.latitude ?? null,
     longitude: warehouse?.longitude ?? null,
     whImageAndVideo: warehouse?.warehouseMedia ?? (warehouse as any)?.whImageAndVideo ?? [],
@@ -208,7 +200,7 @@ export const normalizeWarehouseToFormValues = (
     currentCapacity: warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity ?? null,
     storageCapacity: warehouse?.storageCapacity ?? null,
     currentWeight:
-      warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity
+      (warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity)
         ? Number(warehouse?.bagsPresent ?? (warehouse as any)?.currentCapacity) * 0.05
         : null,
     inchargeUserId:
@@ -227,10 +219,8 @@ export const normalizeWarehouseToFormValues = (
 export const buildWarehousePayload = (
   values: WarehouseFormValues,
 ): Partial<CreateWarehousePayload> | Partial<UpdateWarehousePayload> => {
-  const parseNum = (v: any) =>
-    v !== null && v !== undefined && v !== '' ? Number(v) : undefined;
-  const parseNumOrNull = (v: any) =>
-    v !== null && v !== undefined && v !== '' ? Number(v) : null;
+  const parseNum = (v: any) => (v !== null && v !== undefined && v !== '' ? Number(v) : undefined);
+  const parseNumOrNull = (v: any) => (v !== null && v !== undefined && v !== '' ? Number(v) : null);
 
   // If divided in sections, send null for these capacities
   // If divided in sections, send null for these capacities

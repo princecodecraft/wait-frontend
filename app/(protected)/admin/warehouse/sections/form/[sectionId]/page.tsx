@@ -10,42 +10,42 @@ import { toasts } from '@/hooks/useToast';
 import { isCanceledError } from '@/lib/error-handler';
 
 export default function UpdateSectionPage() {
-    const params = useParams();
-    const [section, setSection] = useState<Section | null>(null);
-    const [loading, setLoading] = useState(true);
+  const params = useParams();
+  const [section, setSection] = useState<Section | null>(null);
+  const [loading, setLoading] = useState(true);
 
-    const fetchSection = useCallback(async () => {
-        try {
-            const data = await SectionService.fetchById(params.sectionId as string);
-            setSection(data);
-        } catch (error) {
-            if (!isCanceledError(error)) {
-                toasts.error('Failed to fetch section details');
-            }
-        } finally {
-            setLoading(false);
-        }
-    }, [params.sectionId]);
+  const fetchSection = useCallback(async () => {
+    try {
+      const data = await SectionService.fetchById(params.sectionId as string);
+      setSection(data);
+    } catch (error) {
+      if (!isCanceledError(error)) {
+        toasts.error('Failed to fetch section details');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [params.sectionId]);
 
-    useEffect(() => {
-        fetchSection();
-    }, [fetchSection]);
+  useEffect(() => {
+    fetchSection();
+  }, [fetchSection]);
 
-    if (loading) return <div>Loading...</div>;
+  if (loading) return <div>Loading...</div>;
 
-    return (
-        <>
-            <PageBreadCrumb
-                pageTitle="Update Section"
-                breadcrumbs={[
-                    { label: 'Admin', href: '/admin' },
-                    { label: 'Warehouses', href: '/admin/warehouse' },
-                    { label: 'Sections', href: '/admin/warehouse/sections' },
-                ]}
-            />
-            <div className="w-full">
-                <SectionForm mode="update" section={section} />
-            </div>
-        </>
-    );
+  return (
+    <>
+      <PageBreadCrumb
+        pageTitle="Update Section"
+        breadcrumbs={[
+          { label: 'Admin', href: '/admin' },
+          { label: 'Warehouses', href: '/admin/warehouse' },
+          { label: 'Sections', href: '/admin/warehouse/sections' },
+        ]}
+      />
+      <div className="w-full">
+        <SectionForm mode="update" section={section} />
+      </div>
+    </>
+  );
 }

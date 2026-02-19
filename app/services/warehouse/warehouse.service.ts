@@ -61,7 +61,7 @@ export interface CreateWarehousePayload {
   mapImages?: string[] | null;
 }
 
-export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> { }
+export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> {}
 
 export interface WarehouseQuery {
   page?: number;
