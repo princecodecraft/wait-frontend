@@ -164,7 +164,7 @@ export default function HlsPlayer({ src, onLive, onError }: Props) {
 
   const healthMap = {
     live: { color: 'green', label: 'LIVE' },
-    buffering: { color: 'gold', label: 'RECONNECTING...' }, // Updated label
+    buffering: { color: 'gold', label: 'BUFFERING...' }, // Updated label
     loading: { color: 'blue', label: 'LOADING' },
     offline: { color: 'red', label: 'OFFLINE' },
     inactive: { color: 'default', label: 'INACTIVE' },

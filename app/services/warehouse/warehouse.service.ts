@@ -15,6 +15,8 @@ export interface Warehouse {
   longitude?: number | null;
   warehouseMedia?: string[] | null;
   warehouseDetail?: string | null;
+  isMultiShed: boolean;
+  isDividedInSections: boolean;
   landArea?: number | null;
   warehouseLength?: number | null;
   warehouseWidth?: number | null;
@@ -30,6 +32,10 @@ export interface Warehouse {
   inchargeUserId: number;
   inchargesId?: number;
   mapImages?: string[] | null;
+  grossStorageVolume?: number | null;
+  maxNoOfBags?: number | null;
+  currentNoOfBags?: number | null;
+  maxWeight?: number | null;
   createdAt?: string;
   updatedAt?: string;
   sheds?: Shed[];
@@ -45,6 +51,8 @@ export interface CreateWarehousePayload {
   longitude?: number | null;
   warehouseMedia?: string[] | null;
   warehouseDetail?: string | null;
+  isMultiShed: boolean;
+  isDividedInSections: boolean;
   landArea?: number | null;
   warehouseLength?: number | null;
   warehouseWidth?: number | null;
@@ -59,9 +67,13 @@ export interface CreateWarehousePayload {
   commissionaryId?: number | null;
   inchargeUserId: number | null;
   mapImages?: string[] | null;
+  grossStorageVolume?: number | null;
+  maxNoOfBags?: number | null;
+  currentNoOfBags?: number | null;
+  maxWeight?: number | null;
 }
 
-export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> {}
+export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> { }
 
 export interface WarehouseQuery {
   page?: number;
@@ -76,19 +88,19 @@ export interface WarehouseQuery {
 
 export class WarehouseService {
   static async create(data: CreateWarehousePayload): Promise<Warehouse> {
-    const response: AxiosResponse<ApiResponse<Warehouse>> = await axiosClient.post(
+    const response: AxiosResponse<ApiResponse<any>> = await axiosClient.post(
       API_ENDPOINTS.WAREHOUSE,
       data,
     );
-    return response.data?.data as Warehouse;
+    return (response.data?.data?.data || response.data?.data) as Warehouse;
   }
 
   static async update(id: number | string, data: UpdateWarehousePayload): Promise<Warehouse> {
-    const response: AxiosResponse<ApiResponse<Warehouse>> = await axiosClient.patch(
+    const response: AxiosResponse<ApiResponse<any>> = await axiosClient.patch(
       `${API_ENDPOINTS.WAREHOUSE}/${id}`,
       data,
     );
-    return response.data?.data as Warehouse;
+    return (response.data?.data?.data || response.data?.data) as Warehouse;
   }
 
   static async fetchById(id: number | string, token?: string): Promise<Warehouse> {

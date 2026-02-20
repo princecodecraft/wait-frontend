@@ -1,6 +1,5 @@
 import * as Yup from 'yup';
 import { CreateShedPayload, Shed, UpdateShedPayload } from '@/types/shed.types';
-import { SHED_TYPES, FLOOR_TYPES, SHED_STATUSES } from '@/types/shed.types';
 
 export interface ShedFormValues {
   shedName: string;
@@ -10,16 +9,22 @@ export interface ShedFormValues {
   length: number | string;
   width: number | string;
   height: number | string;
-  totalCapacity: number | string;
-  floorType: string | null;
-  ventilationAvailable: boolean;
-  fireSafetyAvailable: boolean;
-  status: string | null;
-  remarks: string;
+  floorArea: number | string;
+  grossStorageVolume: number | string;
+  storageCapacity: string | number | null;
+  maxNoOfBags: string | number | null;
+  currentWeight: string | number | null;
+  currentNoOfBags: string | number | null;
+  isDividedInSections: boolean; // Flag from parent warehouse
 }
 
 const num = Yup.number()
-  .transform(v => (v === '' || v === null ? undefined : Number(v)))
+  .transform((value, originalValue) => {
+    if (typeof originalValue === 'string' && originalValue.trim() === '') {
+      return undefined;
+    }
+    return value;
+  })
   .typeError('Must be a number')
   .positive('Must be positive');
 
@@ -31,15 +36,16 @@ export const buildShedSchema = () =>
     shedCode: Yup.string().optional(),
     warehouseId: Yup.number().required('Warehouse is required'),
     shedType: Yup.string().nullable().optional(),
-    length: num.optional(),
-    width: num.optional(),
-    height: num.optional(),
-    totalCapacity: num.optional(),
-    floorType: Yup.string().nullable().optional(),
-    ventilationAvailable: Yup.boolean(),
-    fireSafetyAvailable: Yup.boolean(),
-    status: Yup.string().nullable().optional(),
-    remarks: Yup.string().optional(),
+    length: num.required('Length is required'),
+    width: num.required('Width is required'),
+    height: num.required('Height is required'),
+    floorArea: num.optional(),
+    grossStorageVolume: num.optional(),
+    storageCapacity: num.nullable().optional(),
+    maxNoOfBags: num.nullable().optional(),
+    currentWeight: num.nullable().optional(),
+    currentNoOfBags: num.nullable().optional(),
+    isDividedInSections: Yup.boolean().default(false),
   });
 
 export const normalizeShedToFormValues = (shed?: Shed | null): ShedFormValues => ({
@@ -50,17 +56,26 @@ export const normalizeShedToFormValues = (shed?: Shed | null): ShedFormValues =>
   length: shed?.length ?? '',
   width: shed?.width ?? '',
   height: shed?.height ?? '',
-  totalCapacity: shed?.totalCapacity ?? '',
-  floorType: shed?.floorType ?? null,
-  ventilationAvailable: shed?.ventilationAvailable ?? false,
-  fireSafetyAvailable: shed?.fireSafetyAvailable ?? false,
-  status: shed?.status ?? 'ACTIVE',
-  remarks: shed?.remarks ?? '',
+  floorArea: shed?.floorArea ?? '',
+  grossStorageVolume: shed?.grossStorageVolume ?? '',
+  storageCapacity: shed?.storageCapacity ?? null,
+  maxNoOfBags: shed?.maxNoOfBags ?? null,
+  currentWeight: shed?.currentWeight ?? null,
+  currentNoOfBags: shed?.currentNoOfBags ?? null,
+  isDividedInSections: shed?.warehouse?.isDividedInSections ?? false,
 });
 
 export const buildShedPayload = (
   values: ShedFormValues,
 ): Partial<CreateShedPayload> | Partial<UpdateShedPayload> => {
+  const parseNumOrNull = (v: any) => {
+    if (v === '' || v === null || v === undefined) return null;
+    const n = Number(v);
+    return isNaN(n) ? null : n;
+  };
+
+  const isDivided = values.isDividedInSections;
+
   return {
     shedName: values.shedName,
     shedCode: values.shedCode,
@@ -69,11 +84,19 @@ export const buildShedPayload = (
     length: values.length ? Number(values.length) : undefined,
     width: values.width ? Number(values.width) : undefined,
     height: values.height ? Number(values.height) : undefined,
-    totalCapacity: Number(values.totalCapacity),
-    floorType: values.floorType as any,
-    ventilationAvailable: values.ventilationAvailable,
-    fireSafetyAvailable: values.fireSafetyAvailable,
-    status: values.status as any,
-    remarks: values.remarks,
+
+    // Recalculate values in payload
+    floorArea:
+      values.length && values.width ? Number(values.length) * Number(values.width) : undefined,
+    grossStorageVolume:
+      values.length && values.width && values.height
+        ? Number(values.length) * Number(values.width) * Number(values.height)
+        : undefined,
+
+    // Capacity (only if parent warehouse is NOT divided in sections)
+    storageCapacity: !isDivided ? parseNumOrNull(values.storageCapacity) : null,
+    maxNoOfBags: !isDivided ? parseNumOrNull(values.maxNoOfBags) : null,
+    currentWeight: !isDivided ? parseNumOrNull(values.currentWeight) : null,
+    currentNoOfBags: !isDivided ? parseNumOrNull(values.currentNoOfBags) : null,
   };
 };

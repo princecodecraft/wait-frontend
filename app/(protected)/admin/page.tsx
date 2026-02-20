@@ -395,7 +395,7 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 sm:flex-row sm:justify-between items-center dark:bg-red-900/10 dark:border-red-900/30">
+          {/* <div className="flex flex-col gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 sm:flex-row sm:justify-between items-center dark:bg-red-900/10 dark:border-red-900/30">
             <p className="text-sm leading-relaxed text-[var(--color-app-text-primary)] dark:text-red-200">
               <WarningOutlined className="mr-2 text-base text-app-danger" />
               <span className="font-semibold">Warning 1 -</span>{' '}
@@ -411,7 +411,7 @@ export default function AdminPage() {
             >
               <CloseOutlined className="text-base" />
             </button>
-          </div>
+          </div> */}
         </div>
       </section>
 
@@ -500,7 +500,7 @@ export default function AdminPage() {
           ))}
         </div>
 
-        <div className="w-full rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5 dark:bg-gray-800 dark:border-gray-800">
+        {/* <div className="w-full rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5 dark:bg-gray-800 dark:border-gray-800">
           <div className="mb-4 flex flex-col gap-3 border-b border-app-default pb-4 lg:flex-row lg:items-center lg:justify-between dark:border-gray-700">
             <div className="space-y-0.5">
               <h2 className="text-lg font-semibold text-[var(--color-app-text-primary)] sm:text-xl dark:text-white">
@@ -594,7 +594,7 @@ export default function AdminPage() {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         <div className="relative">
           {camerasLoading && (

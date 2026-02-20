@@ -1,5 +1,7 @@
 'use client';
-import { Button, Card, Checkbox, Typography } from 'antd';
+import { CameraMapper } from './CameraMapper';
+import { Package, Weight, Activity, Info } from 'lucide-react';
+import { Button, Card, Checkbox, Typography, Alert } from 'antd';
 import { useFormik, FormikProvider, Form } from 'formik';
 import FileInput from '@/components/common/form/FileInput';
 import RichTextInput from '@/components/common/form/RichTextInput';
@@ -59,18 +61,19 @@ interface FormValues {
   warehouseLength: string | number | null;
   width: string | number | null;
   height: string | number | null;
-  maximumCapacity: string | number | null;
-  currentCapacity: string | number | null;
-  storageCapacity: string | number | null;
-  currentWeight: string | number | null;
   inchargeUserId: number | null | undefined;
   inchargeEmail?: string;
   mobile?: string;
   inchargeDesignation?: string;
-  cameraIds: string[];
   mapImages: string[];
+  cameraIds: string[];
   isDividedInSections: boolean;
   isMultiShed: boolean;
+  grossStorageVolume: string | number | null;
+  maxWeight: string | number | null;
+  maxNoOfBags: string | number | null;
+  currentNoOfBags: string | number | null;
+  currentWeight: string | number | null;
 }
 
 const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
@@ -92,24 +95,23 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     [warehouse],
   );
 
-  const buildPayload = (
-    values: FormValues,
-  ): Partial<CreateWarehousePayload> | Partial<UpdateWarehousePayload> => {
-    return buildWarehousePayload(values);
-  };
-
   const formik = useFormik<FormValues>({
     initialValues: normalizedValues,
     validationSchema,
     onSubmit: async (values, helpers) => {
       helpers.setSubmitting(true);
       try {
-        const casted = validationSchema.cast(values, { stripUnknown: true }) as FormValues;
-        const payload = buildPayload(casted);
+        const payload = buildWarehousePayload(values);
         if (mode === 'create') {
-          await WarehouseService.create(payload as CreateWarehousePayload);
+          const newWarehouse = await WarehouseService.create(payload as CreateWarehousePayload);
+          const warehouseId = newWarehouse?.id || (newWarehouse as any)?.warehouseId;
+
           toasts.success('Warehouse created successfully');
-          router.push('/admin/warehouse');
+          if (values.isMultiShed && warehouseId) {
+            router.push(`/admin/warehouse/sheds/form?warehouseId=${warehouseId}`);
+          } else {
+            router.push('/admin/warehouse');
+          }
         } else {
           const id = warehouse?.id ?? (warehouse as any)?.warehouseId;
           if (!id) {
@@ -124,7 +126,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
         if (!isCanceledError(error)) {
           handleApiError(error, toasts);
         }
-        toasts.error(`Failed to ${mode} warehouse`);
       } finally {
         helpers.setSubmitting(false);
       }
@@ -144,7 +145,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
       lastInitKeyRef.current = formInitKey;
       formik.resetForm({ values: normalizedValues });
     }
-  }, [formInitKey, normalizedValues, formik]);
+  }, [formInitKey, normalizedValues]);
 
   const safeFetchStates = useCallback(async (signal?: AbortSignal) => {
     setStatesLoading(true);
@@ -210,7 +211,8 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     safeFetchStates(controller.signal);
     safeFetchUsers();
     return () => controller.abort();
-  }, []);
+  }, [safeFetchStates, safeFetchUsers]);
+
   useEffect(() => {
     if (states.length > 0 && !formik.values.stateId) {
       const westBengal = states.find(s => s.stateName === 'West Bengal');
@@ -218,7 +220,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
         formik.setFieldValue('stateId', westBengal.id, false);
       }
     }
-  }, [states]);
+  }, [states, formik.values.stateId]);
 
   const prevStateId = useRef<number | null>(null);
   const initialLoadRef = useRef(true);
@@ -295,7 +297,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     const userId = formik.values.inchargeUserId;
     if (userId) {
       const selectedUser = users.find(u => u.id === userId);
-      console.log('selectedUser', selectedUser);
       if (selectedUser) {
         formik.setFieldValue('inchargeEmail', selectedUser.email || '');
         formik.setFieldValue('mobile', selectedUser.mobile || '');
@@ -340,26 +341,57 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
     commissionaries,
     districts,
     mode,
+    formik.setFieldValue,
   ]);
 
-  // Auto-calculate Weight
-  useEffect(() => {
-    // Max Storage Capacity
-    if (formik.values.maximumCapacity) {
-      const weight = Number(formik.values.maximumCapacity) * 0.05;
-      formik.setFieldValue('storageCapacity', weight);
-    } else {
-      formik.setFieldValue('storageCapacity', '');
-    }
+  // Calculations using useMemo
+  const maxNoOfBags = useMemo(() => {
+    const weight = Number(formik.values.maxWeight) || 0;
+    return weight * 20;
+  }, [formik.values.maxWeight]);
 
-    // Current Storage Capacity
-    if (formik.values.currentCapacity) {
-      const weight = Number(formik.values.currentCapacity) * 0.05;
-      formik.setFieldValue('currentWeight', weight);
-    } else {
-      formik.setFieldValue('currentWeight', '');
-    }
-  }, [formik.values.maximumCapacity, formik.values.currentCapacity]);
+  const currentNoOfBags = useMemo(() => {
+    const weight = Number(formik.values.currentWeight) || 0;
+    return weight * 20;
+  }, [formik.values.currentWeight]);
+
+  const landArea = useMemo(() => {
+    const l = Number(formik.values.warehouseLength) || 0;
+    const w = Number(formik.values.width) || 0;
+    return l * w;
+  }, [formik.values.warehouseLength, formik.values.width]);
+
+  const grossStorageVolume = useMemo(() => {
+    const l = Number(formik.values.warehouseLength) || 0;
+    const w = Number(formik.values.width) || 0;
+    const h = Number(formik.values.height) || 0;
+    return l * w * h;
+  }, [formik.values.warehouseLength, formik.values.width, formik.values.height]);
+
+  // Syncing dependent values using useEffect
+  useEffect(() => {
+    formik.setFieldValue('maxNoOfBags', maxNoOfBags > 0 ? Math.floor(maxNoOfBags) : '');
+  }, [maxNoOfBags]);
+
+  useEffect(() => {
+    formik.setFieldValue('currentNoOfBags', currentNoOfBags > 0 ? Math.floor(currentNoOfBags) : '');
+  }, [currentNoOfBags]);
+
+  useEffect(() => {
+    formik.setFieldValue('landArea', landArea > 0 ? landArea.toFixed(2) : '');
+  }, [landArea]);
+
+  useEffect(() => {
+    formik.setFieldValue('grossStorageVolume', grossStorageVolume > 0 ? grossStorageVolume.toFixed(2) : '');
+  }, [grossStorageVolume]);
+
+  // Utilization Percentage
+  const utilization = useMemo(() => {
+    const current = Number(formik.values.currentWeight) || 0;
+    const max = Number(formik.values.maxWeight) || 0;
+    if (max === 0) return 0;
+    return Math.min(100, Math.round((current / max) * 100));
+  }, [formik.values.currentWeight, formik.values.maxWeight]);
 
   return (
     <div className="w-full pb-10">
@@ -463,7 +495,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
                     type="number"
                     minLength={6}
                     maxLength={6}
-                    pattern="\d{6}"
                   />
                   <TextInput
                     name="latitude"
@@ -471,7 +502,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
                     disabled={isDisabled}
                     placeholder="e.g. 22.5726"
                     type="text"
-                    pattern="^-?\d*(\.\d*)?$"
                   />
                   <TextInput
                     name="longitude"
@@ -479,7 +509,6 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
                     disabled={isDisabled}
                     placeholder="e.g. 88.3639"
                     type="text"
-                    pattern="^-?\d*(\.\d*)?$"
                   />
                 </div>
               </div>
@@ -521,139 +550,176 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
 
               <div className="border-t border-app-default dark:border-gray-700" />
 
-              {/* Dimensions Section */}
-              <div>
-                <div className="mb-4">
-                  <Checkbox
-                    checked={formik.values.isMultiShed}
-                    onChange={e => {
-                      const isChecked = e.target.checked;
-                      formik.setFieldValue('isMultiShed', isChecked);
-                    }}
-                  >
-                    Are there multiple sheds in the warehouse?
-                  </Checkbox>
+              {/* Hierarchy & Structure Section */}
+              <div className="space-y-6">
+                <div className="flex items-center justify-between pb-2 border-b border-app-default dark:border-gray-700">
+                  <div className="flex items-center gap-2">
+                    <Activity className="text-app-primary" size={20} />
+                    <h3 className="text-lg font-semibold text-app-strong">Warehouse Structure</h3>
+                  </div>
+                  <div className="flex items-center gap-6">
+                    <Checkbox
+                      checked={formik.values.isMultiShed}
+                      onChange={e => {
+                        const isChecked = e.target.checked;
+                        formik.setFieldValue('isMultiShed', isChecked);
+                      }}
+                      className="font-medium"
+                      disabled={isDisabled}
+                    >
+                      Is this a Multi-Shed Warehouse?
+                    </Checkbox>
+                    <Checkbox
+                      checked={formik.values.isDividedInSections}
+                      onChange={e => {
+                        const isChecked = e.target.checked;
+                        formik.setFieldValue('isDividedInSections', isChecked);
+                      }}
+                      className="font-medium"
+                      disabled={isDisabled}
+                    >
+                      Is the warehouse divided in sections?
+                    </Checkbox>
+                  </div>
                 </div>
 
-                {!formik.values.isMultiShed && (
-                  <div>
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                      <TextInput
-                        name="landArea"
-                        label="Total Land Area (Sq m)"
-                        placeholder="Total land area"
-                        disabled={isDisabled}
-                        type="number"
-                        min={0}
-                        max={1000000}
-                      />
+                {formik.values.isMultiShed ? null : (
+                  <>
+                    {/* Dimensions Section */}
+                    <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                       <TextInput
                         name="warehouseLength"
-                        label="Warehouse Length (m)"
-                        placeholder="Warehouse Length in meters"
-                        disabled={isDisabled}
+                        label="Land Length (m)"
                         type="number"
+                        disabled={isDisabled}
                         min={0}
-                        max={1000}
                       />
                       <TextInput
                         name="width"
-                        label="Warehouse Width (m)"
-                        placeholder="Warehouse Width in meters"
-                        disabled={isDisabled}
+                        label="Land Width (m)"
                         type="number"
+                        disabled={isDisabled}
                         min={0}
-                        max={1000}
                       />
                       <TextInput
                         name="height"
                         label="Warehouse Height (m)"
-                        placeholder="Warehouse Height in meters"
-                        disabled={isDisabled}
                         type="number"
+                        disabled={isDisabled}
                         min={0}
-                        max={500}
+                      />
+                      <TextInput
+                        name="landArea"
+                        label="Land Area (Sq m)"
+                        type="number"
+                        disabled={true}
+                        placeholder="Auto-calculated"
+                      />
+                      <TextInput
+                        name="grossStorageVolume"
+                        label="Storage Volume (m³)"
+                        type="number"
+                        disabled={true}
+                        placeholder="Auto-calculated"
                       />
                     </div>
-                  </div>
-                )}
-              </div>
 
-              <div className="border-t border-app-default dark:border-gray-700" />
+                    {!formik.values.isDividedInSections ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* Max Storage Card */}
+                        <div className="relative overflow-hidden rounded-xl border border-app-default bg-gradient-to-br from-app-surface to-app-elevated p-6 shadow-theme-sm transition-all hover:shadow-theme-md dark:from-gray-800 dark:to-gray-900 dark:border-gray-700">
+                          <div className="absolute -right-6 -top-6 text-app-primary/5 dark:text-white/5">
+                            <Weight size={120} />
+                          </div>
 
-              {/* Capacity Information Section */}
-              <div>
-                <div className="mb-4">
-                  <Checkbox
-                    checked={formik.values.isDividedInSections}
-                    onChange={e => {
-                      const isChecked = e.target.checked;
-                      formik.setFieldValue('isDividedInSections', isChecked);
-                    }}
-                  >
-                    Is the warehouse divided in sections?
-                  </Checkbox>
-                </div>
+                          <div className="relative z-10">
+                            <div className="mb-6 flex items-center gap-3">
+                              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+                                <Weight size={20} />
+                              </div>
+                              <h4 className="text-base font-bold text-app-strong uppercase tracking-wider">
+                                Max Storage Capacity
+                              </h4>
+                            </div>
 
-                {!formik.values.isDividedInSections && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {/* Max Storage */}
-                    <div className="bg-app-elevated p-4 rounded-lg border border-app-default dark:bg-gray-800 dark:border-gray-700">
-                      <h4 className="font-medium text-app-muted mb-3 text-sm dark:text-gray-400">
-                        Max Storage Capacity
-                      </h4>
-                      <div className="grid grid-cols-1 gap-4">
-                        <TextInput
-                          name="maximumCapacity"
-                          label="No of Bags (50 KG)"
-                          placeholder="Max no. of bags"
-                          required
-                          disabled={isDisabled}
-                          type="number"
-                          min={0}
-                          max={1000000}
-                        />
-                        <TextInput
-                          name="storageCapacity"
-                          label="Max Weight (MT)"
-                          placeholder="Auto Calculated"
-                          required
-                          disabled={true}
-                          type="number"
-                          min={0}
-                          max={100000}
-                        />
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                              <TextInput
+                                name="maxWeight"
+                                label="Max Weight (MT)"
+                                placeholder="Enter weight in MT"
+                                disabled={isDisabled}
+                                type="number"
+                                min={0}
+                              />
+                              <div className="flex flex-col justify-end p-4 rounded-lg bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30">
+                                <span className="text-xs font-semibold text-blue-600/70 dark:text-blue-400/70 uppercase">Total Bags</span>
+                                <span className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+                                  {formik.values.maxNoOfBags || '0'}
+                                  <span className="ml-1 text-sm font-medium opacity-70">Bags</span>
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Current Storage Card */}
+                        <div className="relative overflow-hidden rounded-xl border border-app-default bg-gradient-to-br from-app-surface to-app-elevated p-6 shadow-theme-sm transition-all hover:shadow-theme-md dark:from-gray-800 dark:to-gray-900 dark:border-gray-700">
+                          <div className="absolute -right-6 -top-6 text-emerald-500/5 dark:text-emerald-400/5">
+                            <Package size={120} />
+                          </div>
+
+                          <div className="relative z-10">
+                            <div className="mb-4 flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
+                                  <Package size={20} />
+                                </div>
+                                <h4 className="text-base font-bold text-app-strong uppercase tracking-wider">
+                                  Current Occupancy
+                                </h4>
+                              </div>
+                              <div className={`flex flex-col items-end`}>
+                                <span className="text-xs font-bold uppercase text-app-muted">Utilization</span>
+                                <span className={`text-lg font-extrabold ${utilization > 90 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                                  {utilization}%
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="mb-6 space-y-1.5">
+                              <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
+                                <div
+                                  className={`h-full rounded-full transition-all duration-700 ease-out ${utilization > 90
+                                    ? 'bg-gradient-to-r from-red-500 to-orange-400'
+                                    : 'bg-gradient-to-r from-emerald-500 to-teal-400'
+                                    }`}
+                                  style={{ width: `${utilization}%` }}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                              <TextInput
+                                name="currentWeight"
+                                label="Current Weight (MT)"
+                                placeholder="Current MT"
+                                disabled={isDisabled}
+                                type="number"
+                                min={0}
+                              />
+                              <div className="flex flex-col justify-end p-4 rounded-lg bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30">
+                                <span className="text-xs font-semibold text-emerald-600/70 dark:text-emerald-400/70 uppercase">Current Bags</span>
+                                <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+                                  {formik.values.currentNoOfBags || '0'}
+                                  <span className="ml-1 text-sm font-medium opacity-70">Bags</span>
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-
-                    {/* Current Storage */}
-                    <div className="bg-app-elevated p-4 rounded-lg border border-app-default dark:bg-gray-800 dark:border-gray-700">
-                      <h4 className="font-medium text-app-muted mb-3 text-sm dark:text-gray-400">
-                        Current Storage Capacity
-                      </h4>
-                      <div className="grid grid-cols-1 gap-4">
-                        <TextInput
-                          name="currentCapacity"
-                          label="No Of Bags (50 KG Each)"
-                          placeholder="Current no. of bags"
-                          required
-                          disabled={isDisabled}
-                          type="number"
-                          min={0}
-                          max={1000000}
-                        />
-                        <TextInput
-                          name="currentWeight"
-                          label="Current Weight (MT)"
-                          placeholder="Auto Calculated"
-                          disabled={true}
-                          type="number"
-                          min={0}
-                          max={100000}
-                        />
-                      </div>
-                    </div>
-                  </div>
+                    ) : null}
+                  </>
                 )}
               </div>
 
@@ -691,13 +757,7 @@ const WarehouseForm = ({ mode, warehouse }: WarehouseFormProps) => {
               </div>
             </div>
 
-            {/* <CameraMapper
-            value={formik.values.cameraIds}
-            onChange={ids => formik.setFieldValue('cameraIds', ids)}
-            disabled={isDisabled}
-          /> */}
-
-            <div className="app-form-actions">
+            <div className="app-form-actions mt-10">
               {mode === 'update' && !isEditMode && (
                 <button
                   type="button"

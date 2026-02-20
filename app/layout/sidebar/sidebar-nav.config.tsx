@@ -67,22 +67,22 @@ export const mainNavItems: SidebarNavItem[] = [
       },
     ],
   },
+  // {
+  //   id: 'alerts',
+  //   name: 'Alerts',
+  //   icon: <BellIcon />,
+  //   path: '/admin/alerts',
+  //   roles: [UserRole.SuperAdmin, UserRole.Admin],
+  // },
   {
-    id: 'alerts',
-    name: 'Alerts',
-    icon: <BellIcon />,
-    path: '/admin/alerts',
-    roles: [UserRole.SuperAdmin, UserRole.Admin],
-  },
-  {
-    id: 'warehouse',
-    name: 'Warehouse',
+    id: 'warehouseDetails',
+    name: 'Warehouse Details',
     icon: <Warehouse />,
     roles: [UserRole.SuperAdmin, UserRole.Admin, UserRole.WhInCharge],
     subItems: [
       {
-        id: 'warehouse-list',
-        name: 'Warehouse List',
+        id: 'warehouses',
+        name: 'Warehouses',
         path: '/admin/warehouse',
         icon: <Warehouse />,
         permission: 'warehouse:list',

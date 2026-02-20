@@ -13,14 +13,10 @@ export interface Section {
     shedName: string;
   };
   sectionType?: string;
-  capacity?: number;
-  rackCount?: number;
-  temperatureControlled: boolean;
-  minTemperature?: number;
-  maxTemperature?: number;
-  supervisorName?: string;
-  status?: string;
-  description?: string;
+  maxWeight?: number | null;
+  maxNoOfBags?: number | null;
+  currentWeight?: number | null;
+  currentNoOfBags?: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -31,17 +27,13 @@ export interface CreateSectionPayload {
   warehouseId: number;
   shedId: number;
   sectionType?: string;
-  capacity?: number;
-  rackCount?: number;
-  temperatureControlled: boolean;
-  minTemperature?: number | null;
-  maxTemperature?: number | null;
-  supervisorName?: string;
-  status?: string;
-  description?: string;
+  maxWeight?: number | null;
+  maxNoOfBags?: number | null;
+  currentWeight?: number | null;
+  currentNoOfBags?: number | null;
 }
 
-export interface UpdateSectionPayload extends Partial<CreateSectionPayload> {}
+export interface UpdateSectionPayload extends Partial<CreateSectionPayload> { }
 
 export interface SectionQuery {
   page?: number;
@@ -49,7 +41,6 @@ export interface SectionQuery {
   search?: string;
   warehouseId?: number;
   shedId?: number;
-  status?: string;
   sectionType?: string;
 }
 

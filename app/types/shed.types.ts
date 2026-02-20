@@ -8,17 +8,19 @@ export interface Shed {
   warehouse?: {
     id: number;
     warehouseName: string;
+    isMultiShed: boolean;
+    isDividedInSections: boolean;
   };
   shedType?: string;
   length?: number;
   width?: number;
   height?: number; // in meters
-  totalCapacity?: number; // Tons / Units
-  floorType?: string;
-  ventilationAvailable: boolean;
-  fireSafetyAvailable: boolean;
-  status?: string;
-  remarks?: string;
+  floorArea?: number;
+  grossStorageVolume?: number;
+  storageCapacity?: number | null;
+  maxNoOfBags?: number | null;
+  currentWeight?: number | null;
+  currentNoOfBags?: number | null;
   createdAt: string;
   updatedAt: string;
   sections?: Section[];
@@ -32,15 +34,15 @@ export interface CreateShedPayload {
   length?: number;
   width?: number;
   height?: number;
-  totalCapacity?: number;
-  floorType?: string;
-  ventilationAvailable: boolean;
-  fireSafetyAvailable: boolean;
-  status?: string;
-  remarks?: string;
+  floorArea?: number;
+  grossStorageVolume?: number;
+  storageCapacity?: number | null;
+  maxNoOfBags?: number | null;
+  currentWeight?: number | null;
+  currentNoOfBags?: number | null;
 }
 
-export interface UpdateShedPayload extends Partial<CreateShedPayload> {}
+export interface UpdateShedPayload extends Partial<CreateShedPayload> { }
 
 export interface ShedQuery {
   page?: number;
@@ -57,12 +59,6 @@ export const SHED_TYPES = [
   { label: 'Steel', value: 'Steel' },
   { label: 'Open', value: 'Open' },
   { label: 'Cold', value: 'Cold' },
-];
-
-export const FLOOR_TYPES = [
-  { label: 'Concrete', value: 'Concrete' },
-  { label: 'Epoxy', value: 'Epoxy' },
-  { label: 'Tiles', value: 'Tiles' },
 ];
 
 export const SHED_STATUSES = [
