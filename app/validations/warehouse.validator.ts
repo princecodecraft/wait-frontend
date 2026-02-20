@@ -177,10 +177,10 @@ export const buildWarehousePayload = (
     grossStorageVolume: !isMultiShed ? parseNumOrNull(values.grossStorageVolume) : null,
 
     // Capacity (only if not multi-shed AND not divided in sections)
-    maxWeight: (!isMultiShed && !isDivided) ? parseNumOrNull(values.maxWeight) : null,
-    maxNoOfBags: (!isMultiShed && !isDivided) ? parseNumOrNull(values.maxNoOfBags) : null,
-    currentNoOfBags: (!isMultiShed && !isDivided) ? parseNumOrNull(values.currentNoOfBags) : null,
-    currentWeight: (!isMultiShed && !isDivided) ? parseNumOrNull(values.currentWeight) : null,
+    maxWeight: !isMultiShed && !isDivided ? parseNumOrNull(values.maxWeight) : null,
+    maxNoOfBags: !isMultiShed && !isDivided ? parseNumOrNull(values.maxNoOfBags) : null,
+    currentNoOfBags: !isMultiShed && !isDivided ? parseNumOrNull(values.currentNoOfBags) : null,
+    currentWeight: !isMultiShed && !isDivided ? parseNumOrNull(values.currentWeight) : null,
 
     stateId: values.stateId || undefined,
     districtId: values.districtId || undefined,

@@ -33,7 +33,7 @@ export interface CreateSectionPayload {
   currentNoOfBags?: number | null;
 }
 
-export interface UpdateSectionPayload extends Partial<CreateSectionPayload> { }
+export interface UpdateSectionPayload extends Partial<CreateSectionPayload> {}
 
 export interface SectionQuery {
   page?: number;

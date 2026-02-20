@@ -10,12 +10,7 @@ import SelectInput from '@/components/common/form/SelectInput';
 import { toasts } from '@/hooks/useToast';
 import { isCanceledError } from '@/lib/error-handler';
 import { handleApiError } from '@/lib/http/handleApiError';
-import {
-  Shed,
-  CreateShedPayload,
-  UpdateShedPayload,
-  SHED_TYPES,
-} from '@/types/shed.types';
+import { Shed, CreateShedPayload, UpdateShedPayload, SHED_TYPES } from '@/types/shed.types';
 import {
   buildShedSchema,
   normalizeShedToFormValues,
@@ -162,7 +157,10 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
   }, [floorArea]);
 
   useEffect(() => {
-    formik.setFieldValue('grossStorageVolume', grossStorageVolume > 0 ? grossStorageVolume.toFixed(2) : '');
+    formik.setFieldValue(
+      'grossStorageVolume',
+      grossStorageVolume > 0 ? grossStorageVolume.toFixed(2) : '',
+    );
   }, [grossStorageVolume]);
 
   useEffect(() => {
@@ -258,7 +256,6 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
 
           {parentWarehouse && (
             <div className="space-y-6">
-
               {!parentWarehouse.isDividedInSections ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Max Storage Card */}
@@ -287,7 +284,9 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
                           min={0}
                         />
                         <div className="flex flex-col justify-end p-4 rounded-lg bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30">
-                          <span className="text-xs font-semibold text-blue-600/70 dark:text-blue-400/70 uppercase">Total Bags</span>
+                          <span className="text-xs font-semibold text-blue-600/70 dark:text-blue-400/70 uppercase">
+                            Total Bags
+                          </span>
                           <span className="text-2xl font-bold text-blue-700 dark:text-blue-300">
                             {formik.values.maxNoOfBags || '0'}
                             <span className="ml-1 text-sm font-medium opacity-70">Bags</span>
@@ -314,8 +313,12 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
                           </h4>
                         </div>
                         <div className={`flex flex-col items-end`}>
-                          <span className="text-xs font-bold uppercase text-app-muted">Utilization</span>
-                          <span className={`text-lg font-extrabold ${utilization > 90 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                          <span className="text-xs font-bold uppercase text-app-muted">
+                            Utilization
+                          </span>
+                          <span
+                            className={`text-lg font-extrabold ${utilization > 90 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}
+                          >
                             {utilization}%
                           </span>
                         </div>
@@ -324,10 +327,11 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
                       <div className="mb-6 space-y-1.5">
                         <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
                           <div
-                            className={`h-full rounded-full transition-all duration-700 ease-out ${utilization > 90
-                              ? 'bg-gradient-to-r from-red-500 to-orange-400'
-                              : 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                              }`}
+                            className={`h-full rounded-full transition-all duration-700 ease-out ${
+                              utilization > 90
+                                ? 'bg-gradient-to-r from-red-500 to-orange-400'
+                                : 'bg-gradient-to-r from-emerald-500 to-teal-400'
+                            }`}
                             style={{ width: `${utilization}%` }}
                           />
                         </div>
@@ -343,7 +347,9 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
                           min={0}
                         />
                         <div className="flex flex-col justify-end p-4 rounded-lg bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30">
-                          <span className="text-xs font-semibold text-emerald-600/70 dark:text-emerald-400/70 uppercase">Current Bags</span>
+                          <span className="text-xs font-semibold text-emerald-600/70 dark:text-emerald-400/70 uppercase">
+                            Current Bags
+                          </span>
                           <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
                             {formik.values.currentNoOfBags || '0'}
                             <span className="ml-1 text-sm font-medium opacity-70">Bags</span>
