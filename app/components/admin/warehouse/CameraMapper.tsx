@@ -188,11 +188,13 @@ export const CameraMapper = ({
             <div
               key={cam.id}
               onClick={() => toggleCamera(cam.id)}
-              className={`relative p-4 rounded-xl border-2 transition-all duration-200 group ${disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
-                } ${isSelected
+              className={`relative p-4 rounded-xl border-2 transition-all duration-200 group ${
+                disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
+              } ${
+                isSelected
                   ? 'border-app-primary bg-app-elevated'
                   : 'border-app-default bg-app-elevated hover:border-app-strong'
-                }`}
+              }`}
             >
               <div className="flex justify-between items-start mb-3">
                 <button
