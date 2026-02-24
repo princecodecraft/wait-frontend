@@ -74,4 +74,3 @@ export const buildSectionPayload = (
     currentWeight: parseNumOrNull(values.currentWeight),
   };
 };
-

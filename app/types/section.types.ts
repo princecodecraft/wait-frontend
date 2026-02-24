@@ -45,7 +45,7 @@ export interface CreateSectionPayload {
   currentNoOfBags?: number | null;
 }
 
-export interface UpdateSectionPayload extends Partial<CreateSectionPayload> { }
+export interface UpdateSectionPayload extends Partial<CreateSectionPayload> {}
 
 export interface SectionQuery {
   page?: number;
@@ -57,7 +57,6 @@ export interface SectionQuery {
   gateId?: number;
   sectionType?: string;
 }
-
 
 export const SECTION_TYPES = [
   { label: 'Receiving', value: 'Receiving' },
