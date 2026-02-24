@@ -22,6 +22,8 @@ import {
   buildSectionPayload,
   SectionFormValues,
 } from '@/validations/section.validator';
+import { ChamberService } from '@/services/warehouse/chamber.service';
+import { GateService } from '@/services/warehouse/gate.service';
 import { SectionService } from '@/services/warehouse/section.service';
 import { WarehouseService } from '@/services/warehouse/warehouse.service';
 import { ShedService } from '@/services/warehouse/shed.service';
@@ -36,6 +38,8 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
   const [loading, setLoading] = useState(false);
   const [warehouses, setWarehouses] = useState<{ label: string; value: number }[]>([]);
   const [sheds, setSheds] = useState<{ label: string; value: number }[]>([]);
+  const [chambers, setChambers] = useState<{ label: string; value: number }[]>([]);
+  const [gates, setGates] = useState<{ label: string; value: number }[]>([]);
   const [isEditMode, setIsEditMode] = useState(mode === 'create');
 
   const validationSchema = useMemo(() => buildSectionSchema(), []);
@@ -58,6 +62,7 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
   }, []);
 
   const fetchSheds = useCallback(async (warehouseId?: number) => {
+    if (!warehouseId) return;
     try {
       const res = await ShedService.fetchList({ limit: 1000, warehouseId });
       setSheds(
@@ -73,14 +78,43 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
     }
   }, []);
 
+  const fetchChambers = useCallback(async (shedId?: number) => {
+    if (!shedId) return;
+    try {
+      const res = await ChamberService.fetchList({ limit: 1000, shedId });
+      setChambers(
+        res.data.map((c: any) => ({
+          label: c.chamberName,
+          value: c.id,
+        })),
+      );
+    } catch (error) {
+      if (!isCanceledError(error)) {
+        toasts.error('Failed to fetch chambers');
+      }
+    }
+  }, []);
+
+  const fetchGates = useCallback(async (chamberId?: number) => {
+    if (!chamberId) return;
+    try {
+      const res = await GateService.fetchList({ limit: 1000, chamberId });
+      setGates(
+        res.data.map((g: any) => ({
+          label: g.gateName,
+          value: g.id,
+        })),
+      );
+    } catch (error) {
+      if (!isCanceledError(error)) {
+        toasts.error('Failed to fetch gates');
+      }
+    }
+  }, []);
+
   useEffect(() => {
     fetchWarehouses();
-    if (initialValues.warehouseId) {
-      fetchSheds(initialValues.warehouseId);
-    } else {
-      fetchSheds();
-    }
-  }, [fetchWarehouses, fetchSheds, initialValues.warehouseId]);
+  }, [fetchWarehouses]);
 
   const formik = useFormik<SectionFormValues>({
     initialValues,
@@ -107,6 +141,24 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
       }
     },
   });
+
+  useEffect(() => {
+    if (formik.values.warehouseId) {
+      fetchSheds(Number(formik.values.warehouseId));
+    }
+  }, [formik.values.warehouseId, fetchSheds]);
+
+  useEffect(() => {
+    if (formik.values.shedId) {
+      fetchChambers(Number(formik.values.shedId));
+    }
+  }, [formik.values.shedId, fetchChambers]);
+
+  useEffect(() => {
+    if (formik.values.chamberId) {
+      fetchGates(Number(formik.values.chamberId));
+    }
+  }, [formik.values.chamberId, fetchGates]);
 
   useEffect(() => {
     if (mode === 'create' && formik.values.sectionName && formik.values.sectionType) {
@@ -174,7 +226,8 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
               onChange={value => {
                 formik.setFieldValue('warehouseId', value);
                 formik.setFieldValue('shedId', null);
-                fetchSheds(Number(value));
+                formik.setFieldValue('chamberId', null);
+                formik.setFieldValue('gateId', null);
               }}
               disabled={!isEditMode || warehouses.length === 0}
             />
@@ -183,8 +236,31 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
               label="Shed"
               options={sheds as any}
               required
-              loading={sheds.length === 0}
+              loading={sheds.length === 0 && !!formik.values.warehouseId}
               disabled={!isEditMode || !formik.values.warehouseId}
+              onChange={value => {
+                formik.setFieldValue('shedId', value);
+                formik.setFieldValue('chamberId', null);
+                formik.setFieldValue('gateId', null);
+              }}
+            />
+            <SelectInput
+              name="chamberId"
+              label="Chamber"
+              options={chambers as any}
+              loading={chambers.length === 0 && !!formik.values.shedId}
+              disabled={!isEditMode || !formik.values.shedId}
+              onChange={value => {
+                formik.setFieldValue('chamberId', value);
+                formik.setFieldValue('gateId', null);
+              }}
+            />
+            <SelectInput
+              name="gateId"
+              label="Gate"
+              options={gates as any}
+              loading={gates.length === 0 && !!formik.values.chamberId}
+              disabled={!isEditMode || !formik.values.chamberId}
             />
             <SelectInput
               name="sectionType"
@@ -267,11 +343,10 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
                   <div className="mb-6 space-y-1.5">
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
                       <div
-                        className={`h-full rounded-full transition-all duration-700 ease-out ${
-                          utilization > 90
-                            ? 'bg-gradient-to-r from-red-500 to-orange-400'
-                            : 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                        }`}
+                        className={`h-full rounded-full transition-all duration-700 ease-out ${utilization > 90
+                          ? 'bg-gradient-to-r from-red-500 to-orange-400'
+                          : 'bg-gradient-to-r from-emerald-500 to-teal-400'
+                          }`}
                         style={{ width: `${utilization}%` }}
                       />
                     </div>

@@ -6,6 +6,8 @@ export interface SectionFormValues {
   sectionCode: string;
   warehouseId: number | null;
   shedId: number | null;
+  chamberId: number | null;
+  gateId: number | null;
   sectionType: string | null;
   maxWeight: string | number | null;
   maxNoOfBags: string | number | null;
@@ -26,6 +28,8 @@ export const buildSectionSchema = () =>
     sectionCode: Yup.string().optional(),
     warehouseId: Yup.number().required('Warehouse is required'),
     shedId: Yup.number().required('Shed is required'),
+    chamberId: Yup.number().nullable().optional(),
+    gateId: Yup.number().nullable().optional(),
     sectionType: Yup.string().nullable().optional(),
     maxWeight: num.nullable().optional(),
     maxNoOfBags: num.nullable().optional(),
@@ -38,6 +42,8 @@ export const normalizeSectionToFormValues = (section?: Section | null): SectionF
   sectionCode: section?.sectionCode ?? '',
   warehouseId: section?.warehouseId ?? null,
   shedId: section?.shedId ?? null,
+  chamberId: section?.chamberId ?? null,
+  gateId: section?.gateId ?? null,
   sectionType: section?.sectionType ?? null,
   maxWeight: section?.maxWeight ?? null,
   maxNoOfBags: section?.maxNoOfBags ?? null,
@@ -59,6 +65,8 @@ export const buildSectionPayload = (
     sectionCode: values.sectionCode,
     warehouseId: Number(values.warehouseId),
     shedId: Number(values.shedId),
+    chamberId: values.chamberId ? Number(values.chamberId) : undefined,
+    gateId: values.gateId ? Number(values.gateId) : undefined,
     sectionType: values.sectionType as any,
     maxWeight: parseNumOrNull(values.maxWeight),
     maxNoOfBags: parseNumOrNull(values.maxNoOfBags),
@@ -66,3 +74,4 @@ export const buildSectionPayload = (
     currentWeight: parseNumOrNull(values.currentWeight),
   };
 };
+

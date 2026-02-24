@@ -19,6 +19,8 @@ export const API_ENDPOINTS = {
   WAREHOUSE: '/warehouse',
   WAREHOUSE_CONFIG: '/registry/warehouses',
   SHEDS: '/sheds',
+  CHAMBERS: '/chambers',
+  GATES: '/gates',
   SECTIONS: '/sections',
 
   VEHICLES: '/vehicles',
