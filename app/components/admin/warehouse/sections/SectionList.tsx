@@ -22,6 +22,8 @@ const defaultFilters: SectionFilterValues = {
   search: '',
   warehouseId: null,
   shedId: null,
+  chamberId: null,
+  gateId: null,
   sectionType: '',
   status: '',
   limit: 10,
@@ -53,6 +55,8 @@ const SectionList = () => {
       search: getStr('search'),
       warehouseId: getNum('warehouseId'),
       shedId: getNum('shedId'),
+      chamberId: getNum('chamberId'),
+      gateId: getNum('gateId'),
       sectionType: getStr('sectionType'),
       status: getStr('status'),
       limit: getNum('limit') || 10,
@@ -68,6 +72,8 @@ const SectionList = () => {
       if (nextFilters.search) params.set('search', nextFilters.search);
       if (nextFilters.warehouseId) params.set('warehouseId', String(nextFilters.warehouseId));
       if (nextFilters.shedId) params.set('shedId', String(nextFilters.shedId));
+      if (nextFilters.chamberId) params.set('chamberId', String(nextFilters.chamberId));
+      if (nextFilters.gateId) params.set('gateId', String(nextFilters.gateId));
       if (nextFilters.sectionType) params.set('sectionType', nextFilters.sectionType);
       if (nextFilters.status) params.set('status', nextFilters.status);
 
@@ -86,8 +92,9 @@ const SectionList = () => {
         search: filters.search || undefined,
         warehouseId: filters.warehouseId || undefined,
         shedId: filters.shedId || undefined,
+        chamberId: filters.chamberId || undefined,
+        gateId: filters.gateId || undefined,
         sectionType: filters.sectionType || undefined,
-        status: filters.status || undefined,
       };
       const res = await SectionService.fetchList(query);
       setData(res.data);
