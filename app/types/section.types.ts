@@ -27,6 +27,7 @@ export interface Section {
   maxNoOfBags?: number | null;
   currentWeight?: number | null;
   currentNoOfBags?: number | null;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -45,7 +46,7 @@ export interface CreateSectionPayload {
   currentNoOfBags?: number | null;
 }
 
-export interface UpdateSectionPayload extends Partial<CreateSectionPayload> {}
+export interface UpdateSectionPayload extends Partial<CreateSectionPayload> { }
 
 export interface SectionQuery {
   page?: number;

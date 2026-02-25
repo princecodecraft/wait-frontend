@@ -64,9 +64,19 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
   const fetchSheds = useCallback(async (warehouseId?: number) => {
     if (!warehouseId) return;
     try {
-      const res = await ShedService.fetchList({ limit: 1000, warehouseId });
+      const res = await ShedService.fetchList({
+        warehouseId,
+        warehouse_id: warehouseId,
+        limit: 1000,
+      } as any);
+
+      const filteredSheds = res.data.filter((s: any) => {
+        const shedWarehouseId = s.warehouseId || s.warehouse_id || s.warehouse?.id;
+        return Number(shedWarehouseId) === Number(warehouseId);
+      });
+
       setSheds(
-        res.data.map((s: any) => ({
+        filteredSheds.map((s: any) => ({
           label: s.shedName,
           value: s.id,
         })),
@@ -81,9 +91,19 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
   const fetchChambers = useCallback(async (shedId?: number) => {
     if (!shedId) return;
     try {
-      const res = await ChamberService.fetchList({ limit: 1000, shedId });
+      const res = await ChamberService.fetchList({
+        shedId,
+        shed_id: shedId,
+        limit: 1000,
+      } as any);
+
+      const filteredChambers = res.data.filter((c: any) => {
+        const chamberShedId = c.shedId || c.shed_id || c.shed?.id;
+        return Number(chamberShedId) === Number(shedId);
+      });
+
       setChambers(
-        res.data.map((c: any) => ({
+        filteredChambers.map((c: any) => ({
           label: c.chamberName,
           value: c.id,
         })),
@@ -98,9 +118,19 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
   const fetchGates = useCallback(async (chamberId?: number) => {
     if (!chamberId) return;
     try {
-      const res = await GateService.fetchList({ limit: 1000, chamberId });
+      const res = await GateService.fetchList({
+        chamberId,
+        chamber_id: chamberId,
+        limit: 1000,
+      } as any);
+
+      const filteredGates = res.data.filter((g: any) => {
+        const gateChamberId = g.chamberId || g.chamber_id || g.chamber?.id;
+        return Number(gateChamberId) === Number(chamberId);
+      });
+
       setGates(
-        res.data.map((g: any) => ({
+        filteredGates.map((g: any) => ({
           label: g.gateName,
           value: g.id,
         })),
@@ -145,18 +175,27 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
   useEffect(() => {
     if (formik.values.warehouseId) {
       fetchSheds(Number(formik.values.warehouseId));
+    } else {
+      setSheds([]);
+      setChambers([]);
+      setGates([]);
     }
   }, [formik.values.warehouseId, fetchSheds]);
 
   useEffect(() => {
     if (formik.values.shedId) {
       fetchChambers(Number(formik.values.shedId));
+    } else {
+      setChambers([]);
+      setGates([]);
     }
   }, [formik.values.shedId, fetchChambers]);
 
   useEffect(() => {
     if (formik.values.chamberId) {
       fetchGates(Number(formik.values.chamberId));
+    } else {
+      setGates([]);
     }
   }, [formik.values.chamberId, fetchGates]);
 
@@ -343,11 +382,10 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
                   <div className="mb-6 space-y-1.5">
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
                       <div
-                        className={`h-full rounded-full transition-all duration-700 ease-out ${
-                          utilization > 90
-                            ? 'bg-gradient-to-r from-red-500 to-orange-400'
-                            : 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                        }`}
+                        className={`h-full rounded-full transition-all duration-700 ease-out ${utilization > 90
+                          ? 'bg-gradient-to-r from-red-500 to-orange-400'
+                          : 'bg-gradient-to-r from-emerald-500 to-teal-400'
+                          }`}
                         style={{ width: `${utilization}%` }}
                       />
                     </div>

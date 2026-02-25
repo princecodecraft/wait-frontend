@@ -193,27 +193,32 @@ const SectionList = () => {
         render: (_, record) => record.shed?.shedName || '-',
       },
       {
+        title: 'Chamber',
+        key: 'chamber',
+        render: (_, record) => record.chamber?.chamberName || '-',
+      },
+      {
+        title: 'Gate',
+        key: 'gate',
+        render: (_, record) => record.gate?.gateName || '-',
+      },
+      {
         title: 'Status',
-        dataIndex: 'status',
-        key: 'status',
-        render: status => {
-          let badgeStatus: 'success' | 'error' | 'warning' = 'warning';
+        dataIndex: 'isActive',
+        key: 'isActive',
+        render: (isActive: boolean) => {
           let className =
-            'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300';
+            'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]';
 
-          if (status === 'ACTIVE') {
-            badgeStatus = 'success';
+          if (isActive) {
             className = 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]';
-          } else if (status === 'INACTIVE') {
-            badgeStatus = 'error';
-            className = 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]';
           }
 
           return (
             <span
               className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${className} dark:border-transparent`}
             >
-              {status}
+              {isActive ? 'ACTIVE' : 'INACTIVE'}
             </span>
           );
         },

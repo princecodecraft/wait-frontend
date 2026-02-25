@@ -56,9 +56,19 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
 
   const fetchSheds = useCallback(async (warehouseId: number) => {
     try {
-      const res = await ShedService.fetchList({ warehouseId, limit: 1000 });
+      const res = await ShedService.fetchList({
+        warehouseId,
+        warehouse_id: warehouseId,
+        limit: 1000,
+      } as any);
+
+      const filteredSheds = res.data.filter((s: any) => {
+        const shedWarehouseId = s.warehouseId || s.warehouse_id || s.warehouse?.id;
+        return Number(shedWarehouseId) === Number(warehouseId);
+      });
+
       setSheds(
-        res.data.map((s: any) => ({
+        filteredSheds.map((s: any) => ({
           label: s.shedName,
           value: s.id,
         })),
@@ -72,9 +82,19 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
 
   const fetchChambers = useCallback(async (shedId: number) => {
     try {
-      const res = await ChamberService.fetchList({ shedId, limit: 1000 });
+      const res = await ChamberService.fetchList({
+        shedId,
+        shed_id: shedId,
+        limit: 1000,
+      } as any);
+
+      const filteredChambers = res.data.filter((c: any) => {
+        const chamberShedId = c.shedId || c.shed_id || c.shed?.id;
+        return Number(chamberShedId) === Number(shedId);
+      });
+
       setChambers(
-        res.data.map((c: any) => ({
+        filteredChambers.map((c: any) => ({
           label: c.chamberName,
           value: c.id,
         })),

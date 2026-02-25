@@ -55,9 +55,21 @@ const ChamberForm = ({ mode, chamber }: ChamberFormProps) => {
 
   const fetchSheds = useCallback(async (warehouseId: number) => {
     try {
-      const res = await ShedService.fetchList({ warehouseId, limit: 1000 });
+      // Pass both camelCase and snake_case to be safe
+      const res = await ShedService.fetchList({
+        warehouseId,
+        warehouse_id: warehouseId,
+        limit: 1000,
+      } as any);
+
+      // Client-side fallback filter: Ensure only sheds belonging to this warehouse are shown
+      const filteredSheds = res.data.filter((s: any) => {
+        const shedWarehouseId = s.warehouseId || s.warehouse_id || s.warehouse?.id;
+        return Number(shedWarehouseId) === Number(warehouseId);
+      });
+
       setSheds(
-        res.data.map((s: any) => ({
+        filteredSheds.map((s: any) => ({
           label: s.shedName,
           value: s.id,
         })),
