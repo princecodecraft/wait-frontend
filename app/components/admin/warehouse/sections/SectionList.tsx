@@ -207,8 +207,7 @@ const SectionList = () => {
         dataIndex: 'isActive',
         key: 'isActive',
         render: (isActive: boolean) => {
-          let className =
-            'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]';
+          let className = 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]';
 
           if (isActive) {
             className = 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]';

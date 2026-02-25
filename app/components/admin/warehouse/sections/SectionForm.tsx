@@ -382,10 +382,11 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
                   <div className="mb-6 space-y-1.5">
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
                       <div
-                        className={`h-full rounded-full transition-all duration-700 ease-out ${utilization > 90
-                          ? 'bg-gradient-to-r from-red-500 to-orange-400'
-                          : 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                          }`}
+                        className={`h-full rounded-full transition-all duration-700 ease-out ${
+                          utilization > 90
+                            ? 'bg-gradient-to-r from-red-500 to-orange-400'
+                            : 'bg-gradient-to-r from-emerald-500 to-teal-400'
+                        }`}
                         style={{ width: `${utilization}%` }}
                       />
                     </div>
