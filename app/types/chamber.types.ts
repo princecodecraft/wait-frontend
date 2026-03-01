@@ -21,7 +21,7 @@ export interface CreateChamberPayload {
   shedId: number;
 }
 
-export interface UpdateChamberPayload extends Partial<CreateChamberPayload> { }
+export interface UpdateChamberPayload extends Partial<CreateChamberPayload> {}
 
 export interface ChamberQuery {
   page?: number;

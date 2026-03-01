@@ -118,7 +118,7 @@ const VehicleEntryExitPage = () => {
       // Pre-fill gate out form
       gateOutForm.setFieldsValue({
         visitId: visitIdFromApi,
-        vehNo: vehiclePlate
+        vehNo: vehiclePlate,
       });
 
       message.success(`Entry Saved for ${vehiclePlate}!`);

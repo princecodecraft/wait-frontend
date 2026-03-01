@@ -7,8 +7,6 @@ export interface ChamberFormValues {
   shedId: number | null;
 }
 
-
-
 export const buildChamberSchema = () =>
   Yup.object({
     chamberName: Yup.string()

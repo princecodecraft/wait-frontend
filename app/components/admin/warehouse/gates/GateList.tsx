@@ -153,7 +153,8 @@ const GateList = () => {
       {
         title: 'Warehouse',
         key: 'warehouse',
-        render: (_, record) => record.Warehouse?.warehouseName || record.warehouse?.warehouseName || '-',
+        render: (_, record) =>
+          record.Warehouse?.warehouseName || record.warehouse?.warehouseName || '-',
       },
       {
         title: 'Shed',

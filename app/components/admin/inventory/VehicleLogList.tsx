@@ -10,8 +10,6 @@ import { InventoryLogService } from '@/services/inventory/inventory-log.service'
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
 
-
-
 type VehicleLogRecord = {
   id: string | number;
   challanNo: string;
