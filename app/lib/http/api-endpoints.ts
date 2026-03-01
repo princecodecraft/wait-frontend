@@ -40,4 +40,7 @@ export const API_ENDPOINTS = {
   DEVICE_LOCATIONS: '/device-locations',
   BRANDS: '/brands',
   MODELS: '/models',
+
+  VEHICLE_ENTRIES: '/vehicle-entries',
+  WEIGHT_VERIFICATIONS: '/weight-verifications',
 };

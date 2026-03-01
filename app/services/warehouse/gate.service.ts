@@ -42,15 +42,20 @@ export class GateService {
         limit: query.limit || 10,
         totalPages: Math.ceil(payload.length / (query.limit || 10)),
       };
-    } else if (payload && 'data' in payload && Array.isArray((payload as any).data)) {
-      return payload as PaginatedData<Gate>;
     } else if (payload && typeof payload === 'object') {
+      const paginatedData = payload as any;
+      const listData = Array.isArray(paginatedData.mappedData)
+        ? paginatedData.mappedData
+        : Array.isArray(paginatedData.data)
+          ? paginatedData.data
+          : [];
+
       return {
-        data: [payload as Gate],
-        total: 1,
-        page: 1,
-        limit: 10,
-        totalPages: 1,
+        data: listData,
+        total: paginatedData.total ?? listData.length,
+        page: paginatedData.page ?? query.page ?? 1,
+        limit: paginatedData.limit ?? query.limit ?? 10,
+        totalPages: paginatedData.totalPages ?? 1,
       };
     }
 

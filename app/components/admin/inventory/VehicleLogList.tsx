@@ -6,66 +6,28 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { ArrowDownLeft, ArrowUpRight, ArrowRightLeft, Search, Filter } from 'lucide-react';
 import { Tooltip } from 'antd';
 import RowActionsMenu from '@/components/common/RowActionsMenu';
+import { InventoryLogService } from '@/services/inventory/inventory-log.service';
+import { handleApiError } from '@/lib/http/handleApiError';
+import { toasts } from '@/hooks/useToast';
 
-const MOCK_VEHICLE_DATA = [
-  {
-    key: '1',
-    visitId: 'V-4491',
-    vehNo: 'WB 23 A 1234',
-    transporter: 'Global Logistics',
-    driver: 'Rajesh Kumar',
-    status: 'In Gate',
-    entryTime: '2026-02-05 10:30',
-    type: 'Inbound',
-  },
-  {
-    key: '2',
-    visitId: 'V-4492',
-    vehNo: 'BR 01 B 5678',
-    transporter: 'Express Freight',
-    driver: 'Sunil Singh',
-    status: 'Weighing',
-    entryTime: '2026-02-05 11:15',
-    type: 'Outbound',
-  },
-  {
-    key: '3',
-    visitId: 'V-4489',
-    vehNo: 'JH 05 C 9012',
-    transporter: 'North Carriers',
-    driver: 'Manoj Roy',
-    status: 'Completed',
-    entryTime: '2026-02-05 09:45',
-    type: 'Transfer',
-  },
-  {
-    key: '4',
-    visitId: 'V-4501',
-    vehNo: 'OD 02 D 3456',
-    transporter: 'East India Cargo',
-    driver: 'Deepak Das',
-    status: 'In Gate',
-    entryTime: '2026-02-05 12:00',
-    type: 'Inbound',
-  },
-];
+
 
 type VehicleLogRecord = {
-  key: string;
-  visitId: string;
-  vehNo: string;
+  id: string | number;
+  challanNo: string;
+  vehicleNumber: string;
   transporter: string;
-  driver: string;
+  driverName: string;
   status: string;
   entryTime: string;
-  type: string;
+  visitType: string;
 };
 
 const getTypePillTone = (value?: string) => {
   const normalized = (value || '').toLowerCase();
-  if (normalized === 'inbound')
+  if (normalized === 'inward' || normalized === 'inbound')
     return 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]';
-  if (normalized === 'outbound')
+  if (normalized === 'outward' || normalized === 'outbound')
     return 'border-warning-200 bg-warning-100 text-[var(--color-app-status-warning)]';
   if (normalized === 'transfer')
     return 'border-info-200 bg-info-50 text-[var(--color-app-status-info)]';
@@ -93,6 +55,14 @@ const VehicleLogList = () => {
   const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
   const [limit] = useState(10);
 
+  const [result, setResult] = useState({
+    data: [] as VehicleLogRecord[],
+    total: 0,
+    page: 1,
+    limit: 10,
+    totalPages: 0,
+  });
+
   const syncQuery = useCallback(
     (nextSearch: string, nextPage: number) => {
       const params = new URLSearchParams();
@@ -104,19 +74,29 @@ const VehicleLogList = () => {
     [router, pathname],
   );
 
-  const runRefresh = useCallback(() => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const res = await InventoryLogService.fetchVehicleEntries({
+        search: searchText || undefined,
+        page,
+        limit,
+      });
+      setResult(res);
+    } catch (e) {
+      handleApiError(e, toasts);
+    } finally {
       setLoading(false);
-    }, 350);
-  }, []);
+    }
+  }, [searchText, page, limit]);
 
-  const displayData = useMemo(() => {
-    const term = searchText.toLowerCase();
-    return MOCK_VEHICLE_DATA.filter(
-      item => item.visitId.toLowerCase().includes(term) || item.vehNo.toLowerCase().includes(term),
-    );
-  }, [searchText]);
+  React.useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const runRefresh = fetchData;
+
+  const displayData = result.data;
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -134,35 +114,35 @@ const VehicleLogList = () => {
     () => [
       {
         title: 'Vehicle Number',
-        dataIndex: 'vehNo',
-        key: 'vehNo',
+        dataIndex: 'vehicleNumber',
+        key: 'vehicleNumber',
         render: (text: string) => (
-          <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>
+          <span className="text-app-muted dark:text-gray-400 font-medium">{text || '-'}</span>
         ),
       },
       {
         title: 'Driver',
-        dataIndex: 'driver',
-        key: 'driver',
+        dataIndex: 'driverName',
+        key: 'driverName',
         render: (text: string) => (
           <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>
         ),
       },
       {
         title: 'Type',
-        dataIndex: 'type',
-        key: 'type',
+        dataIndex: 'visitType',
+        key: 'visitType',
         render: (t: string) => {
           const normalized = (t || '').toLowerCase();
           let Icon = ArrowRightLeft;
           let label = t || 'Unknown';
 
-          if (normalized === 'inbound') {
+          if (normalized === 'inward' || normalized === 'inbound') {
             Icon = ArrowDownLeft;
-            label = 'Inbound';
-          } else if (normalized === 'outbound') {
+            label = 'Inward';
+          } else if (normalized === 'outward' || normalized === 'outbound') {
             Icon = ArrowUpRight;
-            label = 'Outbound';
+            label = 'Outward';
           } else if (normalized === 'transfer') {
             Icon = ArrowRightLeft;
             label = 'Transfer';
@@ -207,15 +187,15 @@ const VehicleLogList = () => {
         render: (_: unknown, row: VehicleLogRecord) => (
           <div className="flex w-full items-center justify-end">
             <RowActionsMenu
-              entityLabel={row.visitId || 'vehicle log'}
+              entityLabel={row.vehicleNumber || 'vehicle log'}
               onView={() =>
                 router.push(
-                  `/admin/inventory-logs/entry-exit/vehicle/form?visitId=${encodeURIComponent(row.visitId)}`,
+                  `/admin/inventory-logs/entry-exit/vehicle/form?id=${encodeURIComponent(row.id)}`,
                 )
               }
               onEdit={() =>
                 router.push(
-                  `/admin/inventory-logs/entry-exit/vehicle/form?visitId=${encodeURIComponent(row.visitId)}&edit=1`,
+                  `/admin/inventory-logs/entry-exit/vehicle/form?id=${encodeURIComponent(row.id)}&edit=1`,
                 )
               }
             />
@@ -295,7 +275,7 @@ const VehicleLogList = () => {
               dataSource={displayData}
               columns={columns}
               loading={loading}
-              rowKey="key"
+              rowKey="id"
               pagination={false}
               scroll={{ x: 'max-content' }}
               size="middle"
@@ -317,13 +297,13 @@ const VehicleLogList = () => {
           <div className="border-t border-app-default px-4 py-3 sm:px-5 dark:border-gray-700">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-sm text-app-muted dark:text-gray-400">
-                Showing {displayData.length > 0 ? (page - 1) * limit + 1 : 0}-
-                {Math.min(page * limit, displayData.length)} of {displayData.length} records
+                Showing {displayData.length > 0 ? (result.page - 1) * result.limit + 1 : 0}-
+                {Math.min(result.page * result.limit, result.total)} of {result.total} records
               </span>
               <Pagination
                 current={page}
                 pageSize={limit}
-                total={displayData.length}
+                total={result.total}
                 onChange={handlePageChange}
                 showSizeChanger={false}
               />

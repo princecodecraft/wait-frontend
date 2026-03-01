@@ -30,15 +30,16 @@ export const inventoryLogsConfig = {
       colSpan: { xs: 24, sm: 12 },
     },
     {
-      name: 'vehicleNumber',
+      name: 'vehicleId',
       label: 'Vehicle Number',
-      type: 'input',
-      placeholder: 'WB 23 A 1234',
+      type: 'select',
+      placeholder: 'Select vehicle',
       rules: [{ required: true }],
+      props: { showSearch: true, optionFilterProp: 'children' },
       colSpan: { xs: 24, sm: 12 },
     },
     {
-      name: 'driver',
+      name: 'driverName',
       label: 'Driver Name',
       type: 'input',
       placeholder: 'Enter driver name',
@@ -56,11 +57,10 @@ export const inventoryLogsConfig = {
       label: 'Visit Type',
       type: 'select',
       placeholder: 'Select type',
-      rules: [{ required: true }],
       options: [
-        { label: 'Inbound', value: 'Inbound' },
-        { label: 'Outbound', value: 'Outbound' },
-        { label: 'Transfer', value: 'Transfer' },
+        { label: 'Inward', value: 'INWARD' },
+        { label: 'Outward', value: 'OUTWARD' },
+        { label: 'Transfer', value: 'TRANSFER' },
       ],
       colSpan: { xs: 24, sm: 12 },
     },
@@ -76,7 +76,6 @@ export const inventoryLogsConfig = {
       label: 'Commodity',
       type: 'select',
       placeholder: 'Select commodity',
-      rules: [{ required: true }],
       options: [
         { label: 'Rice', value: 'Rice' },
         { label: 'Wheat', value: 'Wheat' },
@@ -90,18 +89,17 @@ export const inventoryLogsConfig = {
       type: 'select',
       placeholder: 'Select bag type',
       options: [
-        { label: '50kg', value: '50kg' },
-        { label: '100kg', value: '100kg' },
-        { label: 'Bulk', value: 'Bulk' },
+        { label: 'Jute', value: 'JUTE' },
+        { label: 'Plastic', value: 'PLASTIC' },
+        { label: 'Other', value: 'OTHER' },
       ],
       colSpan: { xs: 24, sm: 12 },
     },
     {
-      name: 'qty',
+      name: 'expectedQuantity',
       label: 'Expected Quantity (Bags / MT)',
-      type: 'input',
-      placeholder: 'Enter expected quantity',
-      rules: [{ required: true }],
+      type: 'number',
+      placeholder: '0.00',
       colSpan: { xs: 24, sm: 12 },
     },
     {
@@ -138,7 +136,7 @@ export const inventoryLogsConfig = {
       ],
       colSpan: { xs: 24, sm: 12 },
     },
-    { name: 'weighbridgeId', label: 'WB Station', type: 'readonly', colSpan: { xs: 24, sm: 12 } },
+    { name: 'wbStation', label: 'WB Station', type: 'readonly', colSpan: { xs: 24, sm: 12 } },
     {
       name: 'loadedWeight', // Renamed from grossWeight
       label: 'Loaded Weight (Kg)',
@@ -148,7 +146,7 @@ export const inventoryLogsConfig = {
       colSpan: { xs: 24, sm: 8 },
     },
     {
-      name: 'emptyWeight', // Renamed from tareWeight
+      name: 'emptyVehicleWeight', // Renamed from emptyWeight
       label: 'Empty Vehicle Weight (Kg)',
       type: 'number',
       placeholder: '0.00',
@@ -162,7 +160,7 @@ export const inventoryLogsConfig = {
       colSpan: { xs: 24, sm: 8 },
     },
     {
-      name: 'slipNo',
+      name: 'slipNumber',
       label: 'Weighbridge Slip Number',
       type: 'input',
       placeholder: 'Enter Slip No. (Optional)',

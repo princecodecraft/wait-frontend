@@ -139,14 +139,6 @@ const ChamberList = () => {
   const columns: ColumnsType<Chamber> = useMemo(
     () => [
       {
-        title: 'Chamber Code',
-        dataIndex: 'chamberCode',
-        key: 'chamberCode',
-        render: (value: string) => (
-          <span className="text-app-muted dark:text-gray-400">{value || '-'}</span>
-        ),
-      },
-      {
         title: 'Chamber Name',
         dataIndex: 'chamberName',
         key: 'chamberName',
@@ -165,11 +157,6 @@ const ChamberList = () => {
         title: 'Shed',
         key: 'shed',
         render: (_, record) => record.shed?.shedName || '-',
-      },
-      {
-        title: 'Capacity',
-        key: 'capacity',
-        render: (_, record) => `${record.storageCapacity || 0} MT`,
       },
       {
         title: 'Actions',

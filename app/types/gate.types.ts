@@ -1,9 +1,12 @@
 export interface Gate {
   id: number;
   gateName: string;
-  gateCode?: string;
   warehouseId: number;
   warehouse?: {
+    id: number;
+    warehouseName: string;
+  };
+  Warehouse?: {
     id: number;
     warehouseName: string;
   };
@@ -12,8 +15,16 @@ export interface Gate {
     id: number;
     shedName: string;
   };
+  Shed?: {
+    id: number;
+    shedName: string;
+  };
   chamberId: number;
   chamber?: {
+    id: number;
+    chamberName: string;
+  };
+  Chamber?: {
     id: number;
     chamberName: string;
   };
@@ -23,13 +34,12 @@ export interface Gate {
 
 export interface CreateGatePayload {
   gateName: string;
-  gateCode?: string;
   warehouseId: number;
   shedId: number;
   chamberId: number;
 }
 
-export interface UpdateGatePayload extends Partial<CreateGatePayload> {}
+export interface UpdateGatePayload extends Partial<CreateGatePayload> { }
 
 export interface GateQuery {
   page?: number;

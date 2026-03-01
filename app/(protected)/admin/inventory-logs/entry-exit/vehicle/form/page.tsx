@@ -6,6 +6,8 @@ import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 import { ConfigForm } from '@/components/admin/inventory/ConfigForm';
 import { inventoryLogsConfig } from '@/components/admin/inventory/inventoryLogsConfig';
 import { VehicleService } from '@/services/vehicles/vehicle.service';
+import { InventoryLogService } from '@/services/inventory/inventory-log.service';
+import { handleApiError } from '@/lib/http/handleApiError';
 
 const { Title } = Typography;
 
@@ -27,35 +29,135 @@ const VehicleEntryExitPage = () => {
   }, ...);
   */
 
+  const [vehicles, setVehicles] = React.useState<any[]>([]);
+  const [isFetchingVehicles, setIsFetchingVehicles] = React.useState(false);
+
+  React.useEffect(() => {
+    const fetchVehicles = async () => {
+      setIsFetchingVehicles(true);
+      try {
+        const res = await VehicleService.fetchList({ limit: 0 } as any);
+        setVehicles(res.data || []);
+      } catch (error) {
+        console.error('Failed to fetch vehicles', error);
+      } finally {
+        setIsFetchingVehicles(false);
+      }
+    };
+    fetchVehicles();
+  }, []);
+
+  const gateInConfig = React.useMemo(() => {
+    return inventoryLogsConfig.gateIn.map(field => {
+      if (field.name === 'vehicleId') {
+        return {
+          ...field,
+          options: vehicles.map(v => ({
+            label: v.truckNumber,
+            value: v.id,
+          })),
+          props: { ...field.props, loading: isFetchingVehicles },
+        };
+      }
+      return field;
+    });
+  }, [vehicles, isFetchingVehicles]);
+
   // Watch weights for auto-calculation
   const loadedWeight = Form.useWatch('loadedWeight', weighbridgeForm);
-  const emptyWeight = Form.useWatch('emptyWeight', weighbridgeForm);
+  const emptyWeight = Form.useWatch('emptyVehicleWeight', weighbridgeForm);
 
   React.useEffect(() => {
     if (loadedWeight !== undefined && emptyWeight !== undefined) {
-      const net = Math.max(0, loadedWeight - emptyWeight);
+      const net = Math.max(0, Number(loadedWeight) - Number(emptyWeight));
       weighbridgeForm.setFieldsValue({ netWeight: net });
     }
   }, [loadedWeight, emptyWeight, weighbridgeForm]);
 
+  // Ensure form values are synced when visitData changes
+  React.useEffect(() => {
+    if (visitData) {
+      weighbridgeForm.setFieldsValue({
+        vehicleNumber: visitData.vehicleNumber,
+        wbStation: 'WB-01',
+      });
+      gateOutForm.setFieldsValue({
+        visitId: visitData.visitId,
+        vehNo: visitData.vehicleNumber,
+      });
+    }
+  }, [visitData, weighbridgeForm, gateOutForm]);
+
   const handleGateInFinish = async (values: any) => {
     try {
-      const generatedVisitId = `V-${Math.floor(1000 + Math.random() * 9000)}`;
+      // Ensure numeric conversion for safety
+      const payload = {
+        ...values,
+        vehicleId: Number(values.vehicleId),
+        expectedQuantity: values.expectedQuantity ? Number(values.expectedQuantity) : 0,
+      };
+
+      const entry = await InventoryLogService.createVehicleEntry(payload);
+      const visitIdFromApi = entry?.id || `V-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      const selectedVehicle = vehicles.find(v => v.id === payload.vehicleId);
+      const vehiclePlate = selectedVehicle?.truckNumber || `ID: ${payload.vehicleId}`;
+
       setVisitData({
-        visitId: generatedVisitId,
-        vehicleNumber: values.vehicleNumber,
+        id: entry?.id, // Real database ID
+        visitId: visitIdFromApi,
+        vehicleNumber: vehiclePlate,
       });
 
       // Pre-fill weighbridge form
       weighbridgeForm.setFieldsValue({
-        vehicleNumber: values.vehicleNumber,
+        vehicleNumber: vehiclePlate,
+        wbStation: 'WB-01',
       });
 
-      gateOutForm.setFieldsValue({ visitId: generatedVisitId, vehNo: values.vehicleNumber });
-      message.success(`Entry Saved! Visit ID: ${generatedVisitId}`);
+      // Pre-fill gate out form
+      gateOutForm.setFieldsValue({
+        visitId: visitIdFromApi,
+        vehNo: vehiclePlate
+      });
+
+      message.success(`Entry Saved for ${vehiclePlate}!`);
       setActiveTab('2');
     } catch (error) {
-      message.error('Failed to save entry');
+      handleApiError(error, message as any);
+    }
+  };
+
+  const handleWeighbridgeFinish = async (values: any) => {
+    try {
+      if (!visitData?.id) {
+        message.error('No vehicle entry found. Please complete Gate In first.');
+        return;
+      }
+
+      const payload = {
+        ...values,
+        vehicleEntryId: visitData.id,
+        wbStation: values.wbStation || 'WB-01', // Fallback and ensure it's sent
+        loadedWeight: Number(values.loadedWeight),
+        emptyVehicleWeight: Number(values.emptyVehicleWeight),
+        netWeight: Number(values.netWeight || 0),
+      };
+
+      await InventoryLogService.createWeightVerification(payload);
+      message.success('Weight data saved');
+      setActiveTab('3');
+    } catch (error) {
+      handleApiError(error, message as any);
+    }
+  };
+
+  const handleGateOutFinish = async (values: any) => {
+    try {
+      await InventoryLogService.finalizeVehicleExit(visitData?.id || values.visitId, values);
+      message.success('Vehicle Exit Finalized!');
+    } catch (error) {
+      handleApiError(error, message as any);
     }
   };
 
@@ -74,7 +176,7 @@ const VehicleEntryExitPage = () => {
           </Title>
           <ConfigForm
             form={gateInForm}
-            config={inventoryLogsConfig.gateIn}
+            config={gateInConfig}
             onFinish={handleGateInFinish}
             submitButtonText="Save Entry (PROVISIONAL)"
             extra={
@@ -106,14 +208,12 @@ const VehicleEntryExitPage = () => {
           <ConfigForm
             form={weighbridgeForm}
             config={inventoryLogsConfig.weighbridge}
-            onFinish={() => {
-              message.success('Weight data saved');
-              setActiveTab('3');
-            }}
+            onFinish={handleWeighbridgeFinish}
             submitButtonText="Save Weight Data"
             initialValues={{
               visitId: visitData?.visitId, // Pre-fill visitId from state
               vehicleNumber: visitData?.vehicleNumber, // Pre-fill vehicleNumber from state
+              wbStation: 'WB-01',
             }}
           />
         </Card>
@@ -140,7 +240,7 @@ const VehicleEntryExitPage = () => {
           <ConfigForm
             form={gateOutForm}
             config={inventoryLogsConfig.gateOut}
-            onFinish={() => message.success('Vehicle Exit Finalized!')}
+            onFinish={handleGateOutFinish}
             submitButtonText="Confirm Exit (CONFIRMED)"
             submitButtonProps={{ danger: true, className: 'font-semibold' }}
             initialValues={{ exitTime: new Date().toLocaleString() }}

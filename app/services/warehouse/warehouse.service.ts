@@ -73,7 +73,7 @@ export interface CreateWarehousePayload {
   maxWeight?: number | null;
 }
 
-export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> {}
+export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> { }
 
 export interface WarehouseQuery {
   page?: number;

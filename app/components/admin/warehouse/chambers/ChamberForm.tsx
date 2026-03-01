@@ -3,7 +3,7 @@
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, Card, Typography } from 'antd';
-import { Package, Weight } from 'lucide-react';
+
 import { useFormik, FormikProvider, Form } from 'formik';
 import TextInput from '@/components/common/form/TextInput';
 import SelectInput from '@/components/common/form/SelectInput';
@@ -119,24 +119,6 @@ const ChamberForm = ({ mode, chamber }: ChamberFormProps) => {
     }
   }, [formik.values.warehouseId, fetchSheds]);
 
-  const maxNoOfBags = useMemo(() => {
-    const weight = Number(formik.values.storageCapacity) || 0;
-    return weight * 20;
-  }, [formik.values.storageCapacity]);
-
-  const currentNoOfBags = useMemo(() => {
-    const weight = Number(formik.values.currentWeight) || 0;
-    return weight * 20;
-  }, [formik.values.currentWeight]);
-
-  useEffect(() => {
-    formik.setFieldValue('maxNoOfBags', maxNoOfBags > 0 ? Math.floor(maxNoOfBags) : '');
-  }, [maxNoOfBags]);
-
-  useEffect(() => {
-    formik.setFieldValue('currentNoOfBags', currentNoOfBags > 0 ? Math.floor(currentNoOfBags) : '');
-  }, [currentNoOfBags]);
-
   return (
     <Card className="w-full">
       <div className="mb-6">
@@ -169,59 +151,6 @@ const ChamberForm = ({ mode, chamber }: ChamberFormProps) => {
               disabled={!isEditMode || !formik.values.warehouseId}
             />
             <TextInput name="chamberName" label="Chamber Name" required disabled={!isEditMode} />
-            <TextInput name="chamberCode" label="Chamber Code" disabled={!isEditMode} />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="relative overflow-hidden rounded-xl border border-app-default p-6 dark:border-gray-700">
-              <div className="mb-6 flex items-center gap-3">
-                <Weight size={20} className="text-blue-600" />
-                <h4 className="text-base font-bold">Max Storage Capacity</h4>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <TextInput
-                  name="storageCapacity"
-                  label="Max Weight (MT)"
-                  placeholder="Enter weight in MT"
-                  disabled={!isEditMode}
-                  type="number"
-                  min={0}
-                />
-                <div className="flex flex-col justify-end p-4 rounded-lg bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30">
-                  <span className="text-xs font-semibold text-blue-600/70 dark:text-blue-400/70 uppercase">
-                    Total Bags
-                  </span>
-                  <span className="text-2xl font-bold text-blue-700 dark:text-blue-300">
-                    {formik.values.maxNoOfBags || '0'} Bags
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative overflow-hidden rounded-xl border border-app-default p-6 dark:border-gray-700">
-              <div className="mb-6 flex items-center gap-3">
-                <Package size={20} className="text-emerald-600" />
-                <h4 className="text-base font-bold">Current Occupancy</h4>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <TextInput
-                  name="currentWeight"
-                  label="Current Weight (MT)"
-                  placeholder="Current MT"
-                  disabled={!isEditMode}
-                  type="number"
-                  min={0}
-                />
-                <div className="flex flex-col justify-end p-4 rounded-lg bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30">
-                  <span className="text-xs font-semibold text-emerald-600/70 dark:text-emerald-400/70 uppercase">
-                    Current Bags
-                  </span>
-                  <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
-                    {formik.values.currentNoOfBags || '0'} Bags
-                  </span>
-                </div>
-              </div>
-            </div>
           </div>
 
           <div className="flex justify-end gap-3">

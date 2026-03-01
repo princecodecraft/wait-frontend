@@ -141,14 +141,6 @@ const GateList = () => {
   const columns: ColumnsType<Gate> = useMemo(
     () => [
       {
-        title: 'Gate Code',
-        dataIndex: 'gateCode',
-        key: 'gateCode',
-        render: (value: string) => (
-          <span className="text-app-muted dark:text-gray-400">{value || '-'}</span>
-        ),
-      },
-      {
         title: 'Gate Name',
         dataIndex: 'gateName',
         key: 'gateName',
@@ -161,17 +153,17 @@ const GateList = () => {
       {
         title: 'Warehouse',
         key: 'warehouse',
-        render: (_, record) => record.warehouse?.warehouseName || '-',
+        render: (_, record) => record.Warehouse?.warehouseName || record.warehouse?.warehouseName || '-',
       },
       {
         title: 'Shed',
         key: 'shed',
-        render: (_, record) => record.shed?.shedName || '-',
+        render: (_, record) => record.Shed?.shedName || record.shed?.shedName || '-',
       },
       {
         title: 'Chamber',
         key: 'chamber',
-        render: (_, record) => record.chamber?.chamberName || '-',
+        render: (_, record) => record.Chamber?.chamberName || record.chamber?.chamberName || '-',
       },
       {
         title: 'Actions',

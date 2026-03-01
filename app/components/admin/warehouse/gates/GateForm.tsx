@@ -198,7 +198,6 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
               disabled={!isEditMode || !formik.values.shedId}
             />
             <TextInput name="gateName" label="Gate Name" required disabled={!isEditMode} />
-            <TextInput name="gateCode" label="Gate Code" disabled={!isEditMode} />
           </div>
 
           <div className="flex justify-end gap-3">
