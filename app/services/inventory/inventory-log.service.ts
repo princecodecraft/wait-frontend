@@ -83,7 +83,10 @@ export class InventoryLogService {
     return response.data?.data;
   }
 
-  static async updateVehicleEntry(id: string | number, data: Partial<VehicleEntryPayload>): Promise<any> {
+  static async updateVehicleEntry(
+    id: string | number,
+    data: Partial<VehicleEntryPayload>,
+  ): Promise<any> {
     const response: AxiosResponse<ApiResponse<any>> = await axiosClient.patch(
       `${API_ENDPOINTS.VEHICLE_ENTRIES}/${id}`,
       data,

@@ -35,7 +35,6 @@ const getTypePillTone = (value?: string) => {
   return 'border-app-default bg-app-elevated text-app-muted';
 };
 
-
 const VehicleLogList = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -190,10 +189,12 @@ const VehicleLogList = () => {
         key: 'entryTime',
         render: (text: string) => (
           <span className="text-app-muted dark:text-gray-400">
-            {text ? new Date(text).toLocaleString(undefined, {
-              dateStyle: 'medium',
-              timeStyle: 'short'
-            }) : '-'}
+            {text
+              ? new Date(text).toLocaleString(undefined, {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })
+              : '-'}
           </span>
         ),
       },

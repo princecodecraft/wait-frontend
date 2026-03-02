@@ -233,7 +233,6 @@ const VehicleEntryExitPage = () => {
     }
   };
 
-
   const items = [
     {
       key: '1',
