@@ -159,6 +159,12 @@ export const inventoryLogsConfig = {
       colSpan: { xs: 24, sm: 8 },
     },
     {
+      name: 'wbStation',
+      label: 'Weighbridge Station',
+      type: 'readonly',
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
       name: 'slipNumber',
       label: 'Weighbridge Slip Number',
       type: 'input',
@@ -186,9 +192,21 @@ export const inventoryLogsConfig = {
     },
     { name: 'exitTime', label: 'Exit Time (Auto)', type: 'readonly', colSpan: { xs: 24, sm: 12 } },
     {
-      name: 'finalQty',
+      name: 'wbStation',
+      label: 'Weighbridge Station (Auto)',
+      type: 'readonly',
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
+      name: 'commodity',
+      label: 'Commodity (Auto)',
+      type: 'readonly',
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
+      name: 'finalQuantity',
       label: 'Final Quantity (Auto / Editable)',
-      type: 'input',
+      type: 'number',
       rules: [{ required: true }],
       colSpan: { xs: 24, sm: 12 },
     },

@@ -23,6 +23,7 @@ export interface WeightVerificationPayload {
   loadedWeight: number;
   emptyVehicleWeight: number;
   netWeight: number;
+  wbStation: string;
   slipNumber?: string;
   slipImageUrl?: string;
 }
@@ -67,11 +68,32 @@ export class InventoryLogService {
     return response.data?.data;
   }
 
-  static async finalizeVehicleExit(visitId: string | number, data: any): Promise<any> {
-    // Pending actual endpoint for exit, fallback to updating entry
-    const response: AxiosResponse<ApiResponse<any>> = await axiosClient.patch(
-      `${API_ENDPOINTS.VEHICLE_ENTRIES}/${visitId}`,
+  static async finalizeVehicleExit(data: any): Promise<any> {
+    const response: AxiosResponse<ApiResponse<any>> = await axiosClient.post(
+      API_ENDPOINTS.VEHICLE_GATE_EXIT,
       data,
+    );
+    return response.data?.data;
+  }
+
+  static async getVehicleEntryById(id: string | number): Promise<any> {
+    const response: AxiosResponse<ApiResponse<any>> = await axiosClient.get(
+      `${API_ENDPOINTS.VEHICLE_ENTRIES}/${id}`,
+    );
+    return response.data?.data;
+  }
+
+  static async updateVehicleEntry(id: string | number, data: Partial<VehicleEntryPayload>): Promise<any> {
+    const response: AxiosResponse<ApiResponse<any>> = await axiosClient.patch(
+      `${API_ENDPOINTS.VEHICLE_ENTRIES}/${id}`,
+      data,
+    );
+    return response.data?.data;
+  }
+
+  static async deleteVehicleEntry(id: string | number): Promise<any> {
+    const response: AxiosResponse<ApiResponse<any>> = await axiosClient.delete(
+      `${API_ENDPOINTS.VEHICLE_ENTRIES}/${id}`,
     );
     return response.data?.data;
   }

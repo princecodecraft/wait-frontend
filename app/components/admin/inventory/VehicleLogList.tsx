@@ -1,6 +1,6 @@
 'use client';
 import React, { useMemo, useState, useCallback } from 'react';
-import { Table, Button, Input, Pagination } from 'antd';
+import { Table, Button, Input, Pagination, message } from 'antd';
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { ArrowDownLeft, ArrowUpRight, ArrowRightLeft, Search, Filter } from 'lucide-react';
@@ -13,12 +13,15 @@ import { toasts } from '@/hooks/useToast';
 type VehicleLogRecord = {
   id: string | number;
   challanNo: string;
-  vehicleNumber: string;
-  transporter: string;
+  vehicle: {
+    truckNumber: string;
+  };
   driverName: string;
   status: string;
   entryTime: string;
   visitType: string;
+  commodity: string;
+  bagType: string;
 };
 
 const getTypePillTone = (value?: string) => {
@@ -32,16 +35,6 @@ const getTypePillTone = (value?: string) => {
   return 'border-app-default bg-app-elevated text-app-muted';
 };
 
-const getStatusPillTone = (value?: string) => {
-  const normalized = (value || '').toLowerCase();
-  if (normalized === 'completed')
-    return 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]';
-  if (normalized === 'weighing')
-    return 'border-warning-200 bg-warning-100 text-[var(--color-app-status-warning)]';
-  if (normalized === 'in gate')
-    return 'border-info-200 bg-info-50 text-[var(--color-app-status-info)]';
-  return 'border-app-default bg-app-elevated text-app-muted';
-};
 
 const VehicleLogList = () => {
   const router = useRouter();
@@ -108,14 +101,48 @@ const VehicleLogList = () => {
     syncQuery(searchText, p);
   };
 
+  const handleDelete = async (id: string | number) => {
+    try {
+      await InventoryLogService.deleteVehicleEntry(id);
+      message.success('Vehicle log deleted successfully');
+      fetchData();
+    } catch (e) {
+      handleApiError(e, message as any);
+    }
+  };
+
   const columns = useMemo(
     () => [
       {
-        title: 'Vehicle Number',
-        dataIndex: 'vehicleNumber',
-        key: 'vehicleNumber',
+        title: 'Truck Number',
+        dataIndex: ['vehicle', 'truckNumber'],
+        key: 'truckNumber',
         render: (text: string) => (
           <span className="text-app-muted dark:text-gray-400 font-medium">{text || '-'}</span>
+        ),
+      },
+      {
+        title: 'Challan No',
+        dataIndex: 'challanNo',
+        key: 'challanNo',
+        render: (text: string) => (
+          <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>
+        ),
+      },
+      {
+        title: 'Commodity',
+        dataIndex: 'commodity',
+        key: 'commodity',
+        render: (text: string) => (
+          <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>
+        ),
+      },
+      {
+        title: 'Bag Type',
+        dataIndex: 'bagType',
+        key: 'bagType',
+        render: (text: string) => (
+          <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>
         ),
       },
       {
@@ -158,23 +185,16 @@ const VehicleLogList = () => {
         },
       },
       {
-        title: 'Status',
-        dataIndex: 'status',
-        key: 'status',
-        render: (status: string) => (
-          <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${getStatusPillTone(status)} dark:border-transparent`}
-          >
-            {status || 'Unknown'}
-          </span>
-        ),
-      },
-      {
         title: 'Entry Time',
         dataIndex: 'entryTime',
         key: 'entryTime',
         render: (text: string) => (
-          <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>
+          <span className="text-app-muted dark:text-gray-400">
+            {text ? new Date(text).toLocaleString(undefined, {
+              dateStyle: 'medium',
+              timeStyle: 'short'
+            }) : '-'}
+          </span>
         ),
       },
       {
@@ -185,7 +205,7 @@ const VehicleLogList = () => {
         render: (_: unknown, row: VehicleLogRecord) => (
           <div className="flex w-full items-center justify-end">
             <RowActionsMenu
-              entityLabel={row.vehicleNumber || 'vehicle log'}
+              entityLabel={row.vehicle?.truckNumber || 'vehicle log'}
               onView={() =>
                 router.push(
                   `/admin/inventory-logs/entry-exit/vehicle/form?id=${encodeURIComponent(row.id)}`,
@@ -196,6 +216,7 @@ const VehicleLogList = () => {
                   `/admin/inventory-logs/entry-exit/vehicle/form?id=${encodeURIComponent(row.id)}&edit=1`,
                 )
               }
+              onDelete={() => handleDelete(row.id)}
             />
           </div>
         ),

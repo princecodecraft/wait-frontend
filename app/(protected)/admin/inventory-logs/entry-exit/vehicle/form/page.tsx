@@ -8,12 +8,17 @@ import { inventoryLogsConfig } from '@/components/admin/inventory/inventoryLogsC
 import { VehicleService } from '@/services/vehicles/vehicle.service';
 import { InventoryLogService } from '@/services/inventory/inventory-log.service';
 import { handleApiError } from '@/lib/http/handleApiError';
+import { useSearchParams } from 'next/navigation';
 
 const { Title } = Typography;
 
 const VehicleEntryExitPage = () => {
   const [activeTab, setActiveTab] = React.useState('1');
   const [visitData, setVisitData] = React.useState<any>(null);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const searchParams = useSearchParams();
+  const entryId = searchParams.get('id');
+  const isEdit = searchParams.get('edit') === '1';
   const [gateInForm] = Form.useForm();
   const [weighbridgeForm] = Form.useForm();
   const [gateOutForm] = Form.useForm();
@@ -47,6 +52,42 @@ const VehicleEntryExitPage = () => {
     fetchVehicles();
   }, []);
 
+  // Fetch existing data if entryId is present
+  React.useEffect(() => {
+    const fetchEntryData = async () => {
+      if (!entryId) return;
+      setIsLoading(true);
+      try {
+        const entry = await InventoryLogService.getVehicleEntryById(entryId);
+        if (entry) {
+          // Map backend fields to form fields
+          const formData = {
+            ...entry,
+            vehicleId: entry.vehicleId,
+            entryTime: entry.entryTime,
+          };
+          gateInForm.setFieldsValue(formData);
+
+          const vehiclePlate = entry.vehicle?.truckNumber || `ID: ${entry.vehicleId}`;
+          setVisitData({
+            id: entry.id,
+            visitId: entry.id,
+            vehicleNumber: vehiclePlate,
+            commodity: entry.commodity,
+            entryTime: entry.entryTime,
+          });
+
+          // Pre-fill other forms are handled by the visitData watcher
+        }
+      } catch (error) {
+        handleApiError(error, message as any);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchEntryData();
+  }, [entryId, gateInForm]);
+
   const gateInConfig = React.useMemo(() => {
     return inventoryLogsConfig.gateIn.map(field => {
       if (field.name === 'vehicleId') {
@@ -79,10 +120,13 @@ const VehicleEntryExitPage = () => {
     if (visitData) {
       weighbridgeForm.setFieldsValue({
         vehicleNumber: visitData.vehicleNumber,
+        wbStation: 'WB-01',
       });
       gateOutForm.setFieldsValue({
         visitId: visitData.visitId,
         vehNo: visitData.vehicleNumber,
+        wbStation: 'WB-01',
+        commodity: visitData.commodity,
       });
     }
   }, [visitData, weighbridgeForm, gateOutForm]);
@@ -96,7 +140,14 @@ const VehicleEntryExitPage = () => {
         expectedQuantity: values.expectedQuantity ? Number(values.expectedQuantity) : 0,
       };
 
-      const entry = await InventoryLogService.createVehicleEntry(payload);
+      let entry;
+      if (entryId) {
+        entry = await InventoryLogService.updateVehicleEntry(entryId, payload);
+        message.success(`Entry Updated!`);
+      } else {
+        entry = await InventoryLogService.createVehicleEntry(payload);
+        message.success('New Entry Saved!');
+      }
       const visitIdFromApi = entry?.id || `V-${Math.floor(1000 + Math.random() * 9000)}`;
 
       const selectedVehicle = vehicles.find(v => v.id === payload.vehicleId);
@@ -106,17 +157,22 @@ const VehicleEntryExitPage = () => {
         id: entry?.id, // Real database ID
         visitId: visitIdFromApi,
         vehicleNumber: vehiclePlate,
+        commodity: values.commodity,
+        entryTime: values.entryTime,
       });
 
       // Pre-fill weighbridge form
       weighbridgeForm.setFieldsValue({
         vehicleNumber: vehiclePlate,
+        wbStation: 'WB-01',
       });
 
       // Pre-fill gate out form
       gateOutForm.setFieldsValue({
         visitId: visitIdFromApi,
         vehNo: vehiclePlate,
+        wbStation: 'WB-01',
+        commodity: values.commodity,
       });
 
       message.success(`Entry Saved for ${vehiclePlate}!`);
@@ -134,15 +190,25 @@ const VehicleEntryExitPage = () => {
       }
 
       const payload = {
-        ...values,
         vehicleEntryId: visitData.id,
+        operationType: values.operationType,
         loadedWeight: Number(values.loadedWeight),
         emptyVehicleWeight: Number(values.emptyVehicleWeight),
         netWeight: Number(values.netWeight || 0),
+        wbStation: values.wbStation || 'WB-01',
+        slipNumber: values.slipNumber,
       };
 
       await InventoryLogService.createWeightVerification(payload);
       message.success('Weight data saved');
+
+      // Pre-fill final quantity in gate out form from net weight
+      gateOutForm.setFieldsValue({
+        finalQuantity: payload.netWeight,
+        wbStation: payload.wbStation,
+        commodity: visitData?.commodity,
+      });
+
       setActiveTab('3');
     } catch (error) {
       handleApiError(error, message as any);
@@ -151,12 +217,22 @@ const VehicleEntryExitPage = () => {
 
   const handleGateOutFinish = async (values: any) => {
     try {
-      await InventoryLogService.finalizeVehicleExit(visitData?.id || values.visitId, values);
+      const payload = {
+        vehicleEntryId: Number(visitData?.id || values.visitId),
+        exitTime: new Date().toISOString(),
+        finalQuantity: Number(values.finalQuantity),
+        remarks: values.remarks || '',
+        exitSlipUrl: values.exitUpload?.[0]?.url || null,
+        wbStation: values.wbStation || 'WB-01',
+        commodity: values.commodity || visitData?.commodity,
+      };
+      await InventoryLogService.finalizeVehicleExit(payload);
       message.success('Vehicle Exit Finalized!');
     } catch (error) {
       handleApiError(error, message as any);
     }
   };
+
 
   const items = [
     {
@@ -182,7 +258,7 @@ const VehicleEntryExitPage = () => {
               </span>
             }
             initialValues={{
-              entryTime: new Date().toLocaleString(),
+              entryTime: new Date().toISOString(),
               gateId: 'GT-01',
               operatorId: 'OP-44',
             }}
@@ -210,6 +286,7 @@ const VehicleEntryExitPage = () => {
             initialValues={{
               visitId: visitData?.visitId, // Pre-fill visitId from state
               vehicleNumber: visitData?.vehicleNumber, // Pre-fill vehicleNumber from state
+              wbStation: 'WB-01',
             }}
           />
         </Card>
@@ -239,7 +316,10 @@ const VehicleEntryExitPage = () => {
             onFinish={handleGateOutFinish}
             submitButtonText="Confirm Exit (CONFIRMED)"
             submitButtonProps={{ danger: true, className: 'font-semibold' }}
-            initialValues={{ exitTime: new Date().toLocaleString() }}
+            initialValues={{
+              exitTime: new Date().toLocaleString(),
+              wbStation: 'WB-01',
+            }}
           />
         </Card>
       ),
@@ -257,14 +337,20 @@ const VehicleEntryExitPage = () => {
         ]}
       />
       <div className="w-full">
-        <div className="rounded-2xl border border-app-default bg-app-surface p-6 shadow-theme-xs dark:bg-gray-800 dark:border-gray-700">
-          <Tabs
-            activeKey={activeTab}
-            onChange={setActiveTab}
-            items={items}
-            className="custom-tabs"
-          />
-        </div>
+        {isLoading ? (
+          <div className="flex h-64 items-center justify-center">
+            <Spin size="large" />
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-app-default bg-app-surface p-6 shadow-theme-xs dark:bg-gray-800 dark:border-gray-700">
+            <Tabs
+              activeKey={activeTab}
+              onChange={setActiveTab}
+              items={items}
+              className="custom-tabs"
+            />
+          </div>
+        )}
       </div>
     </>
   );

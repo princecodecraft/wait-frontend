@@ -11,6 +11,7 @@ import { GateService } from '@/services/warehouse/gate.service';
 import { SectionService } from '@/services/warehouse/section.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
+import { StateService } from '@/services/states/state.service';
 import { WarehouseFilterValues } from '../WarehouseFilter';
 
 export type WarehouseRecord = Warehouse & {
@@ -66,28 +67,44 @@ export const useWarehouseTable = () => {
   const [loadingSections, setLoadingSections] = useState<Record<number | string, boolean>>({});
 
   useEffect(() => {
-    const f: WarehouseFilterValues = { ...defaultFilters };
-    const getNum = (k: string) => {
-      const v = searchParams.get(k);
-      if (!v) return null;
-      const n = Number(v);
-      return Number.isFinite(n) ? n : null;
+    const run = async () => {
+      const f: WarehouseFilterValues = { ...defaultFilters };
+      const getNum = (k: string) => {
+        const v = searchParams.get(k);
+        if (!v) return null;
+        const n = Number(v);
+        return Number.isFinite(n) ? n : null;
+      };
+      const getStr = (k: string) => searchParams.get(k) || '';
+
+      f.search = getStr('search');
+      f.warehouseType = getStr('warehouseType');
+      f.stateId = getNum('stateId');
+      f.districtId = getNum('districtId');
+      f.isActive = getStr('isActive');
+      f.sortBy = getStr('sortBy');
+      f.sortOrder = getStr('sortOrder') || 'DESC';
+      const limNum = getNum('limit');
+      f.limit = limNum || 10;
+
+      // If stateId is missing, try to find West Bengal and set it
+      if (!f.stateId) {
+        try {
+          const states = await StateService.fetchStates();
+          const wb = states.find(s => s.stateName === 'West Bengal');
+          if (wb) {
+            f.stateId = wb.id;
+          }
+        } catch (e) {
+          console.error('Failed to fetch states for default filter', e);
+        }
+      }
+
+      setFilters(f);
+      const pNum = getNum('page') || 1;
+      setPage(pNum);
     };
-    const getStr = (k: string) => searchParams.get(k) || '';
-
-    f.search = getStr('search');
-    f.warehouseType = getStr('warehouseType');
-    f.stateId = getNum('stateId');
-    f.districtId = getNum('districtId');
-    f.isActive = getStr('isActive');
-    f.sortBy = getStr('sortBy');
-    f.sortOrder = getStr('sortOrder') || 'DESC';
-    const limNum = getNum('limit');
-    f.limit = limNum || 10;
-    setFilters(f);
-
-    const pNum = getNum('page') || 1;
-    setPage(pNum);
+    run();
   }, [searchParams]);
 
   const syncQuery = useCallback(

@@ -98,10 +98,13 @@ const WarehouseFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formik.values.stateId]);
 
-  const stateOptions = useMemo(
-    () => states.map(s => ({ label: s.stateName, value: s.id })),
-    [states],
-  );
+  const stateOptions = useMemo(() => {
+    const wb = states.find(s => s.stateName === 'West Bengal');
+    if (wb) {
+      return [{ label: wb.stateName, value: wb.id }];
+    }
+    return [];
+  }, [states]);
   const districtOptions = useMemo(
     () => districts.map(d => ({ label: d.districtName, value: d.id })),
     [districts],
@@ -158,6 +161,7 @@ const WarehouseFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading
               label="State"
               options={stateOptions as any}
               loading={statesLoading as any}
+              disabled={stateOptions.length <= 1}
             />
             <SelectInput
               name="districtId"
@@ -185,10 +189,11 @@ const WarehouseFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading
               htmlType="button"
               onClick={() => {
                 formik.resetForm();
+                const wb = states.find(s => s.stateName === 'West Bengal');
                 onApply({
                   search: '',
                   warehouseType: '',
-                  stateId: null,
+                  stateId: wb ? wb.id : null,
                   districtId: null,
                   isActive: '',
                   sortBy: '',
