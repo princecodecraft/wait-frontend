@@ -11,7 +11,7 @@ import { mainNavItems, otherNavItems } from './sidebar/sidebar-nav.config';
 import SidebarBrand from './sidebar/SidebarBrand';
 import SidebarNavList from './sidebar/SidebarNavList';
 import SidebarSection from './sidebar/SidebarSection';
-import { filterAccessibleItems } from './sidebar/sidebar.utils';
+import { filterAccessibleItems, getAllPaths } from './sidebar/sidebar.utils';
 
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered, toggleMobileSidebar } = useSidebar();
@@ -42,14 +42,18 @@ const AppSidebar: React.FC = () => {
     [canAccess],
   );
 
-  const isActive = useCallback(
-    (path: string) => {
-      if (path === '/admin') return pathname === path;
-      if (pathname === path) return true;
-      return pathname.startsWith(`${path}/`);
-    },
-    [pathname],
-  );
+  const activePath = useMemo(() => {
+    const allItems = [...accessibleMainItems, ...accessibleOtherItems];
+    const paths = getAllPaths(allItems);
+    // Find the longest path p such that pathname === p or pathname.startsWith(p + '/')
+    return (
+      paths
+        .sort((a, b) => b.length - a.length)
+        .find(p => pathname === p || pathname.startsWith(`${p}/`)) || null
+    );
+  }, [accessibleMainItems, accessibleOtherItems, pathname]);
+
+  const isActive = useCallback((path: string) => path === activePath, [activePath]);
 
   const toggleSubmenu = useCallback((id: string) => {
     setOpenSubmenus(prev => {
@@ -81,9 +85,8 @@ const AppSidebar: React.FC = () => {
       id="app-sidebar"
       role="navigation"
       aria-label="Admin Sidebar"
-      className={`fixed top-0 left-0 dark:bg-gray-900 z-50 mt-16 flex h-screen flex-col border-r border-app-default dark:border-gray-800 bg-app-surface text-app-muted shadow-theme-sm transition-all duration-300 ease-out lg:mt-0 ${
-        isSidebarExpanded ? 'w-[260px]' : 'w-[80px]'
-      } ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
+      className={`fixed top-0 left-0 dark:bg-gray-900 z-50 mt-16 flex h-screen flex-col border-r border-app-default dark:border-gray-800 bg-app-surface text-app-muted shadow-theme-sm transition-all duration-300 ease-out lg:mt-0 ${isSidebarExpanded ? 'w-[260px]' : 'w-[80px]'
+        } ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
       onMouseEnter={() => {
         if (!isExpanded && !isMobileOpen) setIsHovered(true);
       }}

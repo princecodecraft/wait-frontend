@@ -4,36 +4,22 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 
 const GlobalLoader = () => {
-  const [loading, setLoading] = useState(true);
+  const [show, setShow] = useState(true);
 
   useEffect(() => {
-    // Simulate initial loading or wait for hydration
     const timer = setTimeout(() => {
-      setLoading(false);
-    }, 2000); // 2 seconds minimum display time or until fully mounted
+      setShow(false);
+    }, 1500);
 
-    // In a real scenario, you might listen to router events or window load
-    const handleLoad = () => setLoading(false);
-
-    if (document.readyState === 'complete') {
-      // If already loaded (e.g. hydration done before this effect), ensure minimum time then hide
-      // The timeout above handles the "minimum time" aspect
-    } else {
-      window.addEventListener('load', handleLoad);
-    }
-
-    return () => {
-      window.removeEventListener('load', handleLoad);
-      clearTimeout(timer);
-    };
+    return () => clearTimeout(timer);
   }, []);
 
-  if (!loading) return null;
+  if (!show) return null;
 
   return (
     <div
       className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-gradient-to-br from-app-surface-default via-app-surface-elevated to-app-surface-default transition-opacity duration-1000 ease-in-out"
-      style={{ opacity: loading ? 1 : 0, pointerEvents: loading ? 'auto' : 'none' }}
+      style={{ opacity: show ? 1 : 0, pointerEvents: show ? 'auto' : 'none' }}
     >
       {/* Background Pattern */}
       <div className="absolute inset-0 bg-grid-pattern opacity-5 pointer-events-none" />

@@ -27,3 +27,14 @@ export const hasActiveDescendant = (
   if (!item.subItems?.length) return false;
   return item.subItems.some(subItem => hasActiveDescendant(subItem, isActive));
 };
+
+export const getAllPaths = (items: SidebarNavItem[]): string[] => {
+  let paths: string[] = [];
+  items.forEach(item => {
+    if (item.path && item.path !== '#') paths.push(item.path);
+    if (item.subItems?.length) {
+      paths = [...paths, ...getAllPaths(item.subItems)];
+    }
+  });
+  return paths;
+};

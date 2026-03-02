@@ -8,9 +8,12 @@ import { useRouter } from 'next/navigation';
 import Banner from '@/components/home/Banner';
 import Footer from '@/components/home/Footer';
 import CardGrid from '@/components/home/CardGrid';
+import { useAuthUser } from '@/hooks/useAuthUser';
+import UserDropdown from '@/components/header/UserDropdown';
 
 const HomePage = () => {
   const router = useRouter();
+  const { user, loading } = useAuthUser();
   useEffect(() => {
     AOS.init();
   }, []);
@@ -39,28 +42,41 @@ const HomePage = () => {
                 </span>
               </div>
             </div>
-            <div>
-              <button
-                className="flex items-center gap-2 rounded bg-app-primary px-6 py-2 font-semibold text-white shadow-md transition-colors duration-300 hover:bg-[var(--color-app-secondary)]"
-                onClick={() => router.push('/admin')}
-              >
-                <span>Login</span>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={2}
-                  stroke="currentColor"
-                  className="w-4 h-4"
+            {loading && (
+              <div className="flex items-center gap-4">
+                <div className="h-10 w-24 animate-pulse rounded bg-app-elevated" />
+                <div className="h-10 w-10 animate-pulse rounded-full bg-app-elevated" />
+              </div>
+            )}
+            {!user && !loading && (
+              <div>
+                <button
+                  className="flex items-center gap-2 rounded bg-app-primary px-6 py-2 font-semibold text-white shadow-md transition-colors duration-300 hover:bg-[var(--color-app-secondary)]"
+                  onClick={() => router.push('/admin')}
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
-                  />
-                </svg>
-              </button>
-            </div>
+                  <span>Login</span>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2}
+                    stroke="currentColor"
+                    className="w-4 h-4"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+                    />
+                  </svg>
+                </button>
+              </div>
+            )}
+            {user && !loading && (
+              <div className="flex items-center gap-4">
+                <UserDropdown />
+              </div>
+            )}
           </div>
         </header>
 

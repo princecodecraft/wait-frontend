@@ -21,9 +21,11 @@ export interface Shed {
   maxNoOfBags?: number | null;
   currentWeight?: number | null;
   currentNoOfBags?: number | null;
+  status?: string;
   createdAt: string;
   updatedAt: string;
   sections?: Section[];
+  chambers?: any[];
 }
 
 export interface CreateShedPayload {
@@ -42,7 +44,7 @@ export interface CreateShedPayload {
   currentNoOfBags?: number | null;
 }
 
-export interface UpdateShedPayload extends Partial<CreateShedPayload> {}
+export interface UpdateShedPayload extends Partial<CreateShedPayload> { }
 
 export interface ShedQuery {
   page?: number;

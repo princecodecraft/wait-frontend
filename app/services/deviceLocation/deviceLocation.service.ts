@@ -8,10 +8,7 @@ export interface DeviceLocation {
   warehouse_id?: number | null;
   warehouseId?: number | null;
   location: string;
-  floorNumber: number | null;
   section: string;
-  mountingType: string;
-  viewDirection: string;
   warehouse?: {
     id: number;
     warehouseName: string;
@@ -23,10 +20,7 @@ export interface DeviceLocation {
 export interface CreateDeviceLocationPayload {
   warehouse_id: number;
   location: string;
-  floorNumber: number;
   section: string;
-  mountingType: string;
-  viewDirection: string;
 }
 
 export interface DeviceLocationQuery {

@@ -1,57 +1,17 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Modal, Pagination, Table } from 'antd';
+import { useMemo } from 'react';
+import { Button, Pagination, Table } from 'antd';
 import {
-  ExclamationCircleOutlined,
   PlusOutlined,
   ReloadOutlined,
-  RightOutlined,
-  DownOutlined,
-  PlusSquareOutlined,
   MinusOutlined,
+  LoadingOutlined,
 } from '@ant-design/icons';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
-import WarehouseFilter, { WarehouseFilterValues } from './WarehouseFilter';
-import { WarehouseService, Warehouse } from '@/services/warehouse/warehouse.service';
-import { handleApiError } from '@/lib/http/handleApiError';
-import { toasts } from '@/hooks/useToast';
+import { WarehouseRecord, useWarehouseTable, WarehouseActiveState } from './hooks/useWarehouseTable';
+import WarehouseFilter from './WarehouseFilter';
 import RowActionsMenu from '@/components/common/RowActionsMenu';
-
-type WarehouseRecord = Warehouse & {
-  warehouseCode?: string | null;
-  isActive?: boolean | string | number | null;
-  status?: string | null;
-};
-
-type WarehouseListResult = {
-  data: WarehouseRecord[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-};
-
-type WarehouseActiveState = 'active' | 'inactive' | 'unknown';
-
-const defaultFilters: WarehouseFilterValues = {
-  search: '',
-  warehouseType: '',
-  stateId: null,
-  districtId: null,
-  isActive: '',
-  sortBy: '',
-  sortOrder: 'DESC',
-  limit: 10,
-};
-
-const defaultResult: WarehouseListResult = {
-  data: [],
-  total: 0,
-  page: 1,
-  limit: defaultFilters.limit,
-  totalPages: 0,
-};
 
 const getTypePillTone = (value?: string) => {
   const normalized = (value || '').toLowerCase();
@@ -90,136 +50,27 @@ const formatMetric = (value?: number | null) => {
 
 const WarehouseList = () => {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const pathname = usePathname();
-  const [filters, setFilters] = useState<WarehouseFilterValues>(defaultFilters);
-  const [page, setPage] = useState<number>(1);
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<WarehouseListResult>(defaultResult);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [modal, contextHolder] = Modal.useModal();
-
-  useEffect(() => {
-    const f: WarehouseFilterValues = { ...defaultFilters };
-    const getNum = (k: string) => {
-      const v = searchParams.get(k);
-      if (!v) return null;
-      const n = Number(v);
-      return Number.isFinite(n) ? n : null;
-    };
-    const getStr = (k: string) => searchParams.get(k) || '';
-    f.search = getStr('search');
-    f.warehouseType = getStr('warehouseType');
-    f.stateId = getNum('stateId');
-    f.districtId = getNum('districtId');
-    f.isActive = getStr('isActive');
-    f.sortBy = getStr('sortBy');
-    f.sortOrder = getStr('sortOrder') || 'DESC';
-    const limNum = getNum('limit');
-    f.limit = limNum || 10;
-    setFilters(f);
-    const pNum = getNum('page') || 1;
-    setPage(pNum);
-  }, [searchParams]);
-
-  const syncQuery = useCallback(
-    (nextFilters: WarehouseFilterValues, nextPage: number) => {
-      const params = new URLSearchParams();
-      if (nextPage && nextPage !== 1) params.set('page', String(nextPage));
-      if (nextFilters.limit !== 10) params.set('limit', String(nextFilters.limit));
-      if (nextFilters.search) params.set('search', nextFilters.search);
-      if (nextFilters.warehouseType) params.set('warehouseType', nextFilters.warehouseType);
-      if (nextFilters.stateId) params.set('stateId', String(nextFilters.stateId));
-      if (nextFilters.districtId) params.set('districtId', String(nextFilters.districtId));
-      if (nextFilters.isActive) params.set('isActive', nextFilters.isActive);
-      if (nextFilters.sortBy) params.set('sortBy', nextFilters.sortBy);
-      if (nextFilters.sortOrder) params.set('sortOrder', nextFilters.sortOrder);
-      const qs = params.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname);
-    },
-    [router, pathname],
-  );
-
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const query: Record<string, unknown> = {
-        page,
-        limit: filters.limit,
-        search: filters.search || undefined,
-        warehouseType: filters.warehouseType || undefined,
-        stateId: filters.stateId || undefined,
-        districtId: filters.districtId || undefined,
-        isActive: filters.isActive || undefined,
-        sortBy: filters.sortBy || undefined,
-        sortOrder: filters.sortOrder || undefined,
-      };
-
-      const res = await WarehouseService.fetchList(query);
-      setResult({
-        data: res?.data || [],
-        total: res?.total || 0,
-        page: res?.page || 1,
-        limit: res?.limit || filters.limit,
-        totalPages: res?.totalPages || 0,
-      });
-    } catch (e) {
-      handleApiError(e, toasts);
-      setResult(defaultResult);
-    } finally {
-      setLoading(false);
-    }
-  }, [filters, page]);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
-
-  const handleApplyFilters = (v: WarehouseFilterValues) => {
-    setFilters(v);
-    setPage(1);
-    syncQuery(v, 1);
-  };
-
-  const handlePageChange = (p: number) => {
-    setPage(p);
-    syncQuery(filters, p);
-  };
-
-  const handleDelete = useCallback(
-    (record: WarehouseRecord) => {
-      modal.confirm({
-        title: 'Delete Warehouse',
-        icon: <ExclamationCircleOutlined />,
-        content: (
-          <span>
-            Are you sure you want to delete warehouse
-            <b className="mx-1">{record.warehouseName}</b>?
-          </span>
-        ),
-        okText: 'Delete',
-        okType: 'danger',
-        cancelText: 'Cancel',
-        async onOk() {
-          try {
-            setLoading(true);
-            const ok = await WarehouseService.delete(record.id);
-            if (ok) {
-              toasts.success('Warehouse deleted');
-              await fetchData();
-            } else {
-              toasts.error('Delete failed');
-            }
-          } catch (e) {
-            handleApiError(e, toasts);
-          } finally {
-            setLoading(false);
-          }
-        },
-      });
-    },
-    [fetchData, modal],
-  );
+  const {
+    filters,
+    page,
+    loading,
+    result,
+    isFilterOpen,
+    setIsFilterOpen,
+    loadingSheds,
+    loadingChambers,
+    loadingGates,
+    loadingSections,
+    fetchData,
+    handleExpand,
+    handleShedExpand,
+    handleChamberExpand,
+    handleGateExpand,
+    handleApplyFilters,
+    handlePageChange,
+    handleDelete,
+    contextHolder,
+  } = useWarehouseTable();
 
   const showInitialLoadingState = loading && result.data.length === 0;
 
@@ -286,13 +137,12 @@ const WarehouseList = () => {
           const activeState = resolveWarehouseActive(record);
           return (
             <span
-              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
-                activeState === 'active'
-                  ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
-                  : activeState === 'inactive'
-                    ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-                    : 'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300'
-              } dark:border-transparent`}
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${activeState === 'active'
+                ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
+                : activeState === 'inactive'
+                  ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
+                  : 'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300'
+                } dark:border-transparent`}
             >
               {activeState === 'active'
                 ? 'Active'
@@ -391,16 +241,18 @@ const WarehouseList = () => {
               expandable={{
                 expandIcon: ({ expanded, onExpand, record }) => {
                   if (!record.sheds || record.sheds.length === 0) return null;
+                  const isLoading = loadingSheds[record.id];
                   return (
                     <div
-                      className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors ${
-                        expanded
-                          ? 'border-app-primary bg-app-primary text-white'
-                          : 'border-gray-300 bg-white text-gray-500 hover:border-app-primary hover:text-app-primary dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                      }`}
-                      onClick={e => onExpand(record, e)}
+                      className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors ${expanded
+                        ? 'border-app-primary bg-app-primary text-white'
+                        : 'border-gray-300 bg-white text-gray-500 hover:border-app-primary hover:text-app-primary dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                        }`}
+                      onClick={e => !isLoading && onExpand(record, e)}
                     >
-                      {expanded ? (
+                      {isLoading ? (
+                        <LoadingOutlined className="text-xs" />
+                      ) : expanded ? (
                         <MinusOutlined className="text-xs" />
                       ) : (
                         <PlusOutlined className="text-xs" />
@@ -408,6 +260,7 @@ const WarehouseList = () => {
                     </div>
                   );
                 },
+                onExpand: handleExpand,
                 expandedRowRender: warehouse => {
                   if (!warehouse.sheds || warehouse.sheds.length === 0) {
                     return (
@@ -419,9 +272,16 @@ const WarehouseList = () => {
                       <h4 className="mb-2 font-semibold text-gray-700 dark:text-gray-200">Sheds</h4>
                       <Table
                         columns={[
+                          {
+                            title: 'Warehouse Name',
+                            key: 'warehouseName',
+                            render: () => (
+                              <span className="font-medium text-app-muted">
+                                {warehouse.warehouseName}
+                              </span>
+                            ),
+                          },
                           { title: 'Shed Name', dataIndex: 'shedName', key: 'shedName' },
-                          { title: 'Code', dataIndex: 'shedCode', key: 'shedCode' },
-                          { title: 'Type', dataIndex: 'shedType', key: 'shedType' },
                           { title: 'Length (m)', dataIndex: 'length', key: 'length' },
                           { title: 'Width (m)', dataIndex: 'width', key: 'width' },
                           { title: 'Height (m)', dataIndex: 'height', key: 'height' },
@@ -434,17 +294,18 @@ const WarehouseList = () => {
                         scroll={{ x: 'max-content' }}
                         expandable={{
                           expandIcon: ({ expanded, onExpand, record }) => {
-                            if (!record.sections || record.sections.length === 0) return null;
+                            const isLoading = loadingChambers[record.id];
                             return (
                               <div
-                                className={`flex h-5 w-5 cursor-pointer items-center justify-center rounded border transition-colors ${
-                                  expanded
-                                    ? 'border-orange-500 bg-orange-500 text-white'
-                                    : 'border-gray-300 bg-white text-gray-500 hover:border-orange-500 hover:text-orange-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                                }`}
-                                onClick={e => onExpand(record, e)}
+                                className={`flex h-5 w-5 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
+                                  ? 'border-orange-500 bg-orange-500 text-white'
+                                  : 'border-gray-300 bg-white text-gray-500 hover:border-orange-500 hover:text-orange-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                                  }`}
+                                onClick={e => !isLoading && onExpand(record, e)}
                               >
-                                {expanded ? (
+                                {isLoading ? (
+                                  <LoadingOutlined className="text-[10px]" />
+                                ) : expanded ? (
                                   <MinusOutlined className="text-[10px]" />
                                 ) : (
                                   <PlusOutlined className="text-[10px]" />
@@ -452,41 +313,203 @@ const WarehouseList = () => {
                               </div>
                             );
                           },
-                          expandedRowRender: shed => {
-                            if (!shed.sections || shed.sections.length === 0) {
+                          onExpand: (expanded, record) =>
+                            handleShedExpand(expanded, record, warehouse.id),
+                          expandedRowRender: (shed: any) => {
+                            if (!shed.chambers || shed.chambers.length === 0) {
                               return (
-                                <p className="m-0 text-app-muted dark:text-gray-400">
-                                  No sections available.
+                                <p className="m-0 text-app-muted dark:text-gray-400 pl-8">
+                                  No chambers available.
                                 </p>
                               );
                             }
                             return (
-                              <div className="p-4 bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-700">
+                              <div className="p-3 bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-700 ml-6">
                                 <h5 className="mb-2 font-semibold text-gray-700 dark:text-gray-200">
-                                  Sections
+                                  Chambers
                                 </h5>
                                 <Table
                                   columns={[
                                     {
-                                      title: 'Section Name',
-                                      dataIndex: 'sectionName',
-                                      key: 'sectionName',
+                                      title: 'Warehouse Name',
+                                      key: 'warehouseName',
+                                      render: () => (
+                                        <span className="font-medium text-app-muted">
+                                          {warehouse.warehouseName}
+                                        </span>
+                                      ),
                                     },
-                                    { title: 'Code', dataIndex: 'sectionCode', key: 'sectionCode' },
-                                    { title: 'Type', dataIndex: 'sectionType', key: 'sectionType' },
-                                    { title: 'Capacity', dataIndex: 'capacity', key: 'capacity' },
                                     {
-                                      title: 'Rack Count',
-                                      dataIndex: 'rackCount',
-                                      key: 'rackCount',
+                                      title: 'Shed Name',
+                                      key: 'shedName',
+                                      render: () => (
+                                        <span className="font-medium text-app-muted">
+                                          {shed.shedName}
+                                        </span>
+                                      ),
                                     },
-                                    { title: 'Status', dataIndex: 'status', key: 'status' },
+                                    { title: 'Chamber Name', dataIndex: 'chamberName', key: 'chamberName' },
+                                    {
+                                      title: 'Created At',
+                                      dataIndex: 'createdAt',
+                                      render: (val: string) => val ? new Date(val).toLocaleDateString() : '-',
+                                    },
                                   ]}
-                                  dataSource={shed.sections}
+                                  dataSource={shed.chambers}
                                   pagination={false}
                                   rowKey="id"
                                   size="small"
-                                  scroll={{ x: 'max-content' }}
+                                  expandable={{
+                                    expandIcon: ({ expanded, onExpand, record }) => {
+                                      const isLoading = loadingGates[record.id];
+                                      return (
+                                        <div
+                                          className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
+                                            ? 'border-blue-500 bg-blue-500 text-white'
+                                            : 'border-gray-300 bg-white text-gray-500 hover:border-blue-500 hover:text-blue-500'
+                                            }`}
+                                          onClick={e => !isLoading && onExpand(record, e)}
+                                        >
+                                          {isLoading ? (
+                                            <LoadingOutlined className="text-[8px]" />
+                                          ) : expanded ? (
+                                            <MinusOutlined className="text-[8px]" />
+                                          ) : (
+                                            <PlusOutlined className="text-[8px]" />
+                                          )}
+                                        </div>
+                                      );
+                                    },
+                                    onExpand: (expanded, record) =>
+                                      handleChamberExpand(expanded, record, warehouse.id, shed.id),
+                                    expandedRowRender: (chamber: any) => {
+                                      if (!chamber.gates || chamber.gates.length === 0) {
+                                        return <p className="m-0 text-app-muted pl-6">No gates available.</p>;
+                                      }
+                                      return (
+                                        <div className="p-3 bg-blue-50 dark:bg-gray-800 rounded border border-blue-100 ml-4">
+                                          <h6 className="mb-1 font-semibold text-blue-700">Gates</h6>
+                                          <Table
+                                            columns={[
+                                              {
+                                                title: 'Warehouse Name',
+                                                key: 'warehouseName',
+                                                render: () => (
+                                                  <span className="font-medium text-app-muted">
+                                                    {warehouse.warehouseName}
+                                                  </span>
+                                                ),
+                                              },
+                                              {
+                                                title: 'Shed Name',
+                                                key: 'shedName',
+                                                render: () => (
+                                                  <span className="font-medium text-app-muted">
+                                                    {shed.shedName}
+                                                  </span>
+                                                ),
+                                              },
+                                              {
+                                                title: 'Chamber Name',
+                                                key: 'chamberName',
+                                                render: () => (
+                                                  <span className="font-medium text-app-muted">
+                                                    {chamber.chamberName}
+                                                  </span>
+                                                ),
+                                              },
+                                              { title: 'Gate Name', dataIndex: 'gateName', key: 'gateName' }
+                                            ]}
+                                            dataSource={chamber.gates}
+                                            pagination={false}
+                                            rowKey="id"
+                                            size="small"
+                                            expandable={{
+                                              expandIcon: ({ expanded, onExpand, record }) => {
+                                                const isLoading = loadingSections[record.id];
+                                                return (
+                                                  <div
+                                                    className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
+                                                      ? 'border-green-500 bg-green-500 text-white'
+                                                      : 'border-gray-300 bg-white text-gray-500 hover:border-green-500 hover:text-green-500'
+                                                      }`}
+                                                    onClick={e => !isLoading && onExpand(record, e)}
+                                                  >
+                                                    {isLoading ? (
+                                                      <LoadingOutlined className="text-[8px]" />
+                                                    ) : expanded ? (
+                                                      <MinusOutlined className="text-[8px]" />
+                                                    ) : (
+                                                      <PlusOutlined className="text-[8px]" />
+                                                    )}
+                                                  </div>
+                                                );
+                                              },
+                                              onExpand: (expanded, record) =>
+                                                handleGateExpand(expanded, record, warehouse.id, shed.id, chamber.id),
+                                              expandedRowRender: (gate: any) => {
+                                                if (!gate.sections || gate.sections.length === 0) {
+                                                  return <p className="m-0 text-app-muted pl-6">No sections available.</p>;
+                                                }
+                                                return (
+                                                  <div className="p-3 bg-green-50 dark:bg-gray-850 rounded border border-green-100 ml-4">
+                                                    <h6 className="mb-1 font-semibold text-green-700">Sections</h6>
+                                                    <Table
+                                                      columns={[
+                                                        {
+                                                          title: 'Warehouse Name',
+                                                          key: 'warehouseName',
+                                                          render: () => (
+                                                            <span className="font-medium text-app-muted">
+                                                              {warehouse.warehouseName}
+                                                            </span>
+                                                          ),
+                                                        },
+                                                        {
+                                                          title: 'Shed Name',
+                                                          key: 'shedName',
+                                                          render: () => (
+                                                            <span className="font-medium text-app-muted">
+                                                              {shed.shedName}
+                                                            </span>
+                                                          ),
+                                                        },
+                                                        {
+                                                          title: 'Chamber Name',
+                                                          key: 'chamberName',
+                                                          render: () => (
+                                                            <span className="font-medium text-app-muted">
+                                                              {chamber.chamberName}
+                                                            </span>
+                                                          ),
+                                                        },
+                                                        {
+                                                          title: 'Gate Name',
+                                                          key: 'gateName',
+                                                          render: () => (
+                                                            <span className="font-medium text-app-muted">
+                                                              {gate.gateName}
+                                                            </span>
+                                                          ),
+                                                        },
+                                                        { title: 'Section', dataIndex: 'sectionName', key: 'sectionName' },
+                                                        { title: 'Code', dataIndex: 'sectionCode', key: 'sectionCode' },
+                                                        { title: 'Status', dataIndex: 'isActive', render: (val: boolean) => val ? 'Active' : 'Inactive' }
+                                                      ]}
+                                                      dataSource={gate.sections}
+                                                      pagination={false}
+                                                      rowKey="id"
+                                                      size="small"
+                                                    />
+                                                  </div>
+                                                );
+                                              }
+                                            }}
+                                          />
+                                        </div>
+                                      );
+                                    }
+                                  }}
                                 />
                               </div>
                             );

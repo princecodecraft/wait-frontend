@@ -30,6 +30,7 @@ export interface Gate {
   };
   createdAt: string;
   updatedAt: string;
+  sections?: any[];
 }
 
 export interface CreateGatePayload {
@@ -39,7 +40,7 @@ export interface CreateGatePayload {
   chamberId: number;
 }
 
-export interface UpdateGatePayload extends Partial<CreateGatePayload> {}
+export interface UpdateGatePayload extends Partial<CreateGatePayload> { }
 
 export interface GateQuery {
   page?: number;

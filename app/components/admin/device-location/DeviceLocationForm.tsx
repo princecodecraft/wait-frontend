@@ -28,19 +28,13 @@ interface Props {
 interface FormValues {
   warehouseId: number | null;
   location: string;
-  floorNumber: number | null;
   section: string;
-  mountingType: string;
-  viewDirection: string;
 }
 
 const schema = Yup.object({
   warehouseId: Yup.number().required('Warehouse is required'),
   location: Yup.string().required('Location is required'),
-  floorNumber: Yup.number().required('Floor number is required'),
   section: Yup.string().required('Section is required'),
-  mountingType: Yup.string().required('Mounting type is required'),
-  viewDirection: Yup.string().required('View direction is required'),
 });
 
 const DeviceLocationForm = ({ mode, data }: Props) => {
@@ -72,10 +66,7 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
     // Navigate nested object safely: data?.warehouse?.id -> data?.warehouseId -> data?.warehouse_id -> null
     warehouseId: data?.warehouse?.id ?? data?.warehouseId ?? data?.warehouse_id ?? null,
     location: data?.location || '',
-    floorNumber: data?.floorNumber ?? null,
     section: data?.section || '',
-    mountingType: data?.mountingType || '',
-    viewDirection: data?.viewDirection || '',
   };
 
   const formik = useFormik<FormValues>({
@@ -89,10 +80,7 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
         const payload: CreateDeviceLocationPayload = {
           warehouse_id: values.warehouseId ? parseInt(String(values.warehouseId), 10) : 0,
           location: values.location,
-          floorNumber: values.floorNumber ? parseInt(String(values.floorNumber), 10) : 0,
           section: values.section,
-          mountingType: values.mountingType,
-          viewDirection: values.viewDirection,
         };
 
         if (mode === 'create') {
@@ -182,55 +170,11 @@ const DeviceLocationForm = ({ mode, data }: Props) => {
               {/* Placement Details */}
               <div className="app-form-grid-2">
                 <TextInput
-                  name="floorNumber"
-                  label="Floor Number"
-                  type="number"
-                  required
-                  disabled={isDisabled}
-                  placeholder="e.g. 1"
-                />
-
-                <TextInput
                   name="section"
                   label="Section"
                   required
                   disabled={isDisabled}
                   placeholder="e.g. Front, Rear, Aisle 3"
-                />
-              </div>
-
-              {/* Configuration */}
-              <div className="app-form-grid-2">
-                <SelectInput
-                  name="mountingType"
-                  label="Mounting Type"
-                  options={[
-                    { label: 'Wall', value: 'Wall' },
-                    { label: 'Pole', value: 'Pole' },
-                    { label: 'Ceiling', value: 'Ceiling' },
-                    { label: 'Stand', value: 'Stand' },
-                  ]}
-                  required
-                  disabled={isDisabled}
-                  placeholder="Select Mounting"
-                />
-
-                <SelectInput
-                  name="viewDirection"
-                  label="View Direction"
-                  options={[
-                    { label: 'North', value: 'North' },
-                    { label: 'South', value: 'South' },
-                    { label: 'East', value: 'East' },
-                    { label: 'West', value: 'West' },
-                    { label: 'North-East', value: 'North-East' },
-                    { label: 'North-West', value: 'North-West' },
-                    { label: 'South-East', value: 'South-East' },
-                    { label: 'South-West', value: 'South-West' },
-                  ]}
-                  required
-                  disabled={isDisabled}
-                  placeholder="Select Direction"
                 />
               </div>
 

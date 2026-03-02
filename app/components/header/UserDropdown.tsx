@@ -3,7 +3,7 @@ import Image from 'next/image';
 import React, { useState } from 'react';
 import { Dropdown } from '../ui/dropdown/Dropdown';
 import { DropdownItem } from '../ui/dropdown/DropdownItem';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useAuthStore } from '@/stores/auth.store';
 import { Spin } from 'antd';
 import { clearAuthCookies } from '@/lib/auth-cookies';
@@ -16,10 +16,13 @@ export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
   const user = useAuthStore(s => s.user);
   const loading = useAuthStore(s => s.loading);
   const { reset } = useAuthStore();
-  if (loading) return <Spin fullscreen tip="Keeping an eye on stock..." />;
+  if (loading) return <div className="h-10 w-10 animate-pulse rounded-full bg-app-elevated" />;
+
+  const isHome = pathname === '/' || pathname === '';
 
   function toggleDropdown(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
     e.stopPropagation();
@@ -65,9 +68,8 @@ export default function UserDropdown() {
         <span className="block mr-1 font-medium text-theme-sm">{user?.name}</span>
 
         <svg
-          className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${
-            isOpen ? 'rotate-180' : ''
-          }`}
+          className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''
+            }`}
           width="18"
           height="20"
           viewBox="0 0 18 20"
@@ -99,6 +101,33 @@ export default function UserDropdown() {
         </div>
 
         <ul className="flex flex-col gap-1 pt-4 pb-3 border-b border-gray-200 dark:border-gray-800">
+          {isHome && (
+            <li>
+              <DropdownItem
+                onItemClick={closeDropdown}
+                tag="a"
+                href="/admin"
+                className="flex items-center gap-3 px-3 py-2 font-medium text-app-primary rounded-lg group text-theme-sm hover:bg-app-primary/5 hover:text-app-primary dark:hover:bg-app-primary/10"
+              >
+                <svg
+                  className="fill-app-primary"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    fillRule="evenodd"
+                    clipRule="evenodd"
+                    d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"
+                    fill="currentColor"
+                  />
+                </svg>
+                Dashboard
+              </DropdownItem>
+            </li>
+          )}
           <li>
             <DropdownItem
               onItemClick={closeDropdown}

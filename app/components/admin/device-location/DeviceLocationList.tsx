@@ -103,31 +103,9 @@ const DeviceLocationList = () => {
         ),
       },
       {
-        title: 'Floor',
-        dataIndex: 'floorNumber',
-        key: 'floorNumber',
-        render: (value: number | null) => <span className="text-app-muted">{value ?? '-'}</span>,
-      },
-      {
         title: 'Section',
         dataIndex: 'section',
         key: 'section',
-        render: (value: string) => <span className="text-app-muted">{value || '-'}</span>,
-      },
-      {
-        title: 'Mounting',
-        dataIndex: 'mountingType',
-        key: 'mountingType',
-        render: (value: string) => (
-          <span className="inline-flex rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs font-semibold text-app-muted">
-            {value || '-'}
-          </span>
-        ),
-      },
-      {
-        title: 'View',
-        dataIndex: 'viewDirection',
-        key: 'viewDirection',
         render: (value: string) => <span className="text-app-muted">{value || '-'}</span>,
       },
       {

@@ -34,7 +34,7 @@ const SidebarNavList: React.FC<SidebarNavListProps> = ({
               level={level}
               isSidebarExpanded={isSidebarExpanded}
               isOpen={itemIsOpen}
-              isActive={itemIsActive || (!!item.subItems?.length && itemIsOpen)}
+              isActive={itemIsActive}
               onToggleSubmenu={onToggleSubmenu}
             >
               {item.subItems?.length ? (

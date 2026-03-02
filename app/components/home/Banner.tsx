@@ -29,7 +29,7 @@ const Banner = () => {
           },
         }}
         loop
-        className="h-120"
+        className="h-[calc(100vh-120px)]"
         // start index 1
         initialSlide={2}
       >
