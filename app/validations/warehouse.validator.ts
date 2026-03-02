@@ -105,6 +105,12 @@ export const normalizeWarehouseToFormValues = (
   const isMultiShed = warehouse?.isMultiShed ?? true;
   const isDivided = warehouse?.isDividedInSections ?? true;
 
+  const getNum = (val: any) => {
+    if (val === null || val === undefined || val === '') return null;
+    const parsed = Number(val);
+    return isNaN(parsed) ? null : parsed;
+  };
+
   return {
     name: warehouse?.warehouseName ?? (warehouse as any)?.name ?? null,
     warehouseCode: warehouse?.warehouseCode ?? (warehouse as any)?.code ?? null,
@@ -118,17 +124,17 @@ export const normalizeWarehouseToFormValues = (
     longitude: warehouse?.longitude ?? null,
     whImageAndVideo: warehouse?.warehouseMedia ?? (warehouse as any)?.whImageAndVideo ?? [],
     aboutWarehouse: warehouse?.warehouseDetail ?? (warehouse as any)?.aboutWarehouse ?? null,
-    landArea: warehouse?.landArea ?? null,
-    warehouseLength: warehouse?.warehouseLength ?? null,
-    width: warehouse?.warehouseWidth ?? (warehouse as any)?.width ?? null,
-    height: warehouse?.warehouseHeight ?? (warehouse as any)?.height ?? null,
+    landArea: getNum(warehouse?.landArea),
+    warehouseLength: getNum(warehouse?.warehouseLength ?? (warehouse as any)?.warehouselength),
+    width: getNum(warehouse?.warehouseWidth ?? (warehouse as any)?.warehouseWidth_alt),
+    height: getNum(warehouse?.warehouseHeight ?? (warehouse as any)?.warehouseHeight_alt),
 
     isDividedInSections: isDivided,
     isMultiShed: isMultiShed,
 
     inchargeUserId:
       warehouse?.inchargeUserId ??
-      (warehouse as any)?.inchargesId ??
+      warehouse?.inchargesId ??
       (warehouse as any)?.incharges?.id ??
       null,
     inchargeEmail: (warehouse as any)?.incharges?.email ?? undefined,
@@ -136,11 +142,13 @@ export const normalizeWarehouseToFormValues = (
     inchargeDesignation: (warehouse as any)?.incharges?.designation ?? undefined,
     cameraIds: (warehouse as any)?.cameras?.map((c: any) => c.id || c.cameraId) ?? [],
     mapImages: (warehouse as any)?.mapImages ?? [],
-    grossStorageVolume: warehouse?.grossStorageVolume ?? null,
-    maxWeight: warehouse?.maxWeight ?? null,
-    maxNoOfBags: warehouse?.maxNoOfBags ?? null,
-    currentNoOfBags: warehouse?.currentNoOfBags ?? null,
-    currentWeight: warehouse?.currentWeight ?? null,
+    grossStorageVolume: getNum(
+      warehouse?.grossStorageVolume ?? (warehouse as any)?.grosstorageVolume,
+    ),
+    maxWeight: getNum(warehouse?.maxWeight),
+    maxNoOfBags: getNum(warehouse?.maxNoOfBags),
+    currentNoOfBags: getNum(warehouse?.currentNoOfBags),
+    currentWeight: getNum(warehouse?.currentWeight ?? (warehouse as any)?.currentweight),
   };
 };
 

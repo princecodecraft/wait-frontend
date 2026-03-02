@@ -11,33 +11,39 @@ export interface Warehouse {
   warehouseType: string;
   warehouseAddress: string;
   pincode: number;
-  latitude?: number | null;
-  longitude?: number | null;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
   warehouseMedia?: string[] | null;
   warehouseDetail?: string | null;
   isMultiShed: boolean;
   isDividedInSections: boolean;
-  landArea?: number | null;
-  warehouseLength?: number | null;
-  warehouseWidth?: number | null;
-  warehouseHeight?: number | null;
-  storageCapacity?: number | null;
-  bagsPresent?: number | null;
-  maxCapacityBags?: number | null;
-  avgQuintalPerMt?: number | null;
-  currentWeight?: number | null;
+  landArea?: number | string | null;
+  warehouseLength?: number | string | null;
+  warehouselength?: number | string | null; // Database often returns lowercase
+  warehouseWidth?: number | string | null;
+  warehouseWidth_alt?: number | string | null; // Compatibility
+  warehouseHeight?: number | string | null;
+  warehouseHeight_alt?: number | string | null; // Compatibility
+  storageCapacity?: number | string | null;
+  bagsPresent?: number | string | null;
+  maxCapacityBags?: number | string | null;
+  avgQuintalPerMt?: number | string | null;
+  currentWeight?: number | string | null;
+  currentweight?: number | string | null; // Database lowercase
   stateId: number;
   districtId: number;
   commissionaryId?: number | null;
   inchargeUserId: number;
   inchargesId?: number;
   mapImages?: string[] | null;
-  grossStorageVolume?: number | null;
-  maxNoOfBags?: number | null;
-  currentNoOfBags?: number | null;
-  maxWeight?: number | null;
+  grossStorageVolume?: number | string | null;
+  grosstorageVolume?: number | string | null; // Database lowercase
+  maxNoOfBags?: number | string | null;
+  currentNoOfBags?: number | string | null;
+  maxWeight?: number | string | null;
   createdAt?: string;
   updatedAt?: string;
+  isActive?: boolean;
   sheds?: Shed[];
 }
 
@@ -47,33 +53,36 @@ export interface CreateWarehousePayload {
   warehouseType: string;
   warehouseAddress: string;
   pincode: number;
-  latitude?: number | null;
-  longitude?: number | null;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
   warehouseMedia?: string[] | null;
   warehouseDetail?: string | null;
   isMultiShed: boolean;
   isDividedInSections: boolean;
-  landArea?: number | null;
-  warehouseLength?: number | null;
-  warehouseWidth?: number | null;
-  warehouseHeight?: number | null;
-  storageCapacity?: number | null;
-  bagsPresent?: number | null;
-  maxCapacityBags?: number | null;
-  avgQuintalPerMt?: number | null;
-  currentWeight?: number | null;
+  landArea?: number | string | null;
+  warehouseLength?: number | string | null;
+  warehouselength?: number | string | null;
+  warehouseWidth?: number | string | null;
+  warehouseHeight?: number | string | null;
+  storageCapacity?: number | string | null;
+  bagsPresent?: number | string | null;
+  maxCapacityBags?: number | string | null;
+  avgQuintalPerMt?: number | string | null;
+  currentWeight?: number | string | null;
+  currentweight?: number | string | null;
   stateId: number;
   districtId: number;
   commissionaryId?: number | null;
   inchargeUserId: number | null;
   mapImages?: string[] | null;
-  grossStorageVolume?: number | null;
-  maxNoOfBags?: number | null;
-  currentNoOfBags?: number | null;
-  maxWeight?: number | null;
+  grossStorageVolume?: number | string | null;
+  grosstorageVolume?: number | string | null;
+  maxNoOfBags?: number | string | null;
+  currentNoOfBags?: number | string | null;
+  maxWeight?: number | string | null;
 }
 
-export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> {}
+export interface UpdateWarehousePayload extends Partial<CreateWarehousePayload> { }
 
 export interface WarehouseQuery {
   page?: number;
