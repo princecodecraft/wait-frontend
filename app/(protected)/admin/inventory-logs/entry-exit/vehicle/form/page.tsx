@@ -79,7 +79,6 @@ const VehicleEntryExitPage = () => {
     if (visitData) {
       weighbridgeForm.setFieldsValue({
         vehicleNumber: visitData.vehicleNumber,
-        wbStation: 'WB-01',
       });
       gateOutForm.setFieldsValue({
         visitId: visitData.visitId,
@@ -112,7 +111,6 @@ const VehicleEntryExitPage = () => {
       // Pre-fill weighbridge form
       weighbridgeForm.setFieldsValue({
         vehicleNumber: vehiclePlate,
-        wbStation: 'WB-01',
       });
 
       // Pre-fill gate out form
@@ -138,7 +136,6 @@ const VehicleEntryExitPage = () => {
       const payload = {
         ...values,
         vehicleEntryId: visitData.id,
-        wbStation: values.wbStation || 'WB-01', // Fallback and ensure it's sent
         loadedWeight: Number(values.loadedWeight),
         emptyVehicleWeight: Number(values.emptyVehicleWeight),
         netWeight: Number(values.netWeight || 0),
@@ -213,7 +210,6 @@ const VehicleEntryExitPage = () => {
             initialValues={{
               visitId: visitData?.visitId, // Pre-fill visitId from state
               vehicleNumber: visitData?.vehicleNumber, // Pre-fill vehicleNumber from state
-              wbStation: 'WB-01',
             }}
           />
         </Card>

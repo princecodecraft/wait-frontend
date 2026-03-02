@@ -277,12 +277,12 @@ const CameraList = () => {
           </span>
         ),
       },
-      {
-        title: 'Last Heartbeat',
-        dataIndex: 'lastHeartbeat',
-        key: 'lastHeartbeat',
-        render: (value: string | null | undefined) => formatHeartbeat(value),
-      },
+      // {
+      //   title: 'Last Heartbeat',
+      //   dataIndex: 'lastHeartbeat',
+      //   key: 'lastHeartbeat',
+      //   render: (value: string | null | undefined) => formatHeartbeat(value),
+      // },
       {
         title: 'Firmware',
         dataIndex: 'firmwareVersion',

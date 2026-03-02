@@ -20,7 +20,6 @@ export interface VehicleEntryPayload {
 export interface WeightVerificationPayload {
   vehicleEntryId: number;
   operationType: string;
-  wbStation?: string;
   loadedWeight: number;
   emptyVehicleWeight: number;
   netWeight: number;

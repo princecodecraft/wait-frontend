@@ -136,7 +136,6 @@ export const inventoryLogsConfig = {
       ],
       colSpan: { xs: 24, sm: 12 },
     },
-    { name: 'wbStation', label: 'WB Station', type: 'readonly', colSpan: { xs: 24, sm: 12 } },
     {
       name: 'loadedWeight', // Renamed from grossWeight
       label: 'Loaded Weight (Kg)',
