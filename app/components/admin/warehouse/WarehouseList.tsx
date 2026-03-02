@@ -1,15 +1,14 @@
 'use client';
 import { useMemo } from 'react';
 import { Button, Pagination, Table } from 'antd';
-import {
-  PlusOutlined,
-  ReloadOutlined,
-  MinusOutlined,
-  LoadingOutlined,
-} from '@ant-design/icons';
+import { PlusOutlined, ReloadOutlined, MinusOutlined, LoadingOutlined } from '@ant-design/icons';
 import { useRouter } from 'next/navigation';
 
-import { WarehouseRecord, useWarehouseTable, WarehouseActiveState } from './hooks/useWarehouseTable';
+import {
+  WarehouseRecord,
+  useWarehouseTable,
+  WarehouseActiveState,
+} from './hooks/useWarehouseTable';
 import WarehouseFilter from './WarehouseFilter';
 import RowActionsMenu from '@/components/common/RowActionsMenu';
 
@@ -137,12 +136,13 @@ const WarehouseList = () => {
           const activeState = resolveWarehouseActive(record);
           return (
             <span
-              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${activeState === 'active'
-                ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
-                : activeState === 'inactive'
-                  ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-                  : 'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300'
-                } dark:border-transparent`}
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
+                activeState === 'active'
+                  ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
+                  : activeState === 'inactive'
+                    ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
+                    : 'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300'
+              } dark:border-transparent`}
             >
               {activeState === 'active'
                 ? 'Active'
@@ -244,10 +244,11 @@ const WarehouseList = () => {
                   const isLoading = loadingSheds[record.id];
                   return (
                     <div
-                      className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors ${expanded
-                        ? 'border-app-primary bg-app-primary text-white'
-                        : 'border-gray-300 bg-white text-gray-500 hover:border-app-primary hover:text-app-primary dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                        }`}
+                      className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors ${
+                        expanded
+                          ? 'border-app-primary bg-app-primary text-white'
+                          : 'border-gray-300 bg-white text-gray-500 hover:border-app-primary hover:text-app-primary dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                      }`}
                       onClick={e => !isLoading && onExpand(record, e)}
                     >
                       {isLoading ? (
@@ -297,10 +298,11 @@ const WarehouseList = () => {
                             const isLoading = loadingChambers[record.id];
                             return (
                               <div
-                                className={`flex h-5 w-5 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
-                                  ? 'border-orange-500 bg-orange-500 text-white'
-                                  : 'border-gray-300 bg-white text-gray-500 hover:border-orange-500 hover:text-orange-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                                  }`}
+                                className={`flex h-5 w-5 cursor-pointer items-center justify-center rounded border transition-colors ${
+                                  expanded
+                                    ? 'border-orange-500 bg-orange-500 text-white'
+                                    : 'border-gray-300 bg-white text-gray-500 hover:border-orange-500 hover:text-orange-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                                }`}
                                 onClick={e => !isLoading && onExpand(record, e)}
                               >
                                 {isLoading ? (
@@ -348,11 +350,16 @@ const WarehouseList = () => {
                                         </span>
                                       ),
                                     },
-                                    { title: 'Chamber Name', dataIndex: 'chamberName', key: 'chamberName' },
+                                    {
+                                      title: 'Chamber Name',
+                                      dataIndex: 'chamberName',
+                                      key: 'chamberName',
+                                    },
                                     {
                                       title: 'Created At',
                                       dataIndex: 'createdAt',
-                                      render: (val: string) => val ? new Date(val).toLocaleDateString() : '-',
+                                      render: (val: string) =>
+                                        val ? new Date(val).toLocaleDateString() : '-',
                                     },
                                   ]}
                                   dataSource={shed.chambers}
@@ -364,10 +371,11 @@ const WarehouseList = () => {
                                       const isLoading = loadingGates[record.id];
                                       return (
                                         <div
-                                          className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
-                                            ? 'border-blue-500 bg-blue-500 text-white'
-                                            : 'border-gray-300 bg-white text-gray-500 hover:border-blue-500 hover:text-blue-500'
-                                            }`}
+                                          className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${
+                                            expanded
+                                              ? 'border-blue-500 bg-blue-500 text-white'
+                                              : 'border-gray-300 bg-white text-gray-500 hover:border-blue-500 hover:text-blue-500'
+                                          }`}
                                           onClick={e => !isLoading && onExpand(record, e)}
                                         >
                                           {isLoading ? (
@@ -384,11 +392,17 @@ const WarehouseList = () => {
                                       handleChamberExpand(expanded, record, warehouse.id, shed.id),
                                     expandedRowRender: (chamber: any) => {
                                       if (!chamber.gates || chamber.gates.length === 0) {
-                                        return <p className="m-0 text-app-muted pl-6">No gates available.</p>;
+                                        return (
+                                          <p className="m-0 text-app-muted pl-6">
+                                            No gates available.
+                                          </p>
+                                        );
                                       }
                                       return (
                                         <div className="p-3 bg-blue-50 dark:bg-gray-800 rounded border border-blue-100 ml-4">
-                                          <h6 className="mb-1 font-semibold text-blue-700">Gates</h6>
+                                          <h6 className="mb-1 font-semibold text-blue-700">
+                                            Gates
+                                          </h6>
                                           <Table
                                             columns={[
                                               {
@@ -418,7 +432,11 @@ const WarehouseList = () => {
                                                   </span>
                                                 ),
                                               },
-                                              { title: 'Gate Name', dataIndex: 'gateName', key: 'gateName' }
+                                              {
+                                                title: 'Gate Name',
+                                                dataIndex: 'gateName',
+                                                key: 'gateName',
+                                              },
                                             ]}
                                             dataSource={chamber.gates}
                                             pagination={false}
@@ -429,10 +447,11 @@ const WarehouseList = () => {
                                                 const isLoading = loadingSections[record.id];
                                                 return (
                                                   <div
-                                                    className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
-                                                      ? 'border-green-500 bg-green-500 text-white'
-                                                      : 'border-gray-300 bg-white text-gray-500 hover:border-green-500 hover:text-green-500'
-                                                      }`}
+                                                    className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${
+                                                      expanded
+                                                        ? 'border-green-500 bg-green-500 text-white'
+                                                        : 'border-gray-300 bg-white text-gray-500 hover:border-green-500 hover:text-green-500'
+                                                    }`}
                                                     onClick={e => !isLoading && onExpand(record, e)}
                                                   >
                                                     {isLoading ? (
@@ -446,14 +465,26 @@ const WarehouseList = () => {
                                                 );
                                               },
                                               onExpand: (expanded, record) =>
-                                                handleGateExpand(expanded, record, warehouse.id, shed.id, chamber.id),
+                                                handleGateExpand(
+                                                  expanded,
+                                                  record,
+                                                  warehouse.id,
+                                                  shed.id,
+                                                  chamber.id,
+                                                ),
                                               expandedRowRender: (gate: any) => {
                                                 if (!gate.sections || gate.sections.length === 0) {
-                                                  return <p className="m-0 text-app-muted pl-6">No sections available.</p>;
+                                                  return (
+                                                    <p className="m-0 text-app-muted pl-6">
+                                                      No sections available.
+                                                    </p>
+                                                  );
                                                 }
                                                 return (
                                                   <div className="p-3 bg-green-50 dark:bg-gray-850 rounded border border-green-100 ml-4">
-                                                    <h6 className="mb-1 font-semibold text-green-700">Sections</h6>
+                                                    <h6 className="mb-1 font-semibold text-green-700">
+                                                      Sections
+                                                    </h6>
                                                     <Table
                                                       columns={[
                                                         {
@@ -492,9 +523,22 @@ const WarehouseList = () => {
                                                             </span>
                                                           ),
                                                         },
-                                                        { title: 'Section', dataIndex: 'sectionName', key: 'sectionName' },
-                                                        { title: 'Code', dataIndex: 'sectionCode', key: 'sectionCode' },
-                                                        { title: 'Status', dataIndex: 'isActive', render: (val: boolean) => val ? 'Active' : 'Inactive' }
+                                                        {
+                                                          title: 'Section',
+                                                          dataIndex: 'sectionName',
+                                                          key: 'sectionName',
+                                                        },
+                                                        {
+                                                          title: 'Code',
+                                                          dataIndex: 'sectionCode',
+                                                          key: 'sectionCode',
+                                                        },
+                                                        {
+                                                          title: 'Status',
+                                                          dataIndex: 'isActive',
+                                                          render: (val: boolean) =>
+                                                            val ? 'Active' : 'Inactive',
+                                                        },
                                                       ]}
                                                       dataSource={gate.sections}
                                                       pagination={false}
@@ -503,12 +547,12 @@ const WarehouseList = () => {
                                                     />
                                                   </div>
                                                 );
-                                              }
+                                              },
                                             }}
                                           />
                                         </div>
                                       );
-                                    }
+                                    },
                                   }}
                                 />
                               </div>

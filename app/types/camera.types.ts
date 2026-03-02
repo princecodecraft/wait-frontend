@@ -4,8 +4,8 @@ export interface CameraDevice {
   id: number;
   deviceName: string;
   deviceCode: string;
-  deviceType: string | { value: string;[key: string]: any };
-  deviceSubType?: string | { value: string;[key: string]: any } | null;
+  deviceType: string | { value: string; [key: string]: any };
+  deviceSubType?: string | { value: string; [key: string]: any } | null;
   stateId?: number | null;
   districtId?: number | null;
   warehouseId?: number | null;
