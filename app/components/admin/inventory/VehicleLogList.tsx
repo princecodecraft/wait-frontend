@@ -1,10 +1,10 @@
 'use client';
 import React, { useMemo, useState, useCallback } from 'react';
-import { Table, Button, Input, Pagination, message } from 'antd';
+import { Table, Button, Input, Pagination, message, Modal } from 'antd';
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { ArrowDownLeft, ArrowUpRight, ArrowRightLeft, Search, Filter } from 'lucide-react';
-import { Tooltip } from 'antd';
+import { ArrowDownLeft, ArrowUpRight, ArrowRightLeft, Search, Filter, LogOut } from 'lucide-react';
+import { Tooltip, Drawer, Descriptions, Badge, Divider, Tag } from 'antd';
 import RowActionsMenu from '@/components/common/RowActionsMenu';
 import { InventoryLogService } from '@/services/inventory/inventory-log.service';
 import { handleApiError } from '@/lib/http/handleApiError';
@@ -52,6 +52,9 @@ const VehicleLogList = () => {
     limit: 10,
     totalPages: 0,
   });
+
+  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [selectedRecord, setSelectedRecord] = useState<VehicleLogRecord | null>(null);
 
   const syncQuery = useCallback(
     (nextSearch: string, nextPage: number) => {
@@ -108,6 +111,11 @@ const VehicleLogList = () => {
     } catch (e) {
       handleApiError(e, message as any);
     }
+  };
+
+  const handleViewDetails = (record: VehicleLogRecord) => {
+    setSelectedRecord(record);
+    setDrawerVisible(true);
   };
 
   const columns = useMemo(
@@ -191,9 +199,9 @@ const VehicleLogList = () => {
           <span className="text-app-muted dark:text-gray-400">
             {text
               ? new Date(text).toLocaleString(undefined, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                })
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })
               : '-'}
           </span>
         ),
@@ -207,23 +215,25 @@ const VehicleLogList = () => {
           <div className="flex w-full items-center justify-end">
             <RowActionsMenu
               entityLabel={row.vehicle?.truckNumber || 'vehicle log'}
-              onView={() =>
-                router.push(
-                  `/admin/inventory-logs/entry-exit/vehicle/form?id=${encodeURIComponent(row.id)}`,
-                )
-              }
+              onView={() => handleViewDetails(row)}
               onEdit={() =>
                 router.push(
                   `/admin/inventory-logs/entry-exit/vehicle/form?id=${encodeURIComponent(row.id)}&edit=1`,
                 )
               }
-              onDelete={() => handleDelete(row.id)}
+              onDelete={() => {
+                Modal.confirm({
+                  title: 'Delete Log',
+                  content: 'Are you sure you want to delete this vehicle log?',
+                  onOk: () => handleDelete(row.id),
+                });
+              }}
             />
           </div>
         ),
       },
     ],
-    [router],
+    [router]
   );
 
   const showInitialLoadingState = loading && displayData.length === 0;
@@ -263,10 +273,18 @@ const VehicleLogList = () => {
             <Button
               type="primary"
               icon={<PlusOutlined />}
-              className="flex h-11 items-center gap-2 rounded-xl border-none bg-app-primary px-6 font-semibold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
-              onClick={() => router.push('/admin/inventory-logs/entry-exit/vehicle/form')}
+              className="flex h-11 items-center gap-2 rounded-xl border-none bg-emerald-600 px-6 font-semibold shadow-theme-sm hover:!bg-emerald-700"
+              onClick={() => router.push('/admin/inventory-logs/entry-exit/vehicle/form?tab=1')}
             >
-              New Entry
+              Entry Vehicle
+            </Button>
+            <Button
+              type="primary"
+              icon={<LogOut className="w-4 h-4" />}
+              className="flex h-11 items-center gap-2 rounded-xl border-none bg-orange-600 px-6 font-semibold shadow-theme-sm hover:!bg-orange-700"
+              onClick={() => router.push('/admin/inventory-logs/entry-exit/vehicle/form?tab=2')}
+            >
+              Exit Vehicle
             </Button>
           </div>
         </div>
@@ -296,6 +314,10 @@ const VehicleLogList = () => {
               columns={columns}
               loading={loading}
               rowKey="id"
+              onRow={(record) => ({
+                onClick: () => handleViewDetails(record),
+                className: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors',
+              })}
               pagination={false}
               scroll={{ x: 'max-content' }}
               size="middle"
@@ -331,6 +353,105 @@ const VehicleLogList = () => {
           </div>
         )}
       </section>
+
+      <Drawer
+        title={
+          <div className="flex items-center gap-3">
+            <span className="text-lg font-bold">Vehicle Visit Details</span>
+            <Tag color={selectedRecord?.status === 'COMPLETED' ? 'green' : 'orange'}>
+              {selectedRecord?.status || 'IN_PROGRESS'}
+            </Tag>
+          </div>
+        }
+        placement="right"
+        onClose={() => setDrawerVisible(false)}
+        open={drawerVisible}
+        width={640}
+        extra={
+          <Button
+            type="primary"
+            onClick={() =>
+              router.push(
+                `/admin/inventory-logs/entry-exit/vehicle/form?id=${selectedRecord?.id}&edit=1`,
+              )
+            }
+          >
+            Edit Log
+          </Button>
+        }
+      >
+        {selectedRecord && (
+          <div className="space-y-8">
+            <section>
+              <h3 className="mb-4 text-base font-semibold flex items-center gap-2 text-emerald-600">
+                <ArrowDownLeft size={20} /> Entry Details (Gate In)
+              </h3>
+              <Descriptions bordered column={1} size="small">
+                <Descriptions.Item label="Truck Number">
+                  <strong>{selectedRecord.vehicle?.truckNumber}</strong>
+                </Descriptions.Item>
+                <Descriptions.Item label="Challan / DO No">
+                  {selectedRecord.challanNo}
+                </Descriptions.Item>
+                <Descriptions.Item label="Driver Name">
+                  {selectedRecord.driverName}
+                </Descriptions.Item>
+                <Descriptions.Item label="Visit Type">
+                  <Badge
+                    status={
+                      selectedRecord.visitType?.toLowerCase() === 'inward' ? 'success' : 'warning'
+                    }
+                    text={selectedRecord.visitType}
+                  />
+                </Descriptions.Item>
+                <Descriptions.Item label="Commodity">
+                  {selectedRecord.commodity}
+                </Descriptions.Item>
+                <Descriptions.Item label="Entry Time">
+                  {new Date(selectedRecord.entryTime).toLocaleString()}
+                </Descriptions.Item>
+              </Descriptions>
+            </section>
+
+            <Divider />
+
+            <section>
+              <h3 className="mb-4 text-base font-semibold flex items-center gap-2 text-orange-600">
+                <ArrowUpRight size={20} /> Exit Details (Gate Out)
+              </h3>
+              {selectedRecord.status === 'COMPLETED' ? (
+                <Descriptions bordered column={1} size="small">
+                  <Descriptions.Item label="Exit Gate">Gate-01 (Example)</Descriptions.Item>
+                  <Descriptions.Item label="Exit Time">
+                    {/* Placeholder for real exit time if available in Record */}
+                    {new Date(selectedRecord.entryTime).toLocaleString()}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Remarks">
+                    Visit cycle completed successfully.
+                  </Descriptions.Item>
+                </Descriptions>
+              ) : (
+                <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-gray-400">
+                  Vehicle is still inside the premises.
+                  <div className="mt-3">
+                    <Button
+                      size="small"
+                      type="link"
+                      onClick={() =>
+                        router.push(
+                          `/admin/inventory-logs/entry-exit/vehicle/form?id=${selectedRecord.id}&tab=2`,
+                        )
+                      }
+                    >
+                      Process Gate Out Now →
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+      </Drawer>
     </div>
   );
 };

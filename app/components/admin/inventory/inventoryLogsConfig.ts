@@ -31,6 +31,14 @@ export const inventoryLogsConfig = {
       colSpan: { xs: 24, sm: 8 },
     },
     {
+      name: 'gateId',
+      label: 'Gate',
+      type: 'select',
+      placeholder: 'Select Gate',
+      rules: [{ required: true }],
+      colSpan: { xs: 24, sm: 8 },
+    },
+    {
       name: 'challanNo',
       label: 'Challan / DO / PO No',
       type: 'input',
@@ -54,7 +62,7 @@ export const inventoryLogsConfig = {
       colSpan: { xs: 24, sm: 8 },
     },
     {
-      name: 'driverNumber',
+      name: 'driverMobile',
       label: 'Driver Number',
       type: 'input',
       placeholder: 'Enter 10-digit mobile',
@@ -92,14 +100,14 @@ export const inventoryLogsConfig = {
       colSpan: { xs: 24, sm: 8 },
     },
     {
-      name: 'bagType',
-      label: 'Bag Type (Weight)',
+      name: 'bagWeightKg',
+      label: 'Bag Weight (Kg)',
       type: 'select',
       placeholder: 'Select bag weight',
       options: [
-        { label: '50 Kg', value: '50KG' },
-        { label: '100 Kg', value: '100KG' },
-        { label: 'Other', value: 'OTHER' },
+        { label: '50 Kg', value: 50 },
+        { label: '100 Kg', value: 100 },
+        { label: 'Other', value: 0 },
       ],
       colSpan: { xs: 24, sm: 8 },
     },
@@ -124,71 +132,12 @@ export const inventoryLogsConfig = {
     },
   ] as FormFieldConfig[],
 
-  weighbridge: [
-    {
-      name: 'vehicleNumber', // Replaced visitId with vehicleNumber
-      label: 'Vehicle Number',
-      type: 'readonly',
-      colSpan: { xs: 24, sm: 12 },
-    },
-    {
-      name: 'operationType',
-      label: 'Operation Type',
-      type: 'select',
-      placeholder: 'Select Operation',
-      rules: [{ required: true }],
-      options: [
-        { label: 'Loading', value: 'Loading' },
-        { label: 'Unloading', value: 'Unloading' },
-      ],
-      colSpan: { xs: 24, sm: 12 },
-    },
-    {
-      name: 'loadedWeight', // Renamed from grossWeight
-      label: 'Loaded Weight (Kg)',
-      type: 'number',
-      placeholder: '0.00',
-      rules: [{ required: true }],
-      colSpan: { xs: 24, sm: 8 },
-    },
-    {
-      name: 'emptyVehicleWeight', // Renamed from emptyWeight
-      label: 'Empty Vehicle Weight (Kg)',
-      type: 'number',
-      placeholder: '0.00',
-      rules: [{ required: true }],
-      colSpan: { xs: 24, sm: 8 },
-    },
-    {
-      name: 'netWeight', // Renamed from netWeightAuto to simple netWeight (conceptually same)
-      label: 'Net Weight (Auto)',
-      type: 'readonly',
-      colSpan: { xs: 24, sm: 8 },
-    },
-    {
-      name: 'wbStation',
-      label: 'Weighbridge Station',
-      type: 'readonly',
-      colSpan: { xs: 24, sm: 12 },
-    },
-    {
-      name: 'slipNumber',
-      label: 'Weighbridge Slip Number',
-      type: 'input',
-      placeholder: 'Enter Slip No. (Optional)',
-      rules: [{ required: false }], // Made optional
-      colSpan: { xs: 24, sm: 12 },
-    },
-    { name: 'upload', label: 'Upload Slip / Photo', type: 'upload', colSpan: { xs: 24, sm: 12 } },
-  ] as FormFieldConfig[],
 
   gateOut: [
     {
-      name: 'visitId',
-      label: 'Visit ID',
-      type: 'input',
-      placeholder: 'Enter Visit ID',
-      rules: [{ required: true }],
+      name: 'vehicleEntryId',
+      label: 'Vehicle Entry ID',
+      type: 'readonly',
       colSpan: { xs: 24, sm: 12 },
     },
     {
@@ -197,38 +146,26 @@ export const inventoryLogsConfig = {
       type: 'readonly',
       colSpan: { xs: 24, sm: 12 },
     },
-    { name: 'exitTime', label: 'Exit Time (Auto)', type: 'readonly', colSpan: { xs: 24, sm: 12 } },
     {
-      name: 'wbStation',
-      label: 'Weighbridge Station (Auto)',
-      type: 'readonly',
-      colSpan: { xs: 24, sm: 12 },
-    },
-    {
-      name: 'commodity',
-      label: 'Commodity (Auto)',
-      type: 'readonly',
-      colSpan: { xs: 24, sm: 12 },
-    },
-    {
-      name: 'finalQuantity',
-      label: 'Final Quantity (Auto / Editable)',
-      type: 'number',
+      name: 'exitGateId',
+      label: 'Exit Gate',
+      type: 'select',
+      placeholder: 'Select Exit Gate',
       rules: [{ required: true }],
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
+      name: 'exitTime',
+      label: 'Exit Time',
+      type: 'readonly',
       colSpan: { xs: 24, sm: 12 },
     },
     {
       name: 'remarks',
       label: 'Remarks',
       type: 'textarea',
-      placeholder: 'Add any exit remarks...',
+      placeholder: 'Enter exit remarks...',
       colSpan: { xs: 24 },
-    },
-    {
-      name: 'exitUpload',
-      label: 'Upload Exit Slip / Photo',
-      type: 'upload',
-      colSpan: { xs: 24, sm: 12 },
     },
   ] as FormFieldConfig[],
 

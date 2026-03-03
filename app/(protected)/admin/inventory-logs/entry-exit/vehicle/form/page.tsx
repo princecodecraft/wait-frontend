@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { Tabs, Card, Typography, message, Form, Spin } from 'antd';
-import { LogIn, Scale, LogOut, AlertCircle } from 'lucide-react';
+import { LogIn, LogOut, AlertCircle } from 'lucide-react';
 import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 import { ConfigForm } from '@/components/admin/inventory/ConfigForm';
 import { inventoryLogsConfig } from '@/components/admin/inventory/inventoryLogsConfig';
@@ -9,8 +9,11 @@ import { VehicleService } from '@/services/vehicles/vehicle.service';
 import { InventoryLogService } from '@/services/inventory/inventory-log.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { useSearchParams } from 'next/navigation';
+import { axiosClient } from '@/lib/http/axiosClient';
+import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
 
 import { WarehouseService } from '@/services/warehouse/warehouse.service';
+import { GateService } from '@/services/warehouse/gate.service';
 
 const { Title } = Typography;
 
@@ -28,7 +31,12 @@ const formatReadableDate = (dateString?: string) => {
 };
 
 const VehicleEntryExitPage = () => {
-  const [activeTab, setActiveTab] = React.useState('1');
+  const searchParams = useSearchParams();
+  const entryId = searchParams.get('id');
+  const isEdit = searchParams.get('edit') === '1';
+  const initialTab = searchParams.get('tab') || '1';
+
+  const [activeTab, setActiveTab] = React.useState(initialTab);
   const [visitData, setVisitData] = React.useState<any>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -36,13 +44,19 @@ const VehicleEntryExitPage = () => {
   const [isFetchingWarehouses, setIsFetchingWarehouses] = React.useState(false);
   const [vehicles, setVehicles] = React.useState<any[]>([]);
   const [isFetchingVehicles, setIsFetchingVehicles] = React.useState(false);
+  const [gates, setGates] = React.useState<any[]>([]);
+  const [isFetchingGates, setIsFetchingGates] = React.useState(false);
 
-  const searchParams = useSearchParams();
-  const entryId = searchParams.get('id');
-  const isEdit = searchParams.get('edit') === '1';
   const [gateInForm] = Form.useForm();
-  const [weighbridgeForm] = Form.useForm();
   const [gateOutForm] = Form.useForm();
+
+
+  React.useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab && (tab === '1' || tab === '2')) {
+      setActiveTab(tab);
+    }
+  }, [searchParams]);
 
   // Fetch warehouses and vehicles on mount
   React.useEffect(() => {
@@ -83,7 +97,6 @@ const VehicleEntryExitPage = () => {
           const vehiclePlate = entry.vehicleNumber;
           setVisitData({
             id: entry.id,
-            visitId: entry.id,
             vehicleNumber: vehiclePlate,
             commodity: entry.commodity,
             entryTime: entry.entryTime,
@@ -98,6 +111,37 @@ const VehicleEntryExitPage = () => {
     fetchEntryData();
   }, [entryId, gateInForm]);
 
+
+  // Watch warehouseId for gate filtering
+  const selectedWarehouseId = Form.useWatch('warehouseId', gateInForm);
+
+  // Fetch gates when warehouse changes
+  React.useEffect(() => {
+    const fetchGates = async () => {
+      if (!selectedWarehouseId) {
+        setGates([]);
+        return;
+      }
+      setIsFetchingGates(true);
+      try {
+        const res = await GateService.fetchList({
+          warehouseId: Number(selectedWarehouseId),
+          limit: 1000,
+        });
+        setGates(res.data || []);
+      } catch (error) {
+        console.error('Failed to fetch gates for warehouse', selectedWarehouseId, error);
+        setGates([]);
+      } finally {
+        setIsFetchingGates(false);
+      }
+    };
+
+    // Reset gate selection and fetch new ones
+    gateInForm.setFieldValue('gateId', undefined);
+    fetchGates();
+  }, [selectedWarehouseId, gateInForm]);
+
   const gateInConfig = React.useMemo(() => {
     return inventoryLogsConfig.gateIn.map(field => {
       if (field.name === 'warehouseId') {
@@ -110,46 +154,74 @@ const VehicleEntryExitPage = () => {
           props: { ...field.props, loading: isFetchingWarehouses, showSearch: true },
         };
       }
+      if (field.name === 'gateId') {
+        return {
+          ...field,
+          options: (Array.isArray(gates) ? gates : []).map(g => ({
+            label: g.gateName,
+            value: g.id,
+          })),
+          props: {
+            ...field.props,
+            loading: isFetchingGates,
+            showSearch: true,
+            disabled: !selectedWarehouseId,
+          },
+        };
+      }
       if (field.name === 'vehicleNumber') {
         return {
           ...field,
           options: vehicles.map(v => ({
             label: v.truckNumber,
-            value: v.truckNumber, // Using truckNumber as value to match payload expectations
+            value: v.truckNumber,
           })),
-          props: { ...field.props, loading: isFetchingVehicles },
+          props: { ...field.props, loading: isFetchingVehicles, showSearch: true },
         };
       }
       return field;
     });
-  }, [warehouses, isFetchingWarehouses, vehicles, isFetchingVehicles]);
+  }, [
+    warehouses,
+    isFetchingWarehouses,
+    vehicles,
+    isFetchingVehicles,
+    gates,
+    isFetchingGates,
+    selectedWarehouseId,
+  ]);
 
-  // Watch weights for auto-calculation
-  const loadedWeight = Form.useWatch('loadedWeight', weighbridgeForm);
-  const emptyWeight = Form.useWatch('emptyVehicleWeight', weighbridgeForm);
-
-  React.useEffect(() => {
-    if (loadedWeight !== undefined && emptyWeight !== undefined) {
-      const net = Math.max(0, Number(loadedWeight) - Number(emptyWeight));
-      weighbridgeForm.setFieldsValue({ netWeight: net });
-    }
-  }, [loadedWeight, emptyWeight, weighbridgeForm]);
+  const gateOutConfig = React.useMemo(() => {
+    return inventoryLogsConfig.gateOut.map(field => {
+      if (field.name === 'exitGateId') {
+        return {
+          ...field,
+          options: (Array.isArray(gates) ? gates : []).map(g => ({
+            label: g.gateName,
+            value: g.id,
+          })),
+          props: {
+            ...field.props,
+            loading: isFetchingGates,
+            showSearch: true,
+            disabled: !selectedWarehouseId,
+          },
+        };
+      }
+      return field;
+    });
+  }, [gates, isFetchingGates, selectedWarehouseId]);
 
   // Ensure form values are synced when visitData changes
   React.useEffect(() => {
     if (visitData) {
-      weighbridgeForm.setFieldsValue({
-        vehicleNumber: visitData.vehicleNumber,
-        wbStation: 'WB-01',
-      });
       gateOutForm.setFieldsValue({
-        visitId: visitData.visitId,
+        vehicleEntryId: visitData.id,
         vehNo: visitData.vehicleNumber,
-        wbStation: 'WB-01',
-        commodity: visitData.commodity,
+        exitTime: formatReadableDate(new Date().toISOString()),
       });
     }
-  }, [visitData, weighbridgeForm, gateOutForm]);
+  }, [visitData, gateOutForm]);
 
   const handleGateInFinish = async (values: any) => {
     setIsSubmitting(true);
@@ -157,8 +229,11 @@ const VehicleEntryExitPage = () => {
       const payload = {
         ...values,
         warehouseId: Number(values.warehouseId),
+        gateId: values.gateId ? Number(values.gateId) : undefined,
+        bagWeightKg: values.bagWeightKg ? Number(values.bagWeightKg) : 50,
         expectedBags: values.expectedBags ? Number(values.expectedBags) : 0,
-        mode: values.mode || 'MANUAL',
+        mode: values.mode || 'AI',
+        status: values.status || 'IN_PROGRESS',
       };
 
       let entry;
@@ -169,30 +244,21 @@ const VehicleEntryExitPage = () => {
         entry = await InventoryLogService.createVehicleEntry(payload);
         message.success('New Entry Saved!');
       }
-      const visitIdFromApi = entry?.id || `V-${Math.floor(1000 + Math.random() * 9000)}`;
 
       const vehiclePlate = payload.vehicleNumber;
 
       setVisitData({
         id: entry?.id, // Real database ID
-        visitId: visitIdFromApi,
         vehicleNumber: vehiclePlate,
         commodity: values.commodity,
         entryTime: values.entryTime,
       });
 
-      // Pre-fill weighbridge form
-      weighbridgeForm.setFieldsValue({
-        vehicleNumber: vehiclePlate,
-        wbStation: 'WB-01',
-      });
-
       // Pre-fill gate out form
       gateOutForm.setFieldsValue({
-        visitId: visitIdFromApi,
+        vehicleEntryId: entry?.id,
         vehNo: vehiclePlate,
-        wbStation: 'WB-01',
-        commodity: values.commodity,
+        exitTime: formatReadableDate(new Date().toISOString()),
       });
 
       message.success(`Entry Saved for ${vehiclePlate}!`);
@@ -204,53 +270,15 @@ const VehicleEntryExitPage = () => {
     }
   };
 
-  const handleWeighbridgeFinish = async (values: any) => {
-    setIsSubmitting(true);
-    try {
-      if (!visitData?.id) {
-        message.error('No vehicle entry found. Please complete Gate In first.');
-        return;
-      }
-
-      const payload = {
-        vehicleEntryId: visitData.id,
-        operationType: values.operationType,
-        loadedWeight: Number(values.loadedWeight),
-        emptyVehicleWeight: Number(values.emptyVehicleWeight),
-        netWeight: Number(values.netWeight || 0),
-        wbStation: values.wbStation || 'WB-01',
-        slipNumber: values.slipNumber,
-      };
-
-      await InventoryLogService.createWeightVerification(payload);
-      message.success('Weight data saved');
-
-      // Pre-fill final quantity in gate out form from net weight
-      gateOutForm.setFieldsValue({
-        finalQuantity: payload.netWeight,
-        wbStation: payload.wbStation,
-        commodity: visitData?.commodity,
-      });
-
-      setActiveTab('3');
-    } catch (error) {
-      handleApiError(error, message as any);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const handleGateOutFinish = async (values: any) => {
     setIsSubmitting(true);
     try {
       const payload = {
-        visitId: Number(visitData?.id || values.visitId),
+        vehicleEntryId: Number(visitData?.id || values.vehicleEntryId),
+        exitGateId: Number(values.exitGateId),
         exitTime: new Date().toISOString(),
-        finalQuantity: Number(values.finalQuantity),
         remarks: values.remarks || '',
-        exitSlipUrl: values.exitUpload?.[0]?.url || null,
-        wbStation: values.wbStation || 'WB-01',
-        commodity: values.commodity || visitData?.commodity,
       };
       await InventoryLogService.finalizeVehicleExit(payload);
       message.success('Vehicle Exit Finalized!');
@@ -293,34 +321,6 @@ const VehicleEntryExitPage = () => {
       key: '2',
       label: (
         <span className="flex items-center gap-2">
-          <Scale className="w-4 h-4" /> Weighbridge
-        </span>
-      ),
-      forceRender: true,
-      children: (
-        <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700">
-          <Title level={4} className="mb-4 !text-[var(--color-app-text-primary)] dark:!text-white">
-            Weight & Verification
-          </Title>
-          <ConfigForm
-            form={weighbridgeForm}
-            config={inventoryLogsConfig.weighbridge}
-            onFinish={handleWeighbridgeFinish}
-            submitButtonText="Save Weight Data"
-            submitButtonProps={{ loading: isSubmitting }}
-            initialValues={{
-              visitId: visitData?.visitId, // Pre-fill visitId from state
-              vehicleNumber: visitData?.vehicleNumber, // Pre-fill vehicleNumber from state
-              wbStation: 'WB-01',
-            }}
-          />
-        </Card>
-      ),
-    },
-    {
-      key: '3',
-      label: (
-        <span className="flex items-center gap-2">
           <LogOut className="w-4 h-4" /> Gate Out
         </span>
       ),
@@ -338,7 +338,7 @@ const VehicleEntryExitPage = () => {
           </div>
           <ConfigForm
             form={gateOutForm}
-            config={inventoryLogsConfig.gateOut}
+            config={gateOutConfig}
             onFinish={handleGateOutFinish}
             submitButtonText="Confirm Exit (CONFIRMED)"
             submitButtonProps={{ danger: true, className: 'font-semibold', loading: isSubmitting }}
