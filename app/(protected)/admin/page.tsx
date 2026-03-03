@@ -28,7 +28,7 @@ import {
   Scale,
   BaggageClaim,
   AlertCircle,
-  ArrowLeftRight
+  ArrowLeftRight,
 } from 'lucide-react';
 import CameraWall from '@/components/admin/camera/CameraWall';
 import { WarehouseService, Warehouse } from '@/services/warehouse/warehouse.service';
@@ -377,10 +377,11 @@ export default function AdminPage() {
         key: 'purpose',
         render: (purpose: string) => (
           <span
-            className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider border shadow-sm ${purpose === 'Loading'
-              ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-800'
-              : 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-800'
-              }`}
+            className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider border shadow-sm ${
+              purpose === 'Loading'
+                ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-800'
+                : 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-800'
+            }`}
           >
             {purpose}
           </span>
@@ -404,7 +405,9 @@ export default function AdminPage() {
               'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-400 dark:bg-amber-900/30 dark:border-amber-800';
 
           return (
-            <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border ${styles}`}>
+            <span
+              className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border ${styles}`}
+            >
               {status}
             </span>
           );
@@ -438,7 +441,9 @@ export default function AdminPage() {
         dataIndex: 'expectedQty',
         key: 'expectedQty',
         render: (text: string) => (
-          <span className="text-sm font-semibold text-gray-600 dark:text-gray-300 tracking-tight">{text}</span>
+          <span className="text-sm font-semibold text-gray-600 dark:text-gray-300 tracking-tight">
+            {text}
+          </span>
         ),
       },
       {
@@ -680,9 +685,7 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button
-                    className="rounded-xl border-app-default font-semibold hover:border-[var(--color-app-primary)] hover:text-[var(--color-app-primary)] dark:bg-gray-800 dark:border-gray-700 dark:text-white"
-                  >
+                  <Button className="rounded-xl border-app-default font-semibold hover:border-[var(--color-app-primary)] hover:text-[var(--color-app-primary)] dark:bg-gray-800 dark:border-gray-700 dark:text-white">
                     Export Log
                   </Button>
                   <Button
@@ -701,7 +704,7 @@ export default function AdminPage() {
                   pagination={{ pageSize: 5 }}
                   size="middle"
                   scroll={{ x: 900 }}
-                  onRow={(record) => ({
+                  onRow={record => ({
                     onClick: () => {
                       setSelectedRecord(record);
                       setHistoryDrawerOpen(true);
@@ -828,7 +831,6 @@ export default function AdminPage() {
         </div>
       </div>
 
-
       {/* Modal for Video Playback */}
       <Modal
         open={videoModalOpen}
@@ -859,7 +861,9 @@ export default function AdminPage() {
       <Drawer
         title={
           <div className="flex flex-col gap-1">
-            <h3 className="text-xl font-black dark:text-white tracking-tight">Visit Intelligence Log</h3>
+            <h3 className="text-xl font-black dark:text-white tracking-tight">
+              Visit Intelligence Log
+            </h3>
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-black uppercase dark:bg-blue-900/40 dark:text-blue-300">
                 Live Tracking
@@ -920,49 +924,72 @@ export default function AdminPage() {
                 className="custom-intelligence-timeline"
                 items={[
                   {
-                    dot: <div className="p-1.5 bg-emerald-500 rounded-full border-4 border-emerald-100 dark:border-emerald-900/30 shadow-sm" />,
+                    dot: (
+                      <div className="p-1.5 bg-emerald-500 rounded-full border-4 border-emerald-100 dark:border-emerald-900/30 shadow-sm" />
+                    ),
                     children: (
                       <div className="pl-2 pb-8">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-black text-sm dark:text-white uppercase tracking-tight">Gate Entry</span>
+                          <span className="font-black text-sm dark:text-white uppercase tracking-tight">
+                            Gate Entry
+                          </span>
                           <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded dark:bg-emerald-900/20 dark:text-emerald-400">
                             {selectedRecord.entryTime}
                           </span>
                         </div>
                         <p className="text-sm text-app-muted leading-relaxed dark:text-gray-400">
-                          Automated ANPR identification completed. Digital entry pass issued to driver mobile.
+                          Automated ANPR identification completed. Digital entry pass issued to
+                          driver mobile.
                         </p>
                       </div>
                     ),
                   },
                   {
-                    dot: <div className="p-1.5 bg-blue-500 rounded-full border-4 border-blue-100 dark:border-blue-900/30 shadow-sm" />,
+                    dot: (
+                      <div className="p-1.5 bg-blue-500 rounded-full border-4 border-blue-100 dark:border-blue-900/30 shadow-sm" />
+                    ),
                     children: (
                       <div className="pl-2 pb-8">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-black text-sm dark:text-white uppercase tracking-tight">Tare Weight</span>
+                          <span className="font-black text-sm dark:text-white uppercase tracking-tight">
+                            Tare Weight
+                          </span>
                           <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded dark:bg-blue-900/20 dark:text-blue-400">
                             10:35 AM
                           </span>
                         </div>
                         <p className="text-sm text-app-muted leading-relaxed dark:text-gray-400">
-                          Empty vehicle weighing verified. <span className="font-bold text-gray-700 dark:text-gray-300">4,500 Kg</span> recorded at Weighbridge #1.
+                          Empty vehicle weighing verified.{' '}
+                          <span className="font-bold text-gray-700 dark:text-gray-300">
+                            4,500 Kg
+                          </span>{' '}
+                          recorded at Weighbridge #1.
                         </p>
                       </div>
                     ),
                   },
                   {
-                    dot: <div className={`p-1.5 rounded-full border-4 shadow-sm ${selectedRecord.status === 'Pending Weighment' ? 'bg-amber-500 border-amber-100 dark:border-amber-900/30' : 'bg-blue-500 border-blue-100 dark:border-blue-900/30'}`} />,
+                    dot: (
+                      <div
+                        className={`p-1.5 rounded-full border-4 shadow-sm ${selectedRecord.status === 'Pending Weighment' ? 'bg-amber-500 border-amber-100 dark:border-amber-900/30' : 'bg-blue-500 border-blue-100 dark:border-blue-900/30'}`}
+                      />
+                    ),
                     children: (
                       <div className="pl-2 pb-8">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-black text-sm dark:text-white uppercase tracking-tight">{selectedRecord.purpose} Phase</span>
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${selectedRecord.status === 'Pending Weighment' ? 'text-amber-600 bg-amber-50 dark:bg-amber-900/20 dark:text-amber-400' : 'text-blue-600 bg-blue-50 dark:bg-blue-900/20 dark:text-blue-400'}`}>
+                          <span className="font-black text-sm dark:text-white uppercase tracking-tight">
+                            {selectedRecord.purpose} Phase
+                          </span>
+                          <span
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded ${selectedRecord.status === 'Pending Weighment' ? 'text-amber-600 bg-amber-50 dark:bg-amber-900/20 dark:text-amber-400' : 'text-blue-600 bg-blue-50 dark:bg-blue-900/20 dark:text-blue-400'}`}
+                          >
                             {selectedRecord.status === 'Pending Weighment' ? 'Awaiting' : 'Active'}
                           </span>
                         </div>
                         <p className="text-sm text-app-muted leading-relaxed dark:text-gray-400">
-                          {selectedRecord.purpose === 'Loading' ? 'Loading premium wheat from Silo-A using automated conveyor system.' : 'Unloading stock into primary storage chamber.'}
+                          {selectedRecord.purpose === 'Loading'
+                            ? 'Loading premium wheat from Silo-A using automated conveyor system.'
+                            : 'Unloading stock into primary storage chamber.'}
                         </p>
                         <button
                           type="button"
@@ -973,17 +1000,25 @@ export default function AdminPage() {
                           }}
                         >
                           <PlayCircle className="w-4 h-4" />
-                          <span className="text-xs font-bold uppercase tracking-wider">Play Event Recording</span>
+                          <span className="text-xs font-bold uppercase tracking-wider">
+                            Play Event Recording
+                          </span>
                         </button>
                       </div>
                     ),
                   },
                   {
-                    dot: <div className={`p-1.5 rounded-full border-4 shadow-sm ${selectedRecord.status === 'Completed' || selectedRecord.status === 'Gate Out' ? 'bg-emerald-500 border-emerald-100 dark:border-emerald-900/30' : 'bg-gray-300 border-gray-100 dark:bg-gray-700 dark:border-gray-800'}`} />,
+                    dot: (
+                      <div
+                        className={`p-1.5 rounded-full border-4 shadow-sm ${selectedRecord.status === 'Completed' || selectedRecord.status === 'Gate Out' ? 'bg-emerald-500 border-emerald-100 dark:border-emerald-900/30' : 'bg-gray-300 border-gray-100 dark:bg-gray-700 dark:border-gray-800'}`}
+                      />
+                    ),
                     children: (
                       <div className="pl-2">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-black text-sm dark:text-white uppercase tracking-tight">Gate Checkout</span>
+                          <span className="font-black text-sm dark:text-white uppercase tracking-tight">
+                            Gate Checkout
+                          </span>
                           {selectedRecord.exitTime !== '--:--' && (
                             <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded dark:bg-emerald-900/20 dark:text-emerald-400">
                               {selectedRecord.exitTime}
@@ -991,7 +1026,9 @@ export default function AdminPage() {
                           )}
                         </div>
                         <p className="text-sm text-app-muted dark:text-gray-500">
-                          {selectedRecord.exitTime === '--:--' ? 'Awaiting final clearance and exit weight verification.' : 'Final load verification completed. Vehicle dispatched.'}
+                          {selectedRecord.exitTime === '--:--'
+                            ? 'Awaiting final clearance and exit weight verification.'
+                            : 'Final load verification completed. Vehicle dispatched.'}
                         </p>
                       </div>
                     ),
