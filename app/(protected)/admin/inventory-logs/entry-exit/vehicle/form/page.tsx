@@ -50,7 +50,6 @@ const VehicleEntryExitPage = () => {
   const [gateInForm] = Form.useForm();
   const [gateOutForm] = Form.useForm();
 
-
   React.useEffect(() => {
     const tab = searchParams.get('tab');
     if (tab && (tab === '1' || tab === '2')) {
@@ -110,7 +109,6 @@ const VehicleEntryExitPage = () => {
     };
     fetchEntryData();
   }, [entryId, gateInForm]);
-
 
   // Watch warehouseId for gate filtering
   const selectedWarehouseId = Form.useWatch('warehouseId', gateInForm);
@@ -269,7 +267,6 @@ const VehicleEntryExitPage = () => {
       setIsSubmitting(false);
     }
   };
-
 
   const handleGateOutFinish = async (values: any) => {
     setIsSubmitting(true);

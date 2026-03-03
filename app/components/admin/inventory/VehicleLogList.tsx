@@ -199,9 +199,9 @@ const VehicleLogList = () => {
           <span className="text-app-muted dark:text-gray-400">
             {text
               ? new Date(text).toLocaleString(undefined, {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              })
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })
               : '-'}
           </span>
         ),
@@ -233,7 +233,7 @@ const VehicleLogList = () => {
         ),
       },
     ],
-    [router]
+    [router],
   );
 
   const showInitialLoadingState = loading && displayData.length === 0;
@@ -314,9 +314,10 @@ const VehicleLogList = () => {
               columns={columns}
               loading={loading}
               rowKey="id"
-              onRow={(record) => ({
+              onRow={record => ({
                 onClick: () => handleViewDetails(record),
-                className: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors',
+                className:
+                  'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors',
               })}
               pagination={false}
               scroll={{ x: 'max-content' }}
@@ -404,9 +405,7 @@ const VehicleLogList = () => {
                     text={selectedRecord.visitType}
                   />
                 </Descriptions.Item>
-                <Descriptions.Item label="Commodity">
-                  {selectedRecord.commodity}
-                </Descriptions.Item>
+                <Descriptions.Item label="Commodity">{selectedRecord.commodity}</Descriptions.Item>
                 <Descriptions.Item label="Entry Time">
                   {new Date(selectedRecord.entryTime).toLocaleString()}
                 </Descriptions.Item>
