@@ -4,17 +4,19 @@ import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
 import { ApiResponse } from '@/types/common.types';
 
 export interface VehicleEntryPayload {
+  warehouseId: number;
   challanNo?: string;
-  vehicleId: number;
+  vehicleNumber: string;
   driverName?: string;
   driverMobile?: string;
   visitType?: string;
   commodity?: string;
   bagType?: string;
-  expectedQuantity?: number;
+  expectedBags?: number;
   entryTime?: string;
   gateId?: string;
   operatorId?: string;
+  mode?: string;
 }
 
 export interface WeightVerificationPayload {

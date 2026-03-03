@@ -35,12 +35,6 @@ export const mainNavItems: SidebarNavItem[] = [
     roles: [UserRole.SuperAdmin, UserRole.Admin],
     subItems: [
       {
-        id: 'inventory-dashboard',
-        name: 'Inventory Dashboard',
-        icon: <GridIcon />,
-        path: '/admin/inventory-logs',
-      },
-      {
         id: 'inventory-entry-exit',
         name: 'Entry / Exit',
         icon: <ArrowLeftRight />,

@@ -10,12 +10,33 @@ import { InventoryLogService } from '@/services/inventory/inventory-log.service'
 import { handleApiError } from '@/lib/http/handleApiError';
 import { useSearchParams } from 'next/navigation';
 
+import { WarehouseService } from '@/services/warehouse/warehouse.service';
+
 const { Title } = Typography;
+
+const formatReadableDate = (dateString?: string) => {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  return date.toLocaleString('en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+};
 
 const VehicleEntryExitPage = () => {
   const [activeTab, setActiveTab] = React.useState('1');
   const [visitData, setVisitData] = React.useState<any>(null);
   const [isLoading, setIsLoading] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [warehouses, setWarehouses] = React.useState<any[]>([]);
+  const [isFetchingWarehouses, setIsFetchingWarehouses] = React.useState(false);
+  const [vehicles, setVehicles] = React.useState<any[]>([]);
+  const [isFetchingVehicles, setIsFetchingVehicles] = React.useState(false);
+
   const searchParams = useSearchParams();
   const entryId = searchParams.get('id');
   const isEdit = searchParams.get('edit') === '1';
@@ -23,33 +44,26 @@ const VehicleEntryExitPage = () => {
   const [weighbridgeForm] = Form.useForm();
   const [gateOutForm] = Form.useForm();
 
-  // const [existingVehicleId, setExistingVehicleId] = React.useState<number | null>(null);
-  // const [isLoadingVehicle, setIsLoadingVehicle] = React.useState(false);
-
-  // const vehicleNumber = Form.useWatch('vehicleNumber', gateInForm);
-
-  /*
+  // Fetch warehouses and vehicles on mount
   React.useEffect(() => {
-    // ... removed auto-fetch logic as per request ...
-  }, ...);
-  */
-
-  const [vehicles, setVehicles] = React.useState<any[]>([]);
-  const [isFetchingVehicles, setIsFetchingVehicles] = React.useState(false);
-
-  React.useEffect(() => {
-    const fetchVehicles = async () => {
+    const fetchData = async () => {
+      setIsFetchingWarehouses(true);
       setIsFetchingVehicles(true);
       try {
-        const res = await VehicleService.fetchList({ limit: 0 } as any);
-        setVehicles(res.data || []);
+        const [warehouseRes, vehicleRes] = await Promise.all([
+          WarehouseService.fetchList({ limit: 100 }),
+          VehicleService.fetchList({ limit: 0 } as any),
+        ]);
+        setWarehouses(warehouseRes.data || []);
+        setVehicles(vehicleRes.data || []);
       } catch (error) {
-        console.error('Failed to fetch vehicles', error);
+        console.error('Failed to fetch initial data', error);
       } finally {
+        setIsFetchingWarehouses(false);
         setIsFetchingVehicles(false);
       }
     };
-    fetchVehicles();
+    fetchData();
   }, []);
 
   // Fetch existing data if entryId is present
@@ -60,15 +74,13 @@ const VehicleEntryExitPage = () => {
       try {
         const entry = await InventoryLogService.getVehicleEntryById(entryId);
         if (entry) {
-          // Map backend fields to form fields
           const formData = {
             ...entry,
-            vehicleId: entry.vehicleId,
-            entryTime: entry.entryTime,
+            entryTime: formatReadableDate(entry.entryTime),
           };
           gateInForm.setFieldsValue(formData);
 
-          const vehiclePlate = entry.vehicle?.truckNumber || `ID: ${entry.vehicleId}`;
+          const vehiclePlate = entry.vehicleNumber;
           setVisitData({
             id: entry.id,
             visitId: entry.id,
@@ -76,8 +88,6 @@ const VehicleEntryExitPage = () => {
             commodity: entry.commodity,
             entryTime: entry.entryTime,
           });
-
-          // Pre-fill other forms are handled by the visitData watcher
         }
       } catch (error) {
         handleApiError(error, message as any);
@@ -90,19 +100,29 @@ const VehicleEntryExitPage = () => {
 
   const gateInConfig = React.useMemo(() => {
     return inventoryLogsConfig.gateIn.map(field => {
-      if (field.name === 'vehicleId') {
+      if (field.name === 'warehouseId') {
+        return {
+          ...field,
+          options: warehouses.map(w => ({
+            label: w.warehouseName,
+            value: w.id,
+          })),
+          props: { ...field.props, loading: isFetchingWarehouses, showSearch: true },
+        };
+      }
+      if (field.name === 'vehicleNumber') {
         return {
           ...field,
           options: vehicles.map(v => ({
             label: v.truckNumber,
-            value: v.id,
+            value: v.truckNumber, // Using truckNumber as value to match payload expectations
           })),
           props: { ...field.props, loading: isFetchingVehicles },
         };
       }
       return field;
     });
-  }, [vehicles, isFetchingVehicles]);
+  }, [warehouses, isFetchingWarehouses, vehicles, isFetchingVehicles]);
 
   // Watch weights for auto-calculation
   const loadedWeight = Form.useWatch('loadedWeight', weighbridgeForm);
@@ -132,12 +152,13 @@ const VehicleEntryExitPage = () => {
   }, [visitData, weighbridgeForm, gateOutForm]);
 
   const handleGateInFinish = async (values: any) => {
+    setIsSubmitting(true);
     try {
-      // Ensure numeric conversion for safety
       const payload = {
         ...values,
-        vehicleId: Number(values.vehicleId),
-        expectedQuantity: values.expectedQuantity ? Number(values.expectedQuantity) : 0,
+        warehouseId: Number(values.warehouseId),
+        expectedBags: values.expectedBags ? Number(values.expectedBags) : 0,
+        mode: values.mode || 'MANUAL',
       };
 
       let entry;
@@ -150,8 +171,7 @@ const VehicleEntryExitPage = () => {
       }
       const visitIdFromApi = entry?.id || `V-${Math.floor(1000 + Math.random() * 9000)}`;
 
-      const selectedVehicle = vehicles.find(v => v.id === payload.vehicleId);
-      const vehiclePlate = selectedVehicle?.truckNumber || `ID: ${payload.vehicleId}`;
+      const vehiclePlate = payload.vehicleNumber;
 
       setVisitData({
         id: entry?.id, // Real database ID
@@ -179,10 +199,13 @@ const VehicleEntryExitPage = () => {
       setActiveTab('2');
     } catch (error) {
       handleApiError(error, message as any);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleWeighbridgeFinish = async (values: any) => {
+    setIsSubmitting(true);
     try {
       if (!visitData?.id) {
         message.error('No vehicle entry found. Please complete Gate In first.');
@@ -212,13 +235,16 @@ const VehicleEntryExitPage = () => {
       setActiveTab('3');
     } catch (error) {
       handleApiError(error, message as any);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleGateOutFinish = async (values: any) => {
+    setIsSubmitting(true);
     try {
       const payload = {
-        vehicleEntryId: Number(visitData?.id || values.visitId),
+        visitId: Number(visitData?.id || values.visitId),
         exitTime: new Date().toISOString(),
         finalQuantity: Number(values.finalQuantity),
         remarks: values.remarks || '',
@@ -230,6 +256,8 @@ const VehicleEntryExitPage = () => {
       message.success('Vehicle Exit Finalized!');
     } catch (error) {
       handleApiError(error, message as any);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -241,6 +269,7 @@ const VehicleEntryExitPage = () => {
           <LogIn className="w-4 h-4" /> Gate In
         </span>
       ),
+      forceRender: true,
       children: (
         <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700">
           <Title level={4} className="mb-4 !text-[var(--color-app-text-primary)] dark:!text-white">
@@ -250,16 +279,11 @@ const VehicleEntryExitPage = () => {
             form={gateInForm}
             config={gateInConfig}
             onFinish={handleGateInFinish}
-            submitButtonText="Save Entry (PROVISIONAL)"
-            extra={
-              <span className="text-xs italic text-app-muted dark:text-gray-400">
-                ✳️ Visit ID will be generated automatically
-              </span>
-            }
+            submitButtonText="Save Entry"
+            submitButtonProps={{ loading: isSubmitting }}
             initialValues={{
-              entryTime: new Date().toISOString(),
-              gateId: 'GT-01',
-              operatorId: 'OP-44',
+              entryTime: formatReadableDate(new Date().toISOString()),
+              mode: 'MANUAL',
             }}
           />
         </Card>
@@ -272,6 +296,7 @@ const VehicleEntryExitPage = () => {
           <Scale className="w-4 h-4" /> Weighbridge
         </span>
       ),
+      forceRender: true,
       children: (
         <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700">
           <Title level={4} className="mb-4 !text-[var(--color-app-text-primary)] dark:!text-white">
@@ -282,6 +307,7 @@ const VehicleEntryExitPage = () => {
             config={inventoryLogsConfig.weighbridge}
             onFinish={handleWeighbridgeFinish}
             submitButtonText="Save Weight Data"
+            submitButtonProps={{ loading: isSubmitting }}
             initialValues={{
               visitId: visitData?.visitId, // Pre-fill visitId from state
               vehicleNumber: visitData?.vehicleNumber, // Pre-fill vehicleNumber from state
@@ -298,6 +324,7 @@ const VehicleEntryExitPage = () => {
           <LogOut className="w-4 h-4" /> Gate Out
         </span>
       ),
+      forceRender: true,
       children: (
         <Card className="rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700">
           <Title level={4} className="mb-4 !text-[var(--color-app-text-primary)] dark:!text-white">
@@ -314,7 +341,7 @@ const VehicleEntryExitPage = () => {
             config={inventoryLogsConfig.gateOut}
             onFinish={handleGateOutFinish}
             submitButtonText="Confirm Exit (CONFIRMED)"
-            submitButtonProps={{ danger: true, className: 'font-semibold' }}
+            submitButtonProps={{ danger: true, className: 'font-semibold', loading: isSubmitting }}
             initialValues={{
               exitTime: new Date().toLocaleString(),
               wbStation: 'WB-01',
