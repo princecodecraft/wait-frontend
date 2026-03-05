@@ -15,10 +15,10 @@ type VehicleLogRecord = {
   VisitId?: string;
   challanNo: string;
   vehicle:
-  | string
-  | {
-    truckNumber: string;
-  };
+    | string
+    | {
+        truckNumber: string;
+      };
   driverName: string;
   status: string;
   entryTime: string;
@@ -168,7 +168,10 @@ const VehicleLogList = () => {
         render: (mode: string) => {
           const isAI = (mode || '').toUpperCase() === 'AI';
           return (
-            <Tag color={isAI ? 'green' : 'purple'} className="rounded-md font-medium text-[10px] uppercase">
+            <Tag
+              color={isAI ? 'green' : 'purple'}
+              className="rounded-md font-medium text-[10px] uppercase"
+            >
               {mode || 'MANUAL'}
             </Tag>
           );
@@ -239,9 +242,9 @@ const VehicleLogList = () => {
           <span className="text-app-muted dark:text-gray-400">
             {text
               ? new Date(text).toLocaleString(undefined, {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              })
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })
               : '-'}
           </span>
         ),
@@ -252,7 +255,7 @@ const VehicleLogList = () => {
         fixed: 'right' as const,
         width: 88,
         render: (_: unknown, row: VehicleLogRecord) => (
-          <div className="flex w-full items-center justify-end" onClick={(e) => e.stopPropagation()}>
+          <div className="flex w-full items-center justify-end" onClick={e => e.stopPropagation()}>
             <RowActionsMenu
               entityLabel={
                 typeof row.vehicle === 'string'
