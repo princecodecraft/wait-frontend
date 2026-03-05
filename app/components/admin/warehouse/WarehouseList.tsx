@@ -140,12 +140,13 @@ const WarehouseList = () => {
           const activeState = resolveWarehouseActive(record);
           return (
             <span
-              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${activeState === 'active'
-                ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
-                : activeState === 'inactive'
-                  ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-                  : 'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300'
-                } dark:border-transparent`}
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
+                activeState === 'active'
+                  ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
+                  : activeState === 'inactive'
+                    ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
+                    : 'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300'
+              } dark:border-transparent`}
             >
               {activeState === 'active'
                 ? 'Active'
@@ -247,10 +248,11 @@ const WarehouseList = () => {
                   const isLoading = loadingSheds[record.id];
                   return (
                     <div
-                      className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors ${expanded
-                        ? 'border-app-primary bg-app-primary text-white'
-                        : 'border-gray-300 bg-white text-gray-500 hover:border-app-primary hover:text-app-primary dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                        }`}
+                      className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors ${
+                        expanded
+                          ? 'border-app-primary bg-app-primary text-white'
+                          : 'border-gray-300 bg-white text-gray-500 hover:border-app-primary hover:text-app-primary dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                      }`}
                       onClick={e => !isLoading && onExpand(record, e)}
                     >
                       {isLoading ? (
@@ -319,10 +321,11 @@ const WarehouseList = () => {
                             const isLoading = loadingChambers[record.id];
                             return (
                               <div
-                                className={`flex h-5 w-5 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
-                                  ? 'border-orange-500 bg-orange-500 text-white'
-                                  : 'border-gray-300 bg-white text-gray-500 hover:border-orange-500 hover:text-orange-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                                  }`}
+                                className={`flex h-5 w-5 cursor-pointer items-center justify-center rounded border transition-colors ${
+                                  expanded
+                                    ? 'border-orange-500 bg-orange-500 text-white'
+                                    : 'border-gray-300 bg-white text-gray-500 hover:border-orange-500 hover:text-orange-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                                }`}
                                 onClick={e => !isLoading && onExpand(record, e)}
                               >
                                 {isLoading ? (
@@ -394,10 +397,11 @@ const WarehouseList = () => {
                                       const isLoading = loadingGates[record.id];
                                       return (
                                         <div
-                                          className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
-                                            ? 'border-blue-500 bg-blue-500 text-white'
-                                            : 'border-gray-300 bg-white text-gray-500 hover:border-blue-500 hover:text-blue-500'
-                                            }`}
+                                          className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${
+                                            expanded
+                                              ? 'border-blue-500 bg-blue-500 text-white'
+                                              : 'border-gray-300 bg-white text-gray-500 hover:border-blue-500 hover:text-blue-500'
+                                          }`}
                                           onClick={e => !isLoading && onExpand(record, e)}
                                         >
                                           {isLoading ? (
@@ -472,10 +476,11 @@ const WarehouseList = () => {
                                                 const isLoading = loadingSections[record.id];
                                                 return (
                                                   <div
-                                                    className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
-                                                      ? 'border-green-500 bg-green-500 text-white'
-                                                      : 'border-gray-300 bg-white text-gray-500 hover:border-green-500 hover:text-green-500'
-                                                      }`}
+                                                    className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${
+                                                      expanded
+                                                        ? 'border-green-500 bg-green-500 text-white'
+                                                        : 'border-gray-300 bg-white text-gray-500 hover:border-green-500 hover:text-green-500'
+                                                    }`}
                                                     onClick={e => !isLoading && onExpand(record, e)}
                                                   >
                                                     {isLoading ? (
@@ -524,7 +529,8 @@ const WarehouseList = () => {
                                                           title: 'Shed Name',
                                                           key: 'shedName',
                                                           render: (_: any, record: any) => {
-                                                            const s = record.Shed || record.shed || shed;
+                                                            const s =
+                                                              record.Shed || record.shed || shed;
                                                             return (
                                                               <span className="font-medium text-app-muted">
                                                                 {s?.shedName || s?.name || '-'}
@@ -561,10 +567,13 @@ const WarehouseList = () => {
                                                           render: (_: any, record: any) => (
                                                             <div className="flex flex-col text-theme-xs">
                                                               <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                                                                Curr: {formatMetric(record.currentWeight)} MT
+                                                                Curr:{' '}
+                                                                {formatMetric(record.currentWeight)}{' '}
+                                                                MT
                                                               </span>
                                                               <span className="text-app-muted dark:text-gray-400">
-                                                                Max: {formatMetric(record.maxWeight)} MT
+                                                                Max:{' '}
+                                                                {formatMetric(record.maxWeight)} MT
                                                               </span>
                                                             </div>
                                                           ),
@@ -575,15 +584,18 @@ const WarehouseList = () => {
                                                           render: (_: any, record: any) => (
                                                             <div className="flex flex-col text-theme-xs">
                                                               <span className="text-blue-600 dark:text-blue-400 font-medium">
-                                                                Curr: {formatMetric(record.currentNoOfBags)}
+                                                                Curr:{' '}
+                                                                {formatMetric(
+                                                                  record.currentNoOfBags,
+                                                                )}
                                                               </span>
                                                               <span className="text-app-muted dark:text-gray-400">
-                                                                Max: {formatMetric(record.maxNoOfBags)}
+                                                                Max:{' '}
+                                                                {formatMetric(record.maxNoOfBags)}
                                                               </span>
                                                             </div>
                                                           ),
                                                         },
-
                                                       ]}
                                                       dataSource={gate.sections}
                                                       pagination={false}

@@ -14,9 +14,11 @@ type VehicleLogRecord = {
   id: string | number;
   VisitId?: string;
   challanNo: string;
-  vehicle: string | {
-    truckNumber: string;
-  };
+  vehicle:
+    | string
+    | {
+        truckNumber: string;
+      };
   driverName: string;
   status: string;
   entryTime: string;
@@ -93,11 +95,12 @@ const VehicleLogList = () => {
   const runRefresh = fetchData;
 
   const displayData = useMemo(
-    () => result.data.map((item, idx) => ({
-      ...item,
-      _rowKey: String(item.id || item.VisitId || `row-${idx}`),
-    })),
-    [result.data]
+    () =>
+      result.data.map((item, idx) => ({
+        ...item,
+        _rowKey: String(item.id || item.VisitId || `row-${idx}`),
+      })),
+    [result.data],
   );
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -141,8 +144,13 @@ const VehicleLogList = () => {
         title: 'Truck Number',
         key: 'truckNumber',
         render: (_: unknown, row: VehicleLogRecord) => {
-          const truckNumber = typeof row.vehicle === 'string' ? row.vehicle : row.vehicle?.truckNumber;
-          return <span className="text-app-muted dark:text-gray-400 font-medium">{truckNumber || '-'}</span>;
+          const truckNumber =
+            typeof row.vehicle === 'string' ? row.vehicle : row.vehicle?.truckNumber;
+          return (
+            <span className="text-app-muted dark:text-gray-400 font-medium">
+              {truckNumber || '-'}
+            </span>
+          );
         },
       },
       {
@@ -174,7 +182,9 @@ const VehicleLogList = () => {
         key: 'expectedQuantity',
         render: (_: any, row: VehicleLogRecord) => {
           const val = row.expectedQuantity ?? row.expectedBags;
-          return <span className="text-app-muted dark:text-gray-400 font-medium">{val ?? '-'}</span>;
+          return (
+            <span className="text-app-muted dark:text-gray-400 font-medium">{val ?? '-'}</span>
+          );
         },
       },
       {
@@ -224,9 +234,9 @@ const VehicleLogList = () => {
           <span className="text-app-muted dark:text-gray-400">
             {text
               ? new Date(text).toLocaleString(undefined, {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              })
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })
               : '-'}
           </span>
         ),
@@ -239,7 +249,11 @@ const VehicleLogList = () => {
         render: (_: unknown, row: VehicleLogRecord) => (
           <div className="flex w-full items-center justify-end">
             <RowActionsMenu
-              entityLabel={typeof row.vehicle === 'string' ? row.vehicle : (row.vehicle?.truckNumber || 'vehicle log')}
+              entityLabel={
+                typeof row.vehicle === 'string'
+                  ? row.vehicle
+                  : row.vehicle?.truckNumber || 'vehicle log'
+              }
               onView={() => handleViewDetails(row)}
               onEdit={() => {
                 const actionId = row.id || row.VisitId;
@@ -391,9 +405,7 @@ const VehicleLogList = () => {
             type="primary"
             onClick={() => {
               const actionId = selectedRecord?.id || selectedRecord?.VisitId;
-              router.push(
-                `/admin/inventory-logs/entry-exit/vehicle/form?id=${actionId}&edit=1`,
-              );
+              router.push(`/admin/inventory-logs/entry-exit/vehicle/form?id=${actionId}&edit=1`);
             }}
           >
             Edit Log
@@ -411,7 +423,11 @@ const VehicleLogList = () => {
                   <strong>{selectedRecord.VisitId || '-'}</strong>
                 </Descriptions.Item>
                 <Descriptions.Item label="Truck Number">
-                  <strong>{typeof selectedRecord.vehicle === 'string' ? selectedRecord.vehicle : selectedRecord.vehicle?.truckNumber}</strong>
+                  <strong>
+                    {typeof selectedRecord.vehicle === 'string'
+                      ? selectedRecord.vehicle
+                      : selectedRecord.vehicle?.truckNumber}
+                  </strong>
                 </Descriptions.Item>
                 <Descriptions.Item label="Challan / DO No">
                   {selectedRecord.challanNo}

@@ -169,7 +169,6 @@ export const inventoryLogsConfig = {
     },
   ] as FormFieldConfig[],
 
-
   vehicleDetails: [
     {
       name: 'make',

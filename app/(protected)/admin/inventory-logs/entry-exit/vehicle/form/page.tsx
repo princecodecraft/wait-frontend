@@ -6,7 +6,10 @@ import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 import { ConfigForm } from '@/components/admin/inventory/ConfigForm';
 import { inventoryLogsConfig } from '@/components/admin/inventory/inventoryLogsConfig';
 import { VehicleService } from '@/services/vehicles/vehicle.service';
-import { InventoryLogService, VehicleEntryPayload } from '@/services/inventory/inventory-log.service';
+import {
+  InventoryLogService,
+  VehicleEntryPayload,
+} from '@/services/inventory/inventory-log.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { useSearchParams } from 'next/navigation';
 
@@ -297,7 +300,6 @@ const VehicleEntryExitPage = () => {
       setIsSubmitting(false);
     }
   };
-
 
   const handleGateOutFinish = async (values: any) => {
     setIsSubmitting(true);
