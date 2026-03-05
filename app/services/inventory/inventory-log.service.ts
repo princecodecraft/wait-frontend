@@ -5,34 +5,21 @@ import { ApiResponse } from '@/types/common.types';
 
 export interface VehicleEntryPayload {
   warehouseId: number;
-  VisitId?: string | null;
-  gateId?: number;
-  challanNo?: string;
-  vehicle?: string; // Optinal: used for display or legacy
+  visitId?: string | null;
   vehicleId: number;
+  challanNo?: string;
+  gateId?: number;
   driverName?: string;
-  transporterName?: string;
+  transporter_name?: string;
   driverMobile?: string;
   visitType?: string;
   commodity?: string;
   bagWeightKg?: number | null;
   expectedQuantity: number;
-  expectedBags?: string | number | null; // Optional: legacy
   entryTime?: string;
   operatorId?: string;
   mode?: string | null;
   status?: string | null;
-}
-
-export interface WeightVerificationPayload {
-  vehicleEntryId: number;
-  operationType: string;
-  loadedWeight: number;
-  emptyVehicleWeight: number;
-  netWeight: number;
-  wbStation: string;
-  slipNumber?: string;
-  slipImageUrl?: string;
 }
 
 export class InventoryLogService {
@@ -60,17 +47,6 @@ export class InventoryLogService {
     const response: AxiosResponse<ApiResponse<any>> = await axiosClient.post(
       API_ENDPOINTS.VEHICLE_ENTRIES,
       data,
-    );
-    return response.data?.data;
-  }
-
-  static async createWeightVerification(data: WeightVerificationPayload | FormData): Promise<any> {
-    const response: AxiosResponse<ApiResponse<any>> = await axiosClient.post(
-      API_ENDPOINTS.WEIGHT_VERIFICATIONS,
-      data,
-      {
-        headers: data instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
-      },
     );
     return response.data?.data;
   }

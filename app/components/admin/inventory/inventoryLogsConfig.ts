@@ -125,18 +125,12 @@ export const inventoryLogsConfig = {
       type: 'readonly',
       colSpan: { xs: 24, sm: 8 },
     },
-    {
-      name: 'mode',
-      label: 'Entry Mode',
-      type: 'readonly',
-      colSpan: { xs: 24, sm: 8 },
-    },
   ] as FormFieldConfig[],
 
   gateOut: [
     {
-      name: 'vehicleEntryId',
-      label: 'Vehicle Entry ID',
+      name: 'visitId',
+      label: 'Visit ID',
       type: 'readonly',
       colSpan: { xs: 24, sm: 12 },
     },
@@ -151,6 +145,14 @@ export const inventoryLogsConfig = {
       label: 'Exit Gate',
       type: 'select',
       placeholder: 'Select Exit Gate',
+      rules: [{ required: true }],
+      colSpan: { xs: 24, sm: 12 },
+    },
+    {
+      name: 'finalQuantity',
+      label: 'Final Quantity (Bags)',
+      type: 'number',
+      placeholder: 'Enter actual bags moved',
       rules: [{ required: true }],
       colSpan: { xs: 24, sm: 12 },
     },
