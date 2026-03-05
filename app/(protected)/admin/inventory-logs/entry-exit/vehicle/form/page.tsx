@@ -248,7 +248,6 @@ const VehicleEntryExitPage = () => {
         driverMobile: values.driverMobile,
         visitType: values.visitType,
         commodity: values.commodity,
-        bagWeightKg: values.bagWeightKg ? Number(values.bagWeightKg) : 50,
         expectedQuantity: expectedQuantity,
         mode: 'MANUAL',
         status: values.status || 'IN_PROGRESS',

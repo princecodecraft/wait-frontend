@@ -14,7 +14,6 @@ export interface VehicleEntryPayload {
   driverMobile?: string;
   visitType?: string;
   commodity?: string;
-  bagWeightKg?: number | null;
   expectedQuantity: number;
   entryTime?: string;
   operatorId?: string;

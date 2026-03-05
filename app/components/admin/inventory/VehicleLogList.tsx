@@ -15,16 +15,15 @@ type VehicleLogRecord = {
   VisitId?: string;
   challanNo: string;
   vehicle:
-    | string
-    | {
-        truckNumber: string;
-      };
+  | string
+  | {
+    truckNumber: string;
+  };
   driverName: string;
   status: string;
   entryTime: string;
   visitType: string;
   commodity: string;
-  bagWeightKg?: number;
   expectedQuantity?: number;
   expectedBags?: string | number;
 };
@@ -178,14 +177,6 @@ const VehicleLogList = () => {
         },
       },
       {
-        title: 'Bag Weight (Kg)',
-        dataIndex: 'bagWeightKg',
-        key: 'bagWeightKg',
-        render: (val: number) => (
-          <span className="text-app-muted dark:text-gray-400 font-medium">{val ?? '-'}</span>
-        ),
-      },
-      {
         title: 'Expected Qty',
         key: 'expectedQuantity',
         render: (_: any, row: VehicleLogRecord) => {
@@ -242,9 +233,9 @@ const VehicleLogList = () => {
           <span className="text-app-muted dark:text-gray-400">
             {text
               ? new Date(text).toLocaleString(undefined, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                })
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })
               : '-'}
           </span>
         ),
@@ -442,9 +433,6 @@ const VehicleLogList = () => {
                 </Descriptions.Item>
                 <Descriptions.Item label="Expected Quantity">
                   {selectedRecord.expectedQuantity || selectedRecord.expectedBags || '-'}
-                </Descriptions.Item>
-                <Descriptions.Item label="Bag Weight (Kg)">
-                  {selectedRecord.bagWeightKg || '-'}
                 </Descriptions.Item>
                 <Descriptions.Item label="Driver Name">
                   {selectedRecord.driverName}
