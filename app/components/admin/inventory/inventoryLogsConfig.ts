@@ -7,7 +7,8 @@ export type FieldType =
   | 'textarea'
   | 'upload'
   | 'date-range'
-  | 'readonly';
+  | 'readonly'
+  | 'radio';
 
 export interface FormFieldConfig {
   name: string;
@@ -168,64 +169,6 @@ export const inventoryLogsConfig = {
     },
   ] as FormFieldConfig[],
 
-  operations: [
-    {
-      name: 'visitId',
-      label: 'Visit ID',
-      type: 'input',
-      placeholder: 'Enter Visit ID',
-      rules: [{ required: true }],
-      colSpan: { xs: 24, sm: 12 },
-    },
-    {
-      name: 'vehNo',
-      label: 'Vehicle Number (Auto)',
-      type: 'readonly',
-      colSpan: { xs: 24, sm: 12 },
-    },
-    {
-      name: 'type',
-      label: 'Operation Type',
-      type: 'select',
-      placeholder: 'Select type',
-      rules: [{ required: true }],
-      options: [
-        { label: 'Loading', value: 'load' },
-        { label: 'Unloading', value: 'unload' },
-      ],
-      colSpan: { xs: 24, sm: 12 },
-    },
-    { name: 'commodity', label: 'Commodity (Auto)', type: 'readonly', colSpan: { xs: 24, sm: 12 } },
-    {
-      name: 'actualQty',
-      label: 'Actual Quantity (Bags / MT)',
-      type: 'input',
-      placeholder: 'Enter actual quantity',
-      rules: [{ required: true }],
-      colSpan: { xs: 24, sm: 12 },
-    },
-    {
-      name: 'stack',
-      label: 'Stack / Lot / Location',
-      type: 'input',
-      placeholder: 'Enter location',
-      colSpan: { xs: 24, sm: 12 },
-    },
-    {
-      name: 'supervisor',
-      label: 'Supervisor Name / ID',
-      type: 'input',
-      placeholder: 'Enter supervisor',
-      colSpan: { xs: 24, sm: 12 },
-    },
-    {
-      name: 'timing',
-      label: 'Timing (Start & End)',
-      type: 'date-range',
-      colSpan: { xs: 24, sm: 12 },
-    },
-    { name: 'upload', label: 'Upload Photo (Optional)', type: 'upload', colSpan: { xs: 24 } },
-  ] as FormFieldConfig[],
 
   vehicleDetails: [
     {

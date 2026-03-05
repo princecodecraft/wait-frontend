@@ -1,5 +1,5 @@
 import React from 'react';
-import { Form, Input, Select, InputNumber, Upload, Button, Row, Col } from 'antd';
+import { Form, Input, Select, InputNumber, Upload, Button, Row, Col, Radio } from 'antd';
 import { Upload as UploadIcon } from 'lucide-react';
 import { FormFieldConfig } from './inventoryLogsConfig';
 
@@ -65,6 +65,16 @@ export const ConfigForm: React.FC<ConfigFormProps> = ({
               Click to Upload
             </Button>
           </Upload>
+        );
+      case 'radio':
+        return (
+          <Radio.Group {...commonProps}>
+            {field.options?.map(opt => (
+              <Radio key={opt.value} value={opt.value}>
+                {opt.label}
+              </Radio>
+            ))}
+          </Radio.Group>
         );
       case 'readonly':
         return (

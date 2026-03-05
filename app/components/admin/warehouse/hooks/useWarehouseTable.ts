@@ -233,8 +233,6 @@ export const useWarehouseTable = () => {
           chamberId: record.id,
           limit: 1000,
         });
-        console.log('Fetched gates for chamber', record.id, response.data);
-
         const gates = response.data || [];
 
         setResult(prev => ({

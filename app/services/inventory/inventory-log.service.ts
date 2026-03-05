@@ -5,19 +5,23 @@ import { ApiResponse } from '@/types/common.types';
 
 export interface VehicleEntryPayload {
   warehouseId: number;
+  VisitId?: string | null;
   gateId?: number;
   challanNo?: string;
-  vehicleNumber: string;
+  vehicle?: string; // Optinal: used for display or legacy
+  vehicleId: number;
   driverName?: string;
+  transporterName?: string;
   driverMobile?: string;
   visitType?: string;
   commodity?: string;
-  bagWeightKg?: number;
-  expectedBags?: number;
+  bagWeightKg?: number | null;
+  expectedQuantity: number;
+  expectedBags?: string | number | null; // Optional: legacy
   entryTime?: string;
   operatorId?: string;
-  mode?: string;
-  status?: string;
+  mode?: string | null;
+  status?: string | null;
 }
 
 export interface WeightVerificationPayload {

@@ -6,11 +6,9 @@ import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 import { ConfigForm } from '@/components/admin/inventory/ConfigForm';
 import { inventoryLogsConfig } from '@/components/admin/inventory/inventoryLogsConfig';
 import { VehicleService } from '@/services/vehicles/vehicle.service';
-import { InventoryLogService } from '@/services/inventory/inventory-log.service';
+import { InventoryLogService, VehicleEntryPayload } from '@/services/inventory/inventory-log.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { useSearchParams } from 'next/navigation';
-import { axiosClient } from '@/lib/http/axiosClient';
-import { API_ENDPOINTS } from '@/lib/http/api-endpoints';
 
 import { WarehouseService } from '@/services/warehouse/warehouse.service';
 import { GateService } from '@/services/warehouse/gate.service';
@@ -30,10 +28,16 @@ const formatReadableDate = (dateString?: string) => {
   });
 };
 
+const generateVisitId = () => {
+  const date = new Date();
+  const dateStr = date.toISOString().slice(0, 10).replace(/-/g, '');
+  const randomStr = Math.floor(1000 + Math.random() * 9000);
+  return `VST-${dateStr}-${randomStr}`;
+};
+
 const VehicleEntryExitPage = () => {
   const searchParams = useSearchParams();
   const entryId = searchParams.get('id');
-  const isEdit = searchParams.get('edit') === '1';
   const initialTab = searchParams.get('tab') || '1';
 
   const [activeTab, setActiveTab] = React.useState(initialTab);
@@ -50,9 +54,10 @@ const VehicleEntryExitPage = () => {
   const [gateInForm] = Form.useForm();
   const [gateOutForm] = Form.useForm();
 
+  // Sync activeTab with query parameter if it changes
   React.useEffect(() => {
     const tab = searchParams.get('tab');
-    if (tab && (tab === '1' || tab === '2')) {
+    if (tab && (tab === '1' || tab === '3')) {
       setActiveTab(tab);
     }
   }, [searchParams]);
@@ -82,7 +87,7 @@ const VehicleEntryExitPage = () => {
   // Fetch existing data if entryId is present
   React.useEffect(() => {
     const fetchEntryData = async () => {
-      if (!entryId) return;
+      if (!entryId || entryId === 'undefined') return;
       setIsLoading(true);
       try {
         const entry = await InventoryLogService.getVehicleEntryById(entryId);
@@ -90,6 +95,8 @@ const VehicleEntryExitPage = () => {
           const formData = {
             ...entry,
             entryTime: formatReadableDate(entry.entryTime),
+            vehicleNumber: entry.vehicleId,
+            expectedBags: entry.expectedQuantity || entry.expectedBags,
           };
           gateInForm.setFieldsValue(formData);
 
@@ -172,7 +179,7 @@ const VehicleEntryExitPage = () => {
           ...field,
           options: vehicles.map(v => ({
             label: v.truckNumber,
-            value: v.truckNumber,
+            value: v.id, // Use vehicle ID as value
           })),
           props: { ...field.props, loading: isFetchingVehicles, showSearch: true },
         };
@@ -224,14 +231,21 @@ const VehicleEntryExitPage = () => {
   const handleGateInFinish = async (values: any) => {
     setIsSubmitting(true);
     try {
+      const selectedVehicle = vehicles.find(v => v.id === values.vehicleNumber);
+      const vehiclePlate = selectedVehicle?.truckNumber || '';
+      const vehicleId = Number(values.vehicleNumber);
+      const expectedQuantity = values.expectedBags ? Number(values.expectedBags) : 0;
+
       const payload = {
         ...values,
         warehouseId: Number(values.warehouseId),
         gateId: values.gateId ? Number(values.gateId) : undefined,
         bagWeightKg: values.bagWeightKg ? Number(values.bagWeightKg) : 50,
-        expectedBags: values.expectedBags ? Number(values.expectedBags) : 0,
-        mode: values.mode || 'AI',
+        expectedQuantity: expectedQuantity,
+        vehicleId: vehicleId,
+        mode: values.mode || 'MANUAL',
         status: values.status || 'IN_PROGRESS',
+        transporterName: values.transporter,
       };
 
       let entry;
@@ -239,14 +253,30 @@ const VehicleEntryExitPage = () => {
         entry = await InventoryLogService.updateVehicleEntry(entryId, payload);
         message.success(`Entry Updated!`);
       } else {
-        entry = await InventoryLogService.createVehicleEntry(payload);
+        const createPayload: VehicleEntryPayload = {
+          ...payload,
+          VisitId: generateVisitId(),
+          vehicle: vehiclePlate,
+          expectedQuantity: expectedQuantity,
+          vehicleId: vehicleId,
+          bagWeightKg: values.bagWeightKg ? Number(values.bagWeightKg) : null,
+          mode: values.mode || null,
+          status: values.status || 'IN_PROGRESS',
+          entryTime: values.entryTime ? new Date().toISOString() : new Date().toISOString(),
+          transporterName: values.transporter,
+        };
+        // @ts-ignore
+        delete createPayload.vehicleNumber;
+        // @ts-ignore
+        delete createPayload.transporter;
+
+        entry = await InventoryLogService.createVehicleEntry(createPayload);
         message.success('New Entry Saved!');
       }
 
-      const vehiclePlate = payload.vehicleNumber;
-
+      const entryIdToUse = entry?.id || entry?.data?.id || values.VisitId || entry?.VisitId;
       setVisitData({
-        id: entry?.id, // Real database ID
+        id: entryIdToUse, // Real database ID or VisitId
         vehicleNumber: vehiclePlate,
         commodity: values.commodity,
         entryTime: values.entryTime,
@@ -260,13 +290,14 @@ const VehicleEntryExitPage = () => {
       });
 
       message.success(`Entry Saved for ${vehiclePlate}!`);
-      setActiveTab('2');
+      setActiveTab('3');
     } catch (error) {
       handleApiError(error, message as any);
     } finally {
       setIsSubmitting(false);
     }
   };
+
 
   const handleGateOutFinish = async (values: any) => {
     setIsSubmitting(true);
@@ -315,7 +346,7 @@ const VehicleEntryExitPage = () => {
       ),
     },
     {
-      key: '2',
+      key: '3',
       label: (
         <span className="flex items-center gap-2">
           <LogOut className="w-4 h-4" /> Gate Out

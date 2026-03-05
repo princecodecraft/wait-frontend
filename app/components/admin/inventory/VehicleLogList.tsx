@@ -12,8 +12,9 @@ import { toasts } from '@/hooks/useToast';
 
 type VehicleLogRecord = {
   id: string | number;
+  VisitId?: string;
   challanNo: string;
-  vehicle: {
+  vehicle: string | {
     truckNumber: string;
   };
   driverName: string;
@@ -21,7 +22,9 @@ type VehicleLogRecord = {
   entryTime: string;
   visitType: string;
   commodity: string;
-  bagType: string;
+  bagWeightKg?: number;
+  expectedQuantity?: number;
+  expectedBags?: string | number;
 };
 
 const getTypePillTone = (value?: string) => {
@@ -89,7 +92,13 @@ const VehicleLogList = () => {
 
   const runRefresh = fetchData;
 
-  const displayData = result.data;
+  const displayData = useMemo(
+    () => result.data.map((item, idx) => ({
+      ...item,
+      _rowKey: String(item.id || item.VisitId || `row-${idx}`),
+    })),
+    [result.data]
+  );
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -121,12 +130,20 @@ const VehicleLogList = () => {
   const columns = useMemo(
     () => [
       {
-        title: 'Truck Number',
-        dataIndex: ['vehicle', 'truckNumber'],
-        key: 'truckNumber',
+        title: 'Visit ID',
+        dataIndex: 'VisitId',
+        key: 'VisitId',
         render: (text: string) => (
-          <span className="text-app-muted dark:text-gray-400 font-medium">{text || '-'}</span>
+          <span className="text-app-muted dark:text-gray-400 font-bold">{text || '-'}</span>
         ),
+      },
+      {
+        title: 'Truck Number',
+        key: 'truckNumber',
+        render: (_: unknown, row: VehicleLogRecord) => {
+          const truckNumber = typeof row.vehicle === 'string' ? row.vehicle : row.vehicle?.truckNumber;
+          return <span className="text-app-muted dark:text-gray-400 font-medium">{truckNumber || '-'}</span>;
+        },
       },
       {
         title: 'Challan No',
@@ -145,12 +162,20 @@ const VehicleLogList = () => {
         ),
       },
       {
-        title: 'Bag Type',
-        dataIndex: 'bagType',
-        key: 'bagType',
-        render: (text: string) => (
-          <span className="text-app-muted dark:text-gray-400">{text || '-'}</span>
+        title: 'Bag Weight (Kg)',
+        dataIndex: 'bagWeightKg',
+        key: 'bagWeightKg',
+        render: (val: number) => (
+          <span className="text-app-muted dark:text-gray-400 font-medium">{val ?? '-'}</span>
         ),
+      },
+      {
+        title: 'Expected Qty',
+        key: 'expectedQuantity',
+        render: (_: any, row: VehicleLogRecord) => {
+          const val = row.expectedQuantity ?? row.expectedBags;
+          return <span className="text-app-muted dark:text-gray-400 font-medium">{val ?? '-'}</span>;
+        },
       },
       {
         title: 'Driver',
@@ -199,9 +224,9 @@ const VehicleLogList = () => {
           <span className="text-app-muted dark:text-gray-400">
             {text
               ? new Date(text).toLocaleString(undefined, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                })
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })
               : '-'}
           </span>
         ),
@@ -214,18 +239,19 @@ const VehicleLogList = () => {
         render: (_: unknown, row: VehicleLogRecord) => (
           <div className="flex w-full items-center justify-end">
             <RowActionsMenu
-              entityLabel={row.vehicle?.truckNumber || 'vehicle log'}
+              entityLabel={typeof row.vehicle === 'string' ? row.vehicle : (row.vehicle?.truckNumber || 'vehicle log')}
               onView={() => handleViewDetails(row)}
-              onEdit={() =>
+              onEdit={() => {
+                const actionId = row.id || row.VisitId;
                 router.push(
-                  `/admin/inventory-logs/entry-exit/vehicle/form?id=${encodeURIComponent(row.id)}&edit=1`,
-                )
-              }
+                  `/admin/inventory-logs/entry-exit/vehicle/form?id=${encodeURIComponent(actionId || '')}&edit=1`,
+                );
+              }}
               onDelete={() => {
                 Modal.confirm({
                   title: 'Delete Log',
                   content: 'Are you sure you want to delete this vehicle log?',
-                  onOk: () => handleDelete(row.id),
+                  onOk: () => handleDelete(row.id || row.VisitId || ''),
                 });
               }}
             />
@@ -278,14 +304,6 @@ const VehicleLogList = () => {
             >
               Entry Vehicle
             </Button>
-            <Button
-              type="primary"
-              icon={<LogOut className="w-4 h-4" />}
-              className="flex h-11 items-center gap-2 rounded-xl border-none bg-orange-600 px-6 font-semibold shadow-theme-sm hover:!bg-orange-700"
-              onClick={() => router.push('/admin/inventory-logs/entry-exit/vehicle/form?tab=2')}
-            >
-              Exit Vehicle
-            </Button>
           </div>
         </div>
       </section>
@@ -313,7 +331,7 @@ const VehicleLogList = () => {
               dataSource={displayData}
               columns={columns}
               loading={loading}
-              rowKey="id"
+              rowKey="_rowKey"
               onRow={record => ({
                 onClick: () => handleViewDetails(record),
                 className:
@@ -367,15 +385,16 @@ const VehicleLogList = () => {
         placement="right"
         onClose={() => setDrawerVisible(false)}
         open={drawerVisible}
-        width={640}
+        size="large"
         extra={
           <Button
             type="primary"
-            onClick={() =>
+            onClick={() => {
+              const actionId = selectedRecord?.id || selectedRecord?.VisitId;
               router.push(
-                `/admin/inventory-logs/entry-exit/vehicle/form?id=${selectedRecord?.id}&edit=1`,
-              )
-            }
+                `/admin/inventory-logs/entry-exit/vehicle/form?id=${actionId}&edit=1`,
+              );
+            }}
           >
             Edit Log
           </Button>
@@ -388,11 +407,20 @@ const VehicleLogList = () => {
                 <ArrowDownLeft size={20} /> Entry Details (Gate In)
               </h3>
               <Descriptions bordered column={1} size="small">
+                <Descriptions.Item label="Visit ID">
+                  <strong>{selectedRecord.VisitId || '-'}</strong>
+                </Descriptions.Item>
                 <Descriptions.Item label="Truck Number">
-                  <strong>{selectedRecord.vehicle?.truckNumber}</strong>
+                  <strong>{typeof selectedRecord.vehicle === 'string' ? selectedRecord.vehicle : selectedRecord.vehicle?.truckNumber}</strong>
                 </Descriptions.Item>
                 <Descriptions.Item label="Challan / DO No">
                   {selectedRecord.challanNo}
+                </Descriptions.Item>
+                <Descriptions.Item label="Expected Quantity">
+                  {selectedRecord.expectedQuantity || selectedRecord.expectedBags || '-'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Bag Weight (Kg)">
+                  {selectedRecord.bagWeightKg || '-'}
                 </Descriptions.Item>
                 <Descriptions.Item label="Driver Name">
                   {selectedRecord.driverName}
@@ -436,11 +464,12 @@ const VehicleLogList = () => {
                     <Button
                       size="small"
                       type="link"
-                      onClick={() =>
+                      onClick={() => {
+                        const actionId = selectedRecord.id || selectedRecord.VisitId;
                         router.push(
-                          `/admin/inventory-logs/entry-exit/vehicle/form?id=${selectedRecord.id}&tab=2`,
-                        )
-                      }
+                          `/admin/inventory-logs/entry-exit/vehicle/form?id=${actionId}&tab=3`,
+                        );
+                      }}
                     >
                       Process Gate Out Now →
                     </Button>
