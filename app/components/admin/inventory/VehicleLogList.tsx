@@ -15,10 +15,10 @@ type VehicleLogRecord = {
   VisitId?: string;
   challanNo: string;
   vehicle:
-  | string
-  | {
-    truckNumber: string;
-  };
+    | string
+    | {
+        truckNumber: string;
+      };
   driverName: string;
   status: string;
   entryTime: string;
@@ -233,9 +233,9 @@ const VehicleLogList = () => {
           <span className="text-app-muted dark:text-gray-400">
             {text
               ? new Date(text).toLocaleString(undefined, {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              })
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })
               : '-'}
           </span>
         ),
