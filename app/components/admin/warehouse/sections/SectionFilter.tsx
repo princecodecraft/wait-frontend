@@ -21,7 +21,6 @@ export interface SectionFilterValues {
   chamberId: number | null;
   gateId: number | null;
   sectionType: string;
-  status: string;
   limit: number;
 }
 
@@ -32,7 +31,6 @@ const validationSchema = Yup.object({
   chamberId: Yup.number().nullable(),
   gateId: Yup.number().nullable(),
   sectionType: Yup.string().oneOf(['', ...SECTION_TYPES.map(t => t.value)]),
-  status: Yup.string().oneOf(['', ...SECTION_STATUSES.map(t => t.value)]),
   limit: Yup.number().min(5).max(100),
 });
 
@@ -163,7 +161,7 @@ const SectionFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
   }, [formik.values.chamberId]);
 
   const typeOptions = useMemo(() => [{ label: 'All', value: '' }, ...SECTION_TYPES], []);
-  const statusOptions = useMemo(() => [{ label: 'All', value: '' }, ...SECTION_STATUSES], []);
+  // const statusOptions = useMemo(() => [{ label: 'All', value: '' }, ...SECTION_STATUSES], []);
   const limitOptions = useMemo(
     () =>
       [10, 20, 30, 50, 100].map(n => ({
@@ -231,7 +229,6 @@ const SectionFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
               searchEnabled
             />
             <SelectInput name="sectionType" label="Type" options={typeOptions as any} />
-            <SelectInput name="status" label="Status" options={statusOptions as any} />
             <SelectInput name="limit" label="Limit" options={limitOptions as any} />
           </div>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-end sm:justify-end">
@@ -254,7 +251,6 @@ const SectionFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
                   chamberId: null,
                   gateId: null,
                   sectionType: '',
-                  status: '',
                   limit: 10,
                 });
               }}

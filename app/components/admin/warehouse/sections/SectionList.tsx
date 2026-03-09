@@ -25,7 +25,6 @@ const defaultFilters: SectionFilterValues = {
   chamberId: null,
   gateId: null,
   sectionType: '',
-  status: '',
   limit: 10,
 };
 
@@ -58,7 +57,6 @@ const SectionList = () => {
       chamberId: getNum('chamberId'),
       gateId: getNum('gateId'),
       sectionType: getStr('sectionType'),
-      status: getStr('status'),
       limit: getNum('limit') || 10,
     });
     setPage(getNum('page') || 1);
@@ -75,7 +73,6 @@ const SectionList = () => {
       if (nextFilters.chamberId) params.set('chamberId', String(nextFilters.chamberId));
       if (nextFilters.gateId) params.set('gateId', String(nextFilters.gateId));
       if (nextFilters.sectionType) params.set('sectionType', nextFilters.sectionType);
-      if (nextFilters.status) params.set('status', nextFilters.status);
 
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname);
@@ -160,14 +157,6 @@ const SectionList = () => {
   const columns: ColumnsType<Section> = useMemo(
     () => [
       {
-        title: 'Section Code',
-        dataIndex: 'sectionCode',
-        key: 'sectionCode',
-        render: (value: string) => (
-          <span className="text-app-muted dark:text-gray-400">{value || '-'}</span>
-        ),
-      },
-      {
         title: 'Section Name',
         dataIndex: 'sectionName',
         key: 'sectionName',
@@ -201,26 +190,6 @@ const SectionList = () => {
         title: 'Gate',
         key: 'gate',
         render: (_, record) => record.gate?.gateName || '-',
-      },
-      {
-        title: 'Status',
-        dataIndex: 'isActive',
-        key: 'isActive',
-        render: (isActive: boolean) => {
-          let className = 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]';
-
-          if (isActive) {
-            className = 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]';
-          }
-
-          return (
-            <span
-              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${className} dark:border-transparent`}
-            >
-              {isActive ? 'ACTIVE' : 'INACTIVE'}
-            </span>
-          );
-        },
       },
       {
         title: 'Actions',

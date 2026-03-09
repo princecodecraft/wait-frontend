@@ -21,9 +21,12 @@ import ShedFilter, { ShedFilterValues } from './ShedFilter';
 const defaultFilters: ShedFilterValues = {
   search: '',
   warehouseId: null,
-  shedType: '',
-  status: '',
   limit: 10,
+};
+
+const formatMetric = (value?: string | number | null) => {
+  if (value === null || value === undefined || value === '') return '-';
+  return value;
 };
 
 const ShedList = () => {
@@ -51,8 +54,6 @@ const ShedList = () => {
     setFilters({
       search: getStr('search'),
       warehouseId: getNum('warehouseId'),
-      shedType: getStr('shedType'),
-      status: getStr('status'),
       limit: getNum('limit') || 10,
     });
     setPage(getNum('page') || 1);
@@ -65,8 +66,6 @@ const ShedList = () => {
       if (nextFilters.limit !== 10) params.set('limit', String(nextFilters.limit));
       if (nextFilters.search) params.set('search', nextFilters.search);
       if (nextFilters.warehouseId) params.set('warehouseId', String(nextFilters.warehouseId));
-      if (nextFilters.shedType) params.set('shedType', nextFilters.shedType);
-      if (nextFilters.status) params.set('status', nextFilters.status);
 
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname);
@@ -82,8 +81,6 @@ const ShedList = () => {
         limit: filters.limit,
         search: filters.search || undefined,
         warehouseId: filters.warehouseId || undefined,
-        shedType: filters.shedType || undefined,
-        status: filters.status || undefined,
       };
       const res = await ShedService.fetchList(query);
       setData(res.data);
@@ -149,14 +146,6 @@ const ShedList = () => {
   const columns: ColumnsType<Shed> = useMemo(
     () => [
       {
-        title: 'Shed Code',
-        dataIndex: 'shedCode',
-        key: 'shedCode',
-        render: (value: string) => (
-          <span className="text-app-muted dark:text-gray-400">{value || '-'}</span>
-        ),
-      },
-      {
         title: 'Shed Name',
         dataIndex: 'shedName',
         key: 'shedName',
@@ -165,11 +154,6 @@ const ShedList = () => {
             {text || '-'}
           </span>
         ),
-      },
-      {
-        title: 'Type',
-        dataIndex: 'shedType',
-        key: 'shedType',
       },
       {
         title: 'Warehouse',
@@ -182,30 +166,44 @@ const ShedList = () => {
         render: (_, record) => `${record.length}x${record.width}x${record.height} m`,
       },
       {
-        title: 'Status',
-        dataIndex: 'status',
-        key: 'status',
-        render: status => {
-          let badgeStatus: 'success' | 'error' | 'warning' = 'warning';
-          let className =
-            'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300';
-
-          if (status === 'ACTIVE') {
-            badgeStatus = 'success';
-            className = 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]';
-          } else if (status === 'CLOSED') {
-            badgeStatus = 'error';
-            className = 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]';
-          }
-
-          return (
-            <span
-              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${className} dark:border-transparent`}
-            >
-              {status}
+        title: 'Floor Area',
+        dataIndex: 'floorArea',
+        key: 'floorArea',
+        render: (val: number) => (val ? `${val} Sq m` : '-'),
+      },
+      {
+        title: 'Volume',
+        dataIndex: 'grossStorageVolume',
+        key: 'grossStorageVolume',
+        render: (val: number) => (val ? `${val} m³` : '-'),
+      },
+      {
+        title: 'Weight (MT)',
+        key: 'weight',
+        render: (_, record) => (
+          <div className="flex flex-col text-theme-xs">
+            <span className="text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap">
+              Curr: {formatMetric(record.currentWeight)} MT
             </span>
-          );
-        },
+            <span className="text-app-muted dark:text-gray-400 whitespace-nowrap">
+              Max: {formatMetric(record.storageCapacity)} MT
+            </span>
+          </div>
+        ),
+      },
+      {
+        title: 'Bags',
+        key: 'bags',
+        render: (_, record) => (
+          <div className="flex flex-col text-theme-xs">
+            <span className="text-blue-600 dark:text-blue-400 font-medium whitespace-nowrap">
+              Curr: {formatMetric(record.currentNoOfBags)}
+            </span>
+            <span className="text-app-muted dark:text-gray-400 whitespace-nowrap">
+              Max: {formatMetric(record.maxNoOfBags)}
+            </span>
+          </div>
+        ),
       },
       {
         title: 'Actions',

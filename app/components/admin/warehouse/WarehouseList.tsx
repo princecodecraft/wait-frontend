@@ -1,8 +1,8 @@
 'use client';
-import { useMemo } from 'react';
-import { Button, Pagination, Table } from 'antd';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import { Table, Button, Badge, Modal, Pagination, Spin } from 'antd';
 import { PlusOutlined, ReloadOutlined, MinusOutlined, LoadingOutlined } from '@ant-design/icons';
-import { useRouter } from 'next/navigation';
 
 import {
   WarehouseRecord,
@@ -140,13 +140,12 @@ const WarehouseList = () => {
           const activeState = resolveWarehouseActive(record);
           return (
             <span
-              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
-                activeState === 'active'
-                  ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
-                  : activeState === 'inactive'
-                    ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
-                    : 'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300'
-              } dark:border-transparent`}
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${activeState === 'active'
+                ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
+                : activeState === 'inactive'
+                  ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
+                  : 'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300'
+                } dark:border-transparent`}
             >
               {activeState === 'active'
                 ? 'Active'
@@ -248,11 +247,10 @@ const WarehouseList = () => {
                   const isLoading = loadingSheds[record.id];
                   return (
                     <div
-                      className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors ${
-                        expanded
-                          ? 'border-app-primary bg-app-primary text-white'
-                          : 'border-gray-300 bg-white text-gray-500 hover:border-app-primary hover:text-app-primary dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                      }`}
+                      className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors ${expanded
+                        ? 'border-app-primary bg-app-primary text-white'
+                        : 'border-gray-300 bg-white text-gray-500 hover:border-app-primary hover:text-app-primary dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                        }`}
                       onClick={e => !isLoading && onExpand(record, e)}
                     >
                       {isLoading ? (
@@ -267,6 +265,15 @@ const WarehouseList = () => {
                 },
                 onExpand: handleExpand,
                 expandedRowRender: warehouse => {
+                  if (loadingSheds[warehouse.id]) {
+                    return (
+                      <div className="flex items-center justify-center p-8 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                        <Spin>
+                          <div className="px-10" />
+                        </Spin>
+                      </div>
+                    );
+                  }
                   if (!warehouse.sheds || warehouse.sheds.length === 0) {
                     return (
                       <p className="m-0 text-app-muted dark:text-gray-400">No sheds available.</p>
@@ -321,11 +328,10 @@ const WarehouseList = () => {
                             const isLoading = loadingChambers[record.id];
                             return (
                               <div
-                                className={`flex h-5 w-5 cursor-pointer items-center justify-center rounded border transition-colors ${
-                                  expanded
-                                    ? 'border-orange-500 bg-orange-500 text-white'
-                                    : 'border-gray-300 bg-white text-gray-500 hover:border-orange-500 hover:text-orange-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                                }`}
+                                className={`flex h-5 w-5 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
+                                  ? 'border-orange-500 bg-orange-500 text-white'
+                                  : 'border-gray-300 bg-white text-gray-500 hover:border-orange-500 hover:text-orange-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                                  }`}
                                 onClick={e => !isLoading && onExpand(record, e)}
                               >
                                 {isLoading ? (
@@ -341,6 +347,15 @@ const WarehouseList = () => {
                           onExpand: (expanded, record) =>
                             handleShedExpand(expanded, record, warehouse.id),
                           expandedRowRender: (shed: any) => {
+                            if (loadingChambers[shed.id]) {
+                              return (
+                                <div className="flex items-center justify-center p-6 bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-700 ml-6">
+                                  <Spin size="small">
+                                    <div className="px-10" />
+                                  </Spin>
+                                </div>
+                              );
+                            }
                             if (!shed.chambers || shed.chambers.length === 0) {
                               return (
                                 <p className="m-0 text-app-muted dark:text-gray-400 pl-8">
@@ -381,12 +396,6 @@ const WarehouseList = () => {
                                       dataIndex: 'chamberName',
                                       key: 'chamberName',
                                     },
-                                    {
-                                      title: 'Created At',
-                                      dataIndex: 'createdAt',
-                                      render: (val: string) =>
-                                        val ? new Date(val).toLocaleDateString() : '-',
-                                    },
                                   ]}
                                   dataSource={shed.chambers}
                                   pagination={false}
@@ -397,11 +406,10 @@ const WarehouseList = () => {
                                       const isLoading = loadingGates[record.id];
                                       return (
                                         <div
-                                          className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${
-                                            expanded
-                                              ? 'border-blue-500 bg-blue-500 text-white'
-                                              : 'border-gray-300 bg-white text-gray-500 hover:border-blue-500 hover:text-blue-500'
-                                          }`}
+                                          className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
+                                            ? 'border-blue-500 bg-blue-500 text-white'
+                                            : 'border-gray-300 bg-white text-gray-500 hover:border-blue-500 hover:text-blue-500'
+                                            }`}
                                           onClick={e => !isLoading && onExpand(record, e)}
                                         >
                                           {isLoading ? (
@@ -417,6 +425,15 @@ const WarehouseList = () => {
                                     onExpand: (expanded, record) =>
                                       handleChamberExpand(expanded, record, warehouse.id, shed.id),
                                     expandedRowRender: (chamber: any) => {
+                                      if (loadingGates[chamber.id]) {
+                                        return (
+                                          <div className="flex items-center justify-center p-4 bg-blue-50 dark:bg-gray-800 rounded border border-blue-100 ml-4">
+                                            <Spin size="small">
+                                              <div className="px-10" />
+                                            </Spin>
+                                          </div>
+                                        );
+                                      }
                                       if (!chamber.gates || chamber.gates.length === 0) {
                                         return (
                                           <p className="m-0 text-app-muted pl-6">
@@ -476,11 +493,10 @@ const WarehouseList = () => {
                                                 const isLoading = loadingSections[record.id];
                                                 return (
                                                   <div
-                                                    className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${
-                                                      expanded
-                                                        ? 'border-green-500 bg-green-500 text-white'
-                                                        : 'border-gray-300 bg-white text-gray-500 hover:border-green-500 hover:text-green-500'
-                                                    }`}
+                                                    className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
+                                                      ? 'border-green-500 bg-green-500 text-white'
+                                                      : 'border-gray-300 bg-white text-gray-500 hover:border-green-500 hover:text-green-500'
+                                                      }`}
                                                     onClick={e => !isLoading && onExpand(record, e)}
                                                   >
                                                     {isLoading ? (
@@ -502,6 +518,15 @@ const WarehouseList = () => {
                                                   chamber.id,
                                                 ),
                                               expandedRowRender: (gate: any) => {
+                                                if (loadingSections[gate.id]) {
+                                                  return (
+                                                    <div className="flex items-center justify-center p-4 bg-green-50 dark:bg-gray-850 rounded border border-green-100 ml-4">
+                                                      <Spin size="small">
+                                                        <div className="px-10" />
+                                                      </Spin>
+                                                    </div>
+                                                  );
+                                                }
                                                 if (!gate.sections || gate.sections.length === 0) {
                                                   return (
                                                     <p className="m-0 text-app-muted pl-6">

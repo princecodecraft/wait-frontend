@@ -14,16 +14,12 @@ import { toasts } from '@/hooks/useToast';
 export interface ShedFilterValues {
   search: string;
   warehouseId: number | null;
-  shedType: string;
-  status: string;
   limit: number;
 }
 
 const validationSchema = Yup.object({
   search: Yup.string().max(100),
   warehouseId: Yup.number().nullable(),
-  shedType: Yup.string().oneOf(['', ...SHED_TYPES.map(t => t.value)]),
-  status: Yup.string().oneOf(['', ...SHED_STATUSES.map(t => t.value)]),
   limit: Yup.number().min(5).max(100),
 });
 
@@ -66,8 +62,8 @@ const ShedFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }: P
     fetchWarehouses();
   }, []);
 
-  const typeOptions = useMemo(() => [{ label: 'All', value: '' }, ...SHED_TYPES], []);
-  const statusOptions = useMemo(() => [{ label: 'All', value: '' }, ...SHED_STATUSES], []);
+  // const typeOptions = useMemo(() => [{ label: 'All', value: '' }, ...SHED_TYPES], []);
+  // const statusOptions = useMemo(() => [{ label: 'All', value: '' }, ...SHED_STATUSES], []);
   const limitOptions = useMemo(
     () =>
       [10, 20, 30, 50, 100].map(n => ({
@@ -95,8 +91,6 @@ const ShedFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }: P
               loading={warehousesLoading}
               searchEnabled
             />
-            <SelectInput name="shedType" label="Type" options={typeOptions as any} />
-            <SelectInput name="status" label="Status" options={statusOptions as any} />
             <SelectInput name="limit" label="Limit" options={limitOptions as any} />
           </div>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-end sm:justify-end">
@@ -115,8 +109,6 @@ const ShedFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }: P
                 onApply({
                   search: '',
                   warehouseId: null,
-                  shedType: '',
-                  status: '',
                   limit: 10,
                 });
               }}
