@@ -139,7 +139,9 @@ const VehicleEntryForm = () => {
               chamberId: entry.chamberId || null,
               sectionId: entry.sectionId || null,
               entryGateId: entry.entryGateId || null,
-              entryTime: entry.entryTime ? new Date(entry.entryTime).toISOString().slice(0, 16) : '',
+              entryTime: entry.entryTime
+                ? new Date(entry.entryTime).toISOString().slice(0, 16)
+                : '',
             });
 
             // Parallel fetch dependencies
