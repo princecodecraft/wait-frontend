@@ -14,7 +14,7 @@ export class LoadingUnloadingService {
   static async fetchList(query: UnloadingQuery = {}): Promise<PaginatedData<LoadingUnloading>> {
     const response: AxiosResponse<ApiResponse<PaginatedData<LoadingUnloading>>> =
       await axiosClient.get(this.ENDPOINT, { params: query });
-    
+
     // Backend returns an array for now, we'll wrap it if it's not paginated
     const data = response.data?.data;
     if (Array.isArray(data)) {

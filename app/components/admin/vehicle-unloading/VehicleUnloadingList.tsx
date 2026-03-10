@@ -47,7 +47,7 @@ const VehicleUnloadingList = () => {
       if (nextFilters.operationType) params.set('operationType', nextFilters.operationType);
       if (nextFilters.sortBy && nextFilters.sortBy !== 'id') params.set('sortBy', nextFilters.sortBy);
       if (nextFilters.sortOrder && nextFilters.sortOrder !== 'DESC') params.set('sortOrder', nextFilters.sortOrder);
-      
+
       const queryString = params.toString();
       router.replace(queryString ? `${pathname}?${queryString}` : pathname);
     },
@@ -196,7 +196,7 @@ const VehicleUnloadingList = () => {
       width: 130,
       render: (text: string, record: LoadingUnloading) => (
         <Tooltip title={text || record.commodity || '-'}>
-          <Tag 
+          <Tag
             className="border-app-default bg-app-elevated text-app-muted font-semibold px-2.5 py-0.5 rounded-full truncate max-w-full m-0 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300"
           >
             {text || record.commodity || '-'}
