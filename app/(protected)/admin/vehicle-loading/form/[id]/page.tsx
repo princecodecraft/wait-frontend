@@ -1,5 +1,5 @@
 import PageBreadCrumb from '@/components/common/PageBreadCrumb';
-import VehicleUnloadingForm from '@/components/admin/vehicle-unloading/VehicleUnloadingForm';
+import VehicleLoadingForm from '@/components/admin/vehicle-loading/VehicleLoadingForm';
 
 const EditLoadingPage = () => {
   return (
@@ -11,7 +11,7 @@ const EditLoadingPage = () => {
           { label: 'Loading', href: '/admin/vehicle-loading' },
         ]}
       />
-      <VehicleUnloadingForm />
+      <VehicleLoadingForm />
     </div>
   );
 };

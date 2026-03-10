@@ -19,6 +19,7 @@ export interface LoadingUnloading {
   boraCount: number;
   weightPerBora: number;
   totalWeight: number;
+  operatorName?: string;
   unloadedBy?: string;
   operationTime?: string;
   commodity?: string;
@@ -41,6 +42,7 @@ export interface CreateLoadingUnloadingPayload {
   boraCount?: number;
   weightPerBora?: number;
   totalWeight?: number;
+  operatorName?: string;
   unloadedBy?: string;
   operationTime?: string;
   commodity?: string;

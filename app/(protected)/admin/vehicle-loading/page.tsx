@@ -1,5 +1,5 @@
 import PageBreadCrumb from '@/components/common/PageBreadCrumb';
-import VehicleUnloadingList from '@/components/admin/vehicle-unloading/VehicleUnloadingList';
+import VehicleLoadingList from '@/components/admin/vehicle-loading/VehicleLoadingList';
 
 const LoadingPage = () => {
   return (
@@ -8,7 +8,7 @@ const LoadingPage = () => {
         pageTitle="Vehicle Loading"
         breadcrumbs={[{ label: 'Vehicle Management', href: '/admin/vehicle-entry' }]}
       />
-      <VehicleUnloadingList />
+      <VehicleLoadingList />
     </div>
   );
 };
