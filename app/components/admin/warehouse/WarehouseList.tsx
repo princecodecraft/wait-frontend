@@ -47,7 +47,7 @@ const formatMetric = (value?: string | number | null) => {
   return value;
 };
 
-const MetricDisplay = ({ current, max, unit }: { current: any, max: any, unit?: string }) => (
+const MetricDisplay = ({ current, max, unit }: { current: any; max: any; unit?: string }) => (
   <div className="flex flex-col text-theme-xs">
     <span className="text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap">
       Curr: {formatMetric(current)} {unit}
@@ -58,14 +58,13 @@ const MetricDisplay = ({ current, max, unit }: { current: any, max: any, unit?: 
   </div>
 );
 
-const BagsDisplay = ({ current, max }: { current: any, max: any }) => (
+const BagsDisplay = ({ current, max }: { current: any; max: any }) => (
   <MetricDisplay current={current} max={max} unit="" />
 );
 
-const WeightDisplay = ({ current, max }: { current: any, max: any }) => (
+const WeightDisplay = ({ current, max }: { current: any; max: any }) => (
   <MetricDisplay current={current} max={max} unit="MT" />
 );
-
 
 const WarehouseList = () => {
   const router = useRouter();
@@ -146,12 +145,13 @@ const WarehouseList = () => {
           const activeState = resolveWarehouseActive(record);
           return (
             <span
-              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${activeState === 'active'
+              className={`inline-flex rounded-full border px-2.5 py-1 text-theme-xs font-semibold ${
+                activeState === 'active'
                   ? 'border-success-200 bg-success-100 text-[var(--color-app-status-success)]'
                   : activeState === 'inactive'
                     ? 'border-error-200 bg-error-50 text-[var(--color-app-status-danger)]'
                     : 'border-app-default bg-app-elevated text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300'
-                } dark:border-transparent`}
+              } dark:border-transparent`}
             >
               {activeState === 'active'
                 ? 'Active'
@@ -253,10 +253,11 @@ const WarehouseList = () => {
                   const isLoading = loadingSheds[record.id];
                   return (
                     <div
-                      className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors ${expanded
+                      className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors ${
+                        expanded
                           ? 'border-app-primary bg-app-primary text-white'
                           : 'border-gray-300 bg-white text-gray-500 hover:border-app-primary hover:text-app-primary dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                        }`}
+                      }`}
                       onClick={e => !isLoading && onExpand(record, e)}
                     >
                       {isLoading ? (
@@ -301,7 +302,11 @@ const WarehouseList = () => {
                               </span>
                             ),
                           },
-                          { title: 'Dimensions', key: 'dims', render: (_, shed) => `${shed.length}x${shed.width}x${shed.height} m` },
+                          {
+                            title: 'Dimensions',
+                            key: 'dims',
+                            render: (_, shed) => `${shed.length}x${shed.width}x${shed.height} m`,
+                          },
                           {
                             title: 'Floor Area',
                             dataIndex: 'floorArea',
@@ -317,12 +322,19 @@ const WarehouseList = () => {
                           {
                             title: 'Weight (MT)',
                             key: 'weight',
-                            render: (_, shed) => <WeightDisplay current={shed.currentWeight} max={shed.storageCapacity} />,
+                            render: (_, shed) => (
+                              <WeightDisplay
+                                current={shed.currentWeight}
+                                max={shed.storageCapacity}
+                              />
+                            ),
                           },
                           {
                             title: 'Bags',
                             key: 'bags',
-                            render: (_, shed) => <BagsDisplay current={shed.currentNoOfBags} max={shed.maxNoOfBags} />,
+                            render: (_, shed) => (
+                              <BagsDisplay current={shed.currentNoOfBags} max={shed.maxNoOfBags} />
+                            ),
                           },
                         ]}
                         dataSource={warehouse.sheds}
@@ -335,10 +347,11 @@ const WarehouseList = () => {
                             const isLoading = loadingChambers[record.id];
                             return (
                               <div
-                                className={`flex h-5 w-5 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
+                                className={`flex h-5 w-5 cursor-pointer items-center justify-center rounded border transition-colors ${
+                                  expanded
                                     ? 'border-orange-500 bg-orange-500 text-white'
                                     : 'border-gray-300 bg-white text-gray-500 hover:border-orange-500 hover:text-orange-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                                  }`}
+                                }`}
                                 onClick={e => !isLoading && onExpand(record, e)}
                               >
                                 {isLoading ? (
@@ -381,17 +394,31 @@ const WarehouseList = () => {
                                       title: 'Chamber Name',
                                       dataIndex: 'chamberName',
                                       key: 'chamberName',
-                                      render: (text) => <span className="font-medium text-[var(--color-app-text-primary)] dark:text-gray-100">{text}</span>
+                                      render: text => (
+                                        <span className="font-medium text-[var(--color-app-text-primary)] dark:text-gray-100">
+                                          {text}
+                                        </span>
+                                      ),
                                     },
                                     {
                                       title: 'Weight (MT)',
                                       key: 'weight',
-                                      render: (_, chamber) => <WeightDisplay current={chamber.currentWeight} max={chamber.maxWeight} />,
+                                      render: (_, chamber) => (
+                                        <WeightDisplay
+                                          current={chamber.currentWeight}
+                                          max={chamber.maxWeight}
+                                        />
+                                      ),
                                     },
                                     {
                                       title: 'Bags',
                                       key: 'bags',
-                                      render: (_, chamber) => <BagsDisplay current={chamber.currentNoOfBags} max={chamber.maxNoOfBags} />,
+                                      render: (_, chamber) => (
+                                        <BagsDisplay
+                                          current={chamber.currentNoOfBags}
+                                          max={chamber.maxNoOfBags}
+                                        />
+                                      ),
                                     },
                                   ]}
                                   dataSource={shed.chambers}
@@ -403,10 +430,11 @@ const WarehouseList = () => {
                                       const isLoading = loadingSections[record.id];
                                       return (
                                         <div
-                                          className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
+                                          className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${
+                                            expanded
                                               ? 'border-blue-500 bg-blue-500 text-white'
                                               : 'border-gray-300 bg-white text-gray-500 hover:border-blue-500 hover:text-blue-500'
-                                            }`}
+                                          }`}
                                           onClick={e => !isLoading && onExpand(record, e)}
                                         >
                                           {isLoading ? (
@@ -449,17 +477,31 @@ const WarehouseList = () => {
                                                 title: 'Section Name',
                                                 dataIndex: 'sectionName',
                                                 key: 'sectionName',
-                                                render: (text) => <span className="font-medium text-blue-900 dark:text-blue-100">{text}</span>
+                                                render: text => (
+                                                  <span className="font-medium text-blue-900 dark:text-blue-100">
+                                                    {text}
+                                                  </span>
+                                                ),
                                               },
                                               {
                                                 title: 'Weight (MT)',
                                                 key: 'weight',
-                                                render: (_, section) => <WeightDisplay current={section.currentWeight} max={section.maxWeight} />,
+                                                render: (_, section) => (
+                                                  <WeightDisplay
+                                                    current={section.currentWeight}
+                                                    max={section.maxWeight}
+                                                  />
+                                                ),
                                               },
                                               {
                                                 title: 'Bags',
                                                 key: 'bags',
-                                                render: (_, section) => <BagsDisplay current={section.currentNoOfBags} max={section.maxNoOfBags} />,
+                                                render: (_, section) => (
+                                                  <BagsDisplay
+                                                    current={section.currentNoOfBags}
+                                                    max={section.maxNoOfBags}
+                                                  />
+                                                ),
                                               },
                                             ]}
                                             dataSource={chamber.sections}
@@ -471,10 +513,11 @@ const WarehouseList = () => {
                                                 const isLoading = loadingGates[record.id];
                                                 return (
                                                   <div
-                                                    className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${expanded
+                                                    className={`flex h-4 w-4 cursor-pointer items-center justify-center rounded border transition-colors ${
+                                                      expanded
                                                         ? 'border-green-500 bg-green-500 text-white'
                                                         : 'border-gray-300 bg-white text-gray-500 hover:border-green-500 hover:text-green-500'
-                                                      }`}
+                                                    }`}
                                                     onClick={e => !isLoading && onExpand(record, e)}
                                                   >
                                                     {isLoading ? (
@@ -523,7 +566,11 @@ const WarehouseList = () => {
                                                           title: 'Gate Name',
                                                           dataIndex: 'gateName',
                                                           key: 'gateName',
-                                                          render: (text) => <span className="font-medium text-green-900 dark:text-green-100">{text}</span>
+                                                          render: text => (
+                                                            <span className="font-medium text-green-900 dark:text-green-100">
+                                                              {text}
+                                                            </span>
+                                                          ),
                                                         },
                                                         {
                                                           title: 'Gate Code',

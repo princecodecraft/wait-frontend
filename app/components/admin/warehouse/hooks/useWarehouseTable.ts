@@ -297,7 +297,9 @@ export const useWarehouseTable = () => {
                         if (c.id === chamberId) {
                           return {
                             ...c,
-                            sections: c.sections?.map(sec => (sec.id === record.id ? { ...sec, gates } : sec)),
+                            sections: c.sections?.map(sec =>
+                              sec.id === record.id ? { ...sec, gates } : sec,
+                            ),
                           };
                         }
                         return c;

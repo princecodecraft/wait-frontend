@@ -29,9 +29,7 @@ export const normalizeGateToFormValues = (gate?: Gate | null): GateFormValues =>
   sectionId: gate?.sectionId ?? null,
 });
 
-export const buildGatePayload = (
-  values: GateFormValues,
-): CreateGatePayload | UpdateGatePayload => {
+export const buildGatePayload = (values: GateFormValues): CreateGatePayload | UpdateGatePayload => {
   return {
     gateName: values.gateName,
     warehouseId: Number(values.warehouseId),
