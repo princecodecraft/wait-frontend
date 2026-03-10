@@ -30,7 +30,7 @@ const VehicleExitForm = () => {
     exitVerifiedBy: '',
     exitTime: dayjs().toISOString(),
     exitRemarks: '',
-    status: 'Completed'
+    status: 'Completed',
   };
 
   const validationSchema = Yup.object().shape({
@@ -69,7 +69,9 @@ const VehicleExitForm = () => {
       setLoading(true);
       try {
         const [entriesRes, gatesRes] = await Promise.all([
-          axiosClient.get(API_ENDPOINTS.VEHICLE_ENTRIES, { params: { status: 'InProgress', limit: 1000 } }),
+          axiosClient.get(API_ENDPOINTS.VEHICLE_ENTRIES, {
+            params: { status: 'InProgress', limit: 1000 },
+          }),
           axiosClient.get(API_ENDPOINTS.GATES, { params: { limit: 1000 } }),
         ]);
         setEntries(entriesRes.data?.data?.data || []);
@@ -85,7 +87,7 @@ const VehicleExitForm = () => {
               exitVerifiedBy: record.verifiedBy || '',
               exitTime: record.exitTime || dayjs().toISOString(),
               exitRemarks: record.remarks || '',
-              status: 'Completed'
+              status: 'Completed',
             });
           }
         }
@@ -98,15 +100,22 @@ const VehicleExitForm = () => {
     fetchData();
   }, [isEdit, exitId]);
 
-  const entryOptions = useMemo(() => 
-    entries.map(e => ({ label: `${e.visitId || e.id} - ${e.vehicle?.truckNumber}`, value: e.id })),
-    [entries]
+  const entryOptions = useMemo(
+    () =>
+      entries.map(e => ({
+        label: `${e.visitId || e.id} - ${e.vehicle?.truckNumber}`,
+        value: e.id,
+      })),
+    [entries],
   );
 
-  const selectedEntry = useMemo(() => entries.find(e => e.id === formik.values.vehicleEntryId), [formik.values.vehicleEntryId, entries]);
+  const selectedEntry = useMemo(
+    () => entries.find(e => e.id === formik.values.vehicleEntryId),
+    [formik.values.vehicleEntryId, entries],
+  );
 
   return (
-    <Card 
+    <Card
       className="rounded-2xl shadow-theme-md"
       title={
         <div className="flex items-center gap-3">
@@ -150,7 +159,7 @@ const VehicleExitForm = () => {
               placeholder="Verifier Name"
               prefix={<UserCheck size={18} className="text-app-muted" />}
             />
-             <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2">
               <label className="text-sm font-medium text-app-muted">Exit Time</label>
               <DatePicker
                 showTime
@@ -169,11 +178,13 @@ const VehicleExitForm = () => {
           </div>
 
           <div className="flex justify-end gap-4 pt-6 border-t">
-            <Button size="large" onClick={() => router.back()} className="rounded-xl px-10">Cancel</Button>
-            <Button 
-              type="primary" 
-              size="large" 
-              htmlType="submit" 
+            <Button size="large" onClick={() => router.back()} className="rounded-xl px-10">
+              Cancel
+            </Button>
+            <Button
+              type="primary"
+              size="large"
+              htmlType="submit"
               loading={submitting}
               className="rounded-xl px-12 bg-app-primary border-none font-bold"
               icon={<Save size={20} />}
@@ -183,7 +194,11 @@ const VehicleExitForm = () => {
           </div>
         </Form>
       </FormikProvider>
-      {loading && <div className="fixed inset-0 bg-white/50 backdrop-blur-sm flex items-center justify-center z-50"><Spin size="large" /></div>}
+      {loading && (
+        <div className="fixed inset-0 bg-white/50 backdrop-blur-sm flex items-center justify-center z-50">
+          <Spin size="large" />
+        </div>
+      )}
     </Card>
   );
 };

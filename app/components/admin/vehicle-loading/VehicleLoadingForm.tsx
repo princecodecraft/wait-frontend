@@ -326,11 +326,7 @@ const VehicleLoadingForm = () => {
                   }
                 />
               </div>
-              <TextInput
-                name="remarks"
-                label="Remarks"
-                placeholder="Enter any notes"
-              />
+              <TextInput name="remarks" label="Remarks" placeholder="Enter any notes" />
             </div>
 
             <div className="mt-4 flex justify-end gap-4 border-t border-app-default pt-6">

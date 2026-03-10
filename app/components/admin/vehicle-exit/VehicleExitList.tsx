@@ -102,7 +102,7 @@ const VehicleExitList = () => {
             <DoorOpen size={14} className="text-app-muted" />
             <span>{record.exitGate?.gateName || '-'}</span>
           </div>
-        )
+        ),
       },
       {
         title: <span className="font-bold">Verified By</span>,
@@ -187,7 +187,7 @@ const VehicleExitList = () => {
         />
         {total > 0 && (
           <div className="mt-4 flex items-center justify-between">
-             <p className="text-sm text-app-muted">
+            <p className="text-sm text-app-muted">
               Showing {((filters.page || 1) - 1) * (filters.limit || 10) + 1}-
               {Math.min((filters.page || 1) * (filters.limit || 10), total)} of {total}
             </p>
