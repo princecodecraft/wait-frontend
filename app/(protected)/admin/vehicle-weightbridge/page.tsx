@@ -1,9 +1,21 @@
-const VehicleWeightbridgeList = () => {
+import PageBreadCrumb from '@/components/common/PageBreadCrumb';
+import WeighbridgeList from '@/components/admin/weighbridge/WeighbridgeList';
+
+const VehicleWeightbridgeListPage = () => {
   return (
-    <div>
-      <h1>Vehicle Weightbridge List</h1>
-    </div>
+    <>
+      <PageBreadCrumb
+        pageTitle="Weighbridge Management"
+        pageDescription="Monitor and manage weighbridge records (Gross/Tare/Net weights)."
+        breadcrumbs={[
+          { label: 'Admin', href: '/admin' },
+          { label: 'Vehicle Management', href: '#' },
+          { label: 'Weighbridge', href: '/admin/vehicle-weightbridge' },
+        ]}
+      />
+      <WeighbridgeList />
+    </>
   );
 };
 
-export default VehicleWeightbridgeList;
+export default VehicleWeightbridgeListPage;

@@ -6,6 +6,7 @@ import { Vehicle } from './vehicle.types';
 
 export interface VehicleEntry {
   id: number;
+  visitId?: string;
   challanNo: string;
   vehicleId: number;
   vehicle?: Vehicle;
