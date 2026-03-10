@@ -94,15 +94,15 @@ export const mainNavItems: SidebarNavItem[] = [
         icon: <Warehouse />,
       },
       {
-        id: 'wh-gates',
-        name: 'WH Gates',
-        path: '/admin/warehouse/gates',
-        icon: <Warehouse />,
-      },
-      {
         id: 'wh-sections',
         name: 'WH Sections',
         path: '/admin/warehouse/sections',
+        icon: <Warehouse />,
+      },
+      {
+        id: 'wh-gates',
+        name: 'WH Gates',
+        path: '/admin/warehouse/gates',
         icon: <Warehouse />,
       },
     ],
