@@ -5,7 +5,7 @@ import { buildVehicleEntrySchema } from '@/validations/vehicle-entry.validator';
 import TextInput from '@/components/common/form/TextInput';
 import SelectInput from '@/components/common/form/SelectInput';
 import { useMemo, useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { toasts } from '@/hooks/useToast';
 import { VehicleEntryService } from '@/services/vehicles/vehicle-entry.service';
 import { WarehouseService, Warehouse } from '@/services/warehouse/warehouse.service';
@@ -25,6 +25,7 @@ import {
   Warehouse as WarehouseIcon,
   Clock,
   FileText as FileTextIcon,
+  Edit,
 } from 'lucide-react';
 import { Shed } from '@/types/shed.types';
 import { Chamber } from '@/types/chamber.types';
@@ -33,6 +34,10 @@ import { Vehicle } from '@/types/vehicle.types';
 
 const VehicleEntryForm = () => {
   const router = useRouter();
+  const params = useParams();
+  const entryId = params?.entryId ? Number(params.entryId) : null;
+  const isEdit = !!entryId;
+
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -45,16 +50,16 @@ const VehicleEntryForm = () => {
 
   const initialValues = {
     challanNo: '',
-    vehicleId: null,
+    vehicleId: null as number | null,
     driverName: '',
     driverMobile: '',
     transporterName: '',
     materialName: '',
-    warehouseId: null,
-    shedId: null,
-    chamberId: null,
-    sectionId: null,
-    entryGateId: null,
+    warehouseId: null as number | null,
+    shedId: null as number | null,
+    chamberId: null as number | null,
+    sectionId: null as number | null,
+    entryGateId: null as number | null,
     entryTime: new Date().toISOString().slice(0, 16), // YYYY-MM-DDTHH:mm
   };
 
@@ -66,8 +71,13 @@ const VehicleEntryForm = () => {
     onSubmit: async values => {
       setSubmitting(true);
       try {
-        await VehicleEntryService.create(values as any);
-        toasts.success('Vehicle entry recorded successfully');
+        if (isEdit && entryId) {
+          await VehicleEntryService.update(entryId, values as any);
+          toasts.success('Vehicle entry updated successfully');
+        } else {
+          await VehicleEntryService.create(values as any);
+          toasts.success('Vehicle entry recorded successfully');
+        }
         router.push('/admin/vehicle-entry');
       } catch (e) {
         handleApiError(e, toasts);
@@ -76,26 +86,6 @@ const VehicleEntryForm = () => {
       }
     },
   });
-
-  // Initial data fetch
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const [vRes, wRes] = await Promise.all([
-          VehicleService.fetchList({ limit: 1000 }),
-          WarehouseService.fetchList({ limit: 1000 }),
-        ]);
-        setVehicles(vRes.data || []);
-        setWarehouses(wRes.data || []);
-      } catch (error) {
-        handleApiError(error, toasts);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
 
   // Fetch Sheds and Gates when Warehouse changes
   const fetchWarehouseDependencies = useCallback(async (warehouseId: number) => {
@@ -121,6 +111,52 @@ const VehicleEntryForm = () => {
     }
   }, []);
 
+  // Initial data fetch (Masters)
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const [vRes, wRes] = await Promise.all([
+          VehicleService.fetchList({ limit: 1000 }),
+          WarehouseService.fetchList({ limit: 1000 }),
+        ]);
+        setVehicles(vRes.data || []);
+        setWarehouses(wRes.data || []);
+
+        // If Edit Mode, fetch entry record
+        if (isEdit && entryId) {
+          const entry = await VehicleEntryService.fetchById(entryId);
+          if (entry) {
+            formik.setValues({
+              challanNo: entry.challanNo || '',
+              vehicleId: entry.vehicleId || null,
+              driverName: entry.driverName || '',
+              driverMobile: entry.driverMobile || '',
+              transporterName: entry.transporterName || '',
+              materialName: entry.materialName || '',
+              warehouseId: entry.warehouseId || null,
+              shedId: entry.shedId || null,
+              chamberId: entry.chamberId || null,
+              sectionId: entry.sectionId || null,
+              entryGateId: entry.entryGateId || null,
+              entryTime: entry.entryTime ? new Date(entry.entryTime).toISOString().slice(0, 16) : '',
+            });
+
+            // Parallel fetch dependencies
+            if (entry.warehouseId) fetchWarehouseDependencies(entry.warehouseId);
+            if (entry.shedId) fetchShedDependencies(entry.shedId);
+          }
+        }
+      } catch (error) {
+        handleApiError(error, toasts);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEdit, entryId]);
+
   // Options
   const vehicleOptions = useMemo(
     () => vehicles.map(v => ({ label: v.truckNumber, value: v.id })),
@@ -143,9 +179,13 @@ const VehicleEntryForm = () => {
         className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-md"
         title={
           <div className="flex items-center gap-3 py-1">
-            <LogIn className="text-app-primary" size={24} />
+            {isEdit ? (
+              <Edit className="text-app-primary" size={24} />
+            ) : (
+              <LogIn className="text-app-primary" size={24} />
+            )}
             <span className="text-xl font-bold text-[var(--color-app-text-primary)]">
-              Vehicle Entry Record
+              {isEdit ? 'Edit Vehicle Entry' : 'Vehicle Entry Record'}
             </span>
           </div>
         }
@@ -284,7 +324,7 @@ const VehicleEntryForm = () => {
                 icon={<Save size={20} />}
                 className="h-12 border-none bg-app-primary px-10 font-bold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
               >
-                Submit Entry
+                {isEdit ? 'Update Entry' : 'Submit Entry'}
               </Button>
             </div>
           </Form>
