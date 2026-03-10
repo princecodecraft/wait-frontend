@@ -20,7 +20,17 @@ const defaultFilters: SectionFilterValues = {
   limit: 10,
 };
 
-const MetricDisplay = ({ current, max, unit, colorClass }: { current: any; max: any; unit?: string, colorClass: string }) => (
+const MetricDisplay = ({
+  current,
+  max,
+  unit,
+  colorClass,
+}: {
+  current: any;
+  max: any;
+  unit?: string;
+  colorClass: string;
+}) => (
   <div className="flex flex-col text-theme-xs">
     <span className={`${colorClass} font-medium whitespace-nowrap`}>
       Curr: {formatMetric(current)} {unit}
@@ -32,11 +42,21 @@ const MetricDisplay = ({ current, max, unit, colorClass }: { current: any; max: 
 );
 
 const BagsDisplay = ({ current, max }: { current: any; max: any }) => (
-  <MetricDisplay current={current} max={max} unit="" colorClass="text-blue-600 dark:text-blue-400" />
+  <MetricDisplay
+    current={current}
+    max={max}
+    unit=""
+    colorClass="text-blue-600 dark:text-blue-400"
+  />
 );
 
 const WeightDisplay = ({ current, max }: { current: any; max: any }) => (
-  <MetricDisplay current={current} max={max} unit="MT" colorClass="text-emerald-600 dark:text-emerald-400" />
+  <MetricDisplay
+    current={current}
+    max={max}
+    unit="MT"
+    colorClass="text-emerald-600 dark:text-emerald-400"
+  />
 );
 
 const formatMetric = (value?: string | number | null) => {

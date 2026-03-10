@@ -110,7 +110,6 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
     }
   }, [formik.values.warehouseId, fetchParentWarehouse]);
 
-
   // Calculations using useMemo
   const floorArea = useMemo(() => {
     const l = Number(formik.values.length) || 0;

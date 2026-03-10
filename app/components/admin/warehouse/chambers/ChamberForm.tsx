@@ -237,9 +237,7 @@ const ChamberForm = ({ mode, chamber }: ChamberFormProps) => {
                     </h4>
                   </div>
                   <div className={`flex flex-col items-end`}>
-                    <span className="text-xs font-bold uppercase text-app-muted">
-                      Utilization
-                    </span>
+                    <span className="text-xs font-bold uppercase text-app-muted">Utilization</span>
                     <span
                       className={`text-lg font-extrabold ${utilization > 90 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}
                     >

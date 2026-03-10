@@ -148,7 +148,6 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
     }
   }, [formik.values.shedId, fetchChambers]);
 
-
   const maxNoOfBags = useMemo(() => {
     const weight = Number(formik.values.maxWeight) || 0;
     return weight * 20;
