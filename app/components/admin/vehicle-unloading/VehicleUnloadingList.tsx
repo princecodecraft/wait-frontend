@@ -42,11 +42,14 @@ const VehicleUnloadingList = () => {
     (nextFilters: UnloadingQuery) => {
       const params = new URLSearchParams();
       if (nextFilters.page && nextFilters.page !== 1) params.set('page', String(nextFilters.page));
-      if (nextFilters.limit && nextFilters.limit !== 10) params.set('limit', String(nextFilters.limit));
+      if (nextFilters.limit && nextFilters.limit !== 10)
+        params.set('limit', String(nextFilters.limit));
       if (nextFilters.search) params.set('search', nextFilters.search);
       if (nextFilters.operationType) params.set('operationType', nextFilters.operationType);
-      if (nextFilters.sortBy && nextFilters.sortBy !== 'id') params.set('sortBy', nextFilters.sortBy);
-      if (nextFilters.sortOrder && nextFilters.sortOrder !== 'DESC') params.set('sortOrder', nextFilters.sortOrder);
+      if (nextFilters.sortBy && nextFilters.sortBy !== 'id')
+        params.set('sortBy', nextFilters.sortBy);
+      if (nextFilters.sortOrder && nextFilters.sortOrder !== 'DESC')
+        params.set('sortOrder', nextFilters.sortOrder);
 
       const queryString = params.toString();
       router.replace(queryString ? `${pathname}?${queryString}` : pathname);
@@ -118,186 +121,195 @@ const VehicleUnloadingList = () => {
     });
   };
 
-  const columns = useMemo(() => [
-    {
-      title: <span className="whitespace-nowrap font-bold">Entry ID</span>,
-      dataIndex: 'visitId',
-      key: 'visitId',
-      width: 150,
-      ellipsis: true,
-      sorter: true,
-      render: (text: string, record: LoadingUnloading) => (
-        <Tooltip title={text || record.vehicleEntry?.visitId || record.id}>
-          <span className="font-semibold text-app-primary dark:text-emerald-400 truncate block">
-            {text || record.vehicleEntry?.visitId || record.id}
-          </span>
-        </Tooltip>
-      ),
-    },
-    {
-      title: <span className="whitespace-nowrap font-bold">Vehicle No</span>,
-      key: 'vehicleNumber',
-      width: 140,
-      render: (_: any, record: LoadingUnloading) => (
-        <div className="flex items-center gap-2">
-          <Truck size={14} className="text-app-muted dark:text-gray-400" />
-          <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white">
-            {record.vehicleEntry?.vehicle?.truckNumber || '-'}
-          </span>
-        </div>
-      ),
-    },
-    {
-      title: <span className="whitespace-nowrap font-bold">Warehouse</span>,
-      key: 'warehouse',
-      width: 180,
-      ellipsis: true,
-      render: (_: any, record: LoadingUnloading) => (
-        <Tooltip title={(record.warehouse as any)?.warehouseName || (record.warehouse as any)?.name || '-'}>
-          <div className="flex items-center gap-2 overflow-hidden">
-            <Warehouse size={14} className="text-app-muted dark:text-gray-400 flex-shrink-0" />
-            <span className="font-medium text-[var(--color-app-text-primary)] dark:text-white truncate">
-              {(record.warehouse as any)?.warehouseName || (record.warehouse as any)?.name || '-'}
+  const columns = useMemo(
+    () => [
+      {
+        title: <span className="whitespace-nowrap font-bold">Entry ID</span>,
+        dataIndex: 'visitId',
+        key: 'visitId',
+        width: 150,
+        ellipsis: true,
+        sorter: true,
+        render: (text: string, record: LoadingUnloading) => (
+          <Tooltip title={text || record.vehicleEntry?.visitId || record.id}>
+            <span className="font-semibold text-app-primary dark:text-emerald-400 truncate block">
+              {text || record.vehicleEntry?.visitId || record.id}
+            </span>
+          </Tooltip>
+        ),
+      },
+      {
+        title: <span className="whitespace-nowrap font-bold">Vehicle No</span>,
+        key: 'vehicleNumber',
+        width: 140,
+        render: (_: any, record: LoadingUnloading) => (
+          <div className="flex items-center gap-2">
+            <Truck size={14} className="text-app-muted dark:text-gray-400" />
+            <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white">
+              {record.vehicleEntry?.vehicle?.truckNumber || '-'}
             </span>
           </div>
-        </Tooltip>
-      ),
-    },
-    {
-      title: <span className="whitespace-nowrap font-bold">Shed</span>,
-      key: 'shed',
-      width: 120,
-      ellipsis: true,
-      render: (_: any, record: LoadingUnloading) => (
-        <Tooltip title={(record.shed as any)?.shedName || (record.shed as any)?.name || '-'}>
-          <span className="truncate block text-app-muted dark:text-gray-400 font-medium">
-            {(record.shed as any)?.shedName || (record.shed as any)?.name || '-'}
-          </span>
-        </Tooltip>
-      ),
-    },
-    {
-      title: <span className="whitespace-nowrap font-bold">Section</span>,
-      key: 'section',
-      width: 150,
-      ellipsis: true,
-      render: (_: any, record: LoadingUnloading) => (
-        <Tooltip title={(record.section as any)?.sectionName || (record.section as any)?.name || '-'}>
-          <span className="truncate block text-app-muted dark:text-gray-400 font-medium">
-            {(record.section as any)?.sectionName || (record.section as any)?.name || '-'}
-          </span>
-        </Tooltip>
-      ),
-    },
-    {
-      title: <span className="whitespace-nowrap font-bold">Material</span>,
-      dataIndex: 'material',
-      key: 'material',
-      width: 130,
-      render: (text: string, record: LoadingUnloading) => (
-        <Tooltip title={text || record.commodity || '-'}>
-          <Tag
-            className="border-app-default bg-app-elevated text-app-muted font-semibold px-2.5 py-0.5 rounded-full truncate max-w-full m-0 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300"
+        ),
+      },
+      {
+        title: <span className="whitespace-nowrap font-bold">Warehouse</span>,
+        key: 'warehouse',
+        width: 180,
+        ellipsis: true,
+        render: (_: any, record: LoadingUnloading) => (
+          <Tooltip
+            title={
+              (record.warehouse as any)?.warehouseName || (record.warehouse as any)?.name || '-'
+            }
           >
-            {text || record.commodity || '-'}
-          </Tag>
-        </Tooltip>
-      ),
-    },
-    {
-      title: <span className="whitespace-nowrap font-bold">Bora Count</span>,
-      dataIndex: 'boraCount',
-      key: 'boraCount',
-      width: 110,
-      align: 'center' as const,
-      sorter: true,
-      render: (val: number, record: LoadingUnloading) => (
-        <span className="font-bold text-emerald-600 dark:text-emerald-400">
-          {val || record.bagsMoved || 0}
-        </span>
-      ),
-    },
-    {
-      title: <span className="whitespace-nowrap font-bold">Weight/Bora</span>,
-      dataIndex: 'weightPerBora',
-      key: 'weightPerBora',
-      width: 120,
-      align: 'center' as const,
-      render: (val: number) => (
-        <span className="text-app-muted dark:text-gray-400 font-medium text-xs">
-          {val || 50} kg
-        </span>
-      ),
-    },
-    {
-      title: <span className="whitespace-nowrap font-bold">Total Weight</span>,
-      dataIndex: 'totalWeight',
-      key: 'totalWeight',
-      width: 150,
-      sorter: true,
-      render: (val: number) => (
-        <div className="flex items-center gap-1.5 whitespace-nowrap">
+            <div className="flex items-center gap-2 overflow-hidden">
+              <Warehouse size={14} className="text-app-muted dark:text-gray-400 flex-shrink-0" />
+              <span className="font-medium text-[var(--color-app-text-primary)] dark:text-white truncate">
+                {(record.warehouse as any)?.warehouseName || (record.warehouse as any)?.name || '-'}
+              </span>
+            </div>
+          </Tooltip>
+        ),
+      },
+      {
+        title: <span className="whitespace-nowrap font-bold">Shed</span>,
+        key: 'shed',
+        width: 120,
+        ellipsis: true,
+        render: (_: any, record: LoadingUnloading) => (
+          <Tooltip title={(record.shed as any)?.shedName || (record.shed as any)?.name || '-'}>
+            <span className="truncate block text-app-muted dark:text-gray-400 font-medium">
+              {(record.shed as any)?.shedName || (record.shed as any)?.name || '-'}
+            </span>
+          </Tooltip>
+        ),
+      },
+      {
+        title: <span className="whitespace-nowrap font-bold">Section</span>,
+        key: 'section',
+        width: 150,
+        ellipsis: true,
+        render: (_: any, record: LoadingUnloading) => (
+          <Tooltip
+            title={(record.section as any)?.sectionName || (record.section as any)?.name || '-'}
+          >
+            <span className="truncate block text-app-muted dark:text-gray-400 font-medium">
+              {(record.section as any)?.sectionName || (record.section as any)?.name || '-'}
+            </span>
+          </Tooltip>
+        ),
+      },
+      {
+        title: <span className="whitespace-nowrap font-bold">Material</span>,
+        dataIndex: 'material',
+        key: 'material',
+        width: 130,
+        render: (text: string, record: LoadingUnloading) => (
+          <Tooltip title={text || record.commodity || '-'}>
+            <Tag className="border-app-default bg-app-elevated text-app-muted font-semibold px-2.5 py-0.5 rounded-full truncate max-w-full m-0 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">
+              {text || record.commodity || '-'}
+            </Tag>
+          </Tooltip>
+        ),
+      },
+      {
+        title: <span className="whitespace-nowrap font-bold">Bora Count</span>,
+        dataIndex: 'boraCount',
+        key: 'boraCount',
+        width: 110,
+        align: 'center' as const,
+        sorter: true,
+        render: (val: number, record: LoadingUnloading) => (
           <span className="font-bold text-emerald-600 dark:text-emerald-400">
-            {val?.toLocaleString() || 0}
+            {val || record.bagsMoved || 0}
           </span>
-          <span className="text-[10px] text-app-muted dark:text-gray-500 uppercase font-bold">kg</span>
-        </div>
-      ),
-    },
-    {
-      title: <span className="whitespace-nowrap font-bold">{personTitle}</span>,
-      dataIndex: 'operatorName',
-      key: 'operatorName',
-      width: 160,
-      sorter: true,
-      render: (text: string, record: LoadingUnloading) => (
-        <Tooltip title={text || record.workerName || (record as any).unloadedBy || '-'}>
-          <div className="flex items-center gap-2 whitespace-nowrap overflow-hidden">
-            <User size={14} className="text-app-muted dark:text-gray-400 flex-shrink-0" />
-            <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white truncate">
-              {text || record.workerName || (record as any).unloadedBy || '-'}
+        ),
+      },
+      {
+        title: <span className="whitespace-nowrap font-bold">Weight/Bora</span>,
+        dataIndex: 'weightPerBora',
+        key: 'weightPerBora',
+        width: 120,
+        align: 'center' as const,
+        render: (val: number) => (
+          <span className="text-app-muted dark:text-gray-400 font-medium text-xs">
+            {val || 50} kg
+          </span>
+        ),
+      },
+      {
+        title: <span className="whitespace-nowrap font-bold">Total Weight</span>,
+        dataIndex: 'totalWeight',
+        key: 'totalWeight',
+        width: 150,
+        sorter: true,
+        render: (val: number) => (
+          <div className="flex items-center gap-1.5 whitespace-nowrap">
+            <span className="font-bold text-emerald-600 dark:text-emerald-400">
+              {val?.toLocaleString() || 0}
+            </span>
+            <span className="text-[10px] text-app-muted dark:text-gray-500 uppercase font-bold">
+              kg
             </span>
           </div>
-        </Tooltip>
-      ),
-    },
-    {
-      title: <span className="whitespace-nowrap font-bold">{opPrefix} Time</span>,
-      dataIndex: 'operationTime',
-      key: 'operationTime',
-      width: 180,
-      sorter: true,
-      render: (date: string, record: LoadingUnloading) => (
-        <div className="flex items-center gap-2.5 text-xs bg-app-elevated/50 dark:bg-gray-700/50 p-2 rounded-xl border border-app-default dark:border-gray-600 whitespace-nowrap">
-          <div className="flex items-center gap-1.5 text-[var(--color-app-text-primary)] dark:text-white font-bold">
-            <Calendar size={12} className="text-app-primary dark:text-emerald-400" />
-            {dayjs(date || record.createdAt).format('DD MMM YYYY')}
+        ),
+      },
+      {
+        title: <span className="whitespace-nowrap font-bold">{personTitle}</span>,
+        dataIndex: 'operatorName',
+        key: 'operatorName',
+        width: 160,
+        sorter: true,
+        render: (text: string, record: LoadingUnloading) => (
+          <Tooltip title={text || record.workerName || (record as any).unloadedBy || '-'}>
+            <div className="flex items-center gap-2 whitespace-nowrap overflow-hidden">
+              <User size={14} className="text-app-muted dark:text-gray-400 flex-shrink-0" />
+              <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white truncate">
+                {text || record.workerName || (record as any).unloadedBy || '-'}
+              </span>
+            </div>
+          </Tooltip>
+        ),
+      },
+      {
+        title: <span className="whitespace-nowrap font-bold">{opPrefix} Time</span>,
+        dataIndex: 'operationTime',
+        key: 'operationTime',
+        width: 180,
+        sorter: true,
+        render: (date: string, record: LoadingUnloading) => (
+          <div className="flex items-center gap-2.5 text-xs bg-app-elevated/50 dark:bg-gray-700/50 p-2 rounded-xl border border-app-default dark:border-gray-600 whitespace-nowrap">
+            <div className="flex items-center gap-1.5 text-[var(--color-app-text-primary)] dark:text-white font-bold">
+              <Calendar size={12} className="text-app-primary dark:text-emerald-400" />
+              {dayjs(date || record.createdAt).format('DD MMM YYYY')}
+            </div>
+            <div className="h-3 w-[1px] bg-app-default dark:bg-gray-600" />
+            <div className="flex items-center gap-1.5 text-app-muted dark:text-gray-400 font-semibold">
+              <Clock size={12} />
+              {dayjs(date || record.createdAt).format('hh:mm A')}
+            </div>
           </div>
-          <div className="h-3 w-[1px] bg-app-default dark:bg-gray-600" />
-          <div className="flex items-center gap-1.5 text-app-muted dark:text-gray-400 font-semibold">
-            <Clock size={12} />
-            {dayjs(date || record.createdAt).format('hh:mm A')}
+        ),
+      },
+      {
+        title: <div className="text-right font-bold pr-4">Actions</div>,
+        key: 'actions',
+        width: 100,
+        fixed: 'right' as const,
+        render: (_: any, record: LoadingUnloading) => (
+          <div className="flex w-full items-center justify-end">
+            <RowActionsMenu
+              entityLabel={`${labelPrefix} #${record.visitId || record.id}`}
+              onView={() => router.push(`${pathname}/form/${record.id}`)}
+              onEdit={() => router.push(`${pathname}/form/${record.id}`)}
+              onDelete={() => handleDelete(record.id)}
+            />
           </div>
-        </div>
-      ),
-    },
-    {
-      title: <div className="text-right font-bold pr-4">Actions</div>,
-      key: 'actions',
-      width: 100,
-      fixed: 'right' as const,
-      render: (_: any, record: LoadingUnloading) => (
-        <div className="flex w-full items-center justify-end">
-          <RowActionsMenu
-            entityLabel={`${labelPrefix} #${record.visitId || record.id}`}
-            onView={() => router.push(`${pathname}/form/${record.id}`)}
-            onEdit={() => router.push(`${pathname}/form/${record.id}`)}
-            onDelete={() => handleDelete(record.id)}
-          />
-        </div>
-      ),
-    },
-  ], [pathname, labelPrefix, opPrefix, personTitle, router, handleDelete]);
+        ),
+      },
+    ],
+    [pathname, labelPrefix, opPrefix, personTitle, router, handleDelete],
+  );
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -372,8 +384,8 @@ const VehicleUnloadingList = () => {
           <div className="border-t border-app-default px-4 py-3 sm:px-5 dark:border-gray-700">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-app-muted dark:text-gray-400">
-                Showing {((filters.page || 1) - 1) * (filters.limit || 10) + 1}-{Math.min((filters.page || 1) * (filters.limit || 10), total)} of{' '}
-                {total}
+                Showing {((filters.page || 1) - 1) * (filters.limit || 10) + 1}-
+                {Math.min((filters.page || 1) * (filters.limit || 10), total)} of {total}
               </p>
               <Pagination
                 current={filters.page}

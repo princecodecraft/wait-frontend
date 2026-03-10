@@ -13,7 +13,19 @@ import { ShedService } from '@/services/warehouse/shed.service';
 import { SectionService } from '@/services/warehouse/section.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { buildLoadingUnloadingSchema } from '@/validations/loading-unloading.validator';
-import { Download, Upload, Save, Truck, User, Warehouse as WarehouseIcon, Package, Calendar, Clock, Weight, Scale } from 'lucide-react';
+import {
+  Download,
+  Upload,
+  Save,
+  Truck,
+  User,
+  Warehouse as WarehouseIcon,
+  Package,
+  Calendar,
+  Clock,
+  Weight,
+  Scale,
+} from 'lucide-react';
 import { VehicleEntry } from '@/types/vehicle-entry.types';
 import { Warehouse } from '@/services/warehouse/warehouse.service';
 import { Shed } from '@/types/shed.types';
@@ -139,11 +151,15 @@ const VehicleUnloadingForm = () => {
 
             // If edit, fetch sheds/sections for selected warehouse/shed
             if (record.warehouseId || record.warehouse?.id) {
-              const sRes = await ShedService.fetchList({ warehouseId: record.warehouseId || record.warehouse?.id });
+              const sRes = await ShedService.fetchList({
+                warehouseId: record.warehouseId || record.warehouse?.id,
+              });
               setSheds(sRes.data || []);
             }
             if (record.shedId || record.shed?.id) {
-              const secRes = await SectionService.fetchList({ shedId: record.shedId || record.shed?.id });
+              const secRes = await SectionService.fetchList({
+                shedId: record.shedId || record.shed?.id,
+              });
               setSections(secRes.data || []);
             }
           }
@@ -210,7 +226,11 @@ const VehicleUnloadingForm = () => {
         className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-md"
         title={
           <div className="flex items-center gap-3 py-1">
-            {isUnloading ? <Download className="text-app-primary" size={24} /> : <Upload className="text-app-primary" size={24} />}
+            {isUnloading ? (
+              <Download className="text-app-primary" size={24} />
+            ) : (
+              <Upload className="text-app-primary" size={24} />
+            )}
             <span className="text-xl font-bold text-[var(--color-app-text-primary)]">
               {isEdit ? `Edit ${labelPrefix} Record` : `New Vehicle ${labelPrefix}`}
             </span>
@@ -259,7 +279,7 @@ const VehicleUnloadingForm = () => {
                 label="Shed"
                 required
                 disabled={!formik.values.warehouseId}
-                placeholder={formik.values.warehouseId ? "Select shed" : "Select warehouse first"}
+                placeholder={formik.values.warehouseId ? 'Select shed' : 'Select warehouse first'}
                 options={sheds.map(s => ({ label: s.shedName, value: s.id }))}
               />
               <SelectInput
@@ -267,7 +287,7 @@ const VehicleUnloadingForm = () => {
                 label="Section"
                 required
                 disabled={!formik.values.shedId}
-                placeholder={formik.values.shedId ? "Select section" : "Select shed first"}
+                placeholder={formik.values.shedId ? 'Select section' : 'Select shed first'}
                 options={sections.map(s => ({ label: s.sectionName, value: s.id }))}
               />
             </div>
@@ -309,13 +329,17 @@ const VehicleUnloadingForm = () => {
             {/* Timing & Remarks */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-[var(--color-app-text-primary)]">{opPrefix} Time</label>
+                <label className="text-sm font-medium text-[var(--color-app-text-primary)]">
+                  {opPrefix} Time
+                </label>
                 <DatePicker
                   showTime
                   size="large"
                   className="w-full h-11 rounded-xl"
                   value={formik.values.operationTime ? dayjs(formik.values.operationTime) : null}
-                  onChange={date => formik.setFieldValue('operationTime', date ? date.toISOString() : '')}
+                  onChange={date =>
+                    formik.setFieldValue('operationTime', date ? date.toISOString() : '')
+                  }
                 />
               </div>
               <TextInput
