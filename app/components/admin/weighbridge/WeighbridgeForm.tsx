@@ -179,7 +179,6 @@ const WeighbridgeForm = () => {
               </div>
             </div>
 
-
             <div className="mt-4 flex justify-end gap-4 border-t border-app-default pt-6">
               <Button
                 size="large"
