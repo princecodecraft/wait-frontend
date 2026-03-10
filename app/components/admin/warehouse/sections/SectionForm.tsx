@@ -148,22 +148,6 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
     }
   }, [formik.values.shedId, fetchChambers]);
 
-  useEffect(() => {
-    if (mode === 'create' && formik.values.sectionName && formik.values.sectionType) {
-      const nameInitials = formik.values.sectionName
-        .split(' ')
-        .map(n => n[0])
-        .join('')
-        .toUpperCase();
-      const typeInitials = formik.values.sectionType
-        .split(' ')
-        .map(n => n[0])
-        .join('')
-        .toUpperCase();
-      const code = `${nameInitials}-${typeInitials}`;
-      formik.setFieldValue('sectionCode', code);
-    }
-  }, [formik.values.sectionName, formik.values.sectionType, mode, formik.setFieldValue]);
 
   const maxNoOfBags = useMemo(() => {
     const weight = Number(formik.values.maxWeight) || 0;
@@ -236,14 +220,7 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
               loading={chambers.length === 0 && !!formik.values.shedId}
               disabled={!isEditMode || !formik.values.shedId}
             />
-            <SelectInput
-              name="sectionType"
-              label="Section Type"
-              options={SECTION_TYPES}
-              disabled={!isEditMode}
-            />
             <TextInput name="sectionName" label="Section Name" required disabled={!isEditMode} />
-            <TextInput name="sectionCode" label="Section Code" disabled />
           </div>
 
           <div className="space-y-6">

@@ -3,9 +3,7 @@ import { CreateShedPayload, Shed, UpdateShedPayload } from '@/types/shed.types';
 
 export interface ShedFormValues {
   shedName: string;
-  shedCode: string;
   warehouseId: number | null;
-  shedType: string | null;
   length: number | string;
   width: number | string;
   height: number | string;
@@ -33,9 +31,7 @@ export const buildShedSchema = () =>
     shedName: Yup.string()
       .required('Shed Name is required')
       .min(3, 'Shed Name must be at least 3 characters'),
-    shedCode: Yup.string().optional(),
     warehouseId: Yup.number().required('Warehouse is required'),
-    shedType: Yup.string().nullable().optional(),
     length: num.required('Length is required'),
     width: num.required('Width is required'),
     height: num.required('Height is required'),
@@ -50,9 +46,7 @@ export const buildShedSchema = () =>
 
 export const normalizeShedToFormValues = (shed?: Shed | null): ShedFormValues => ({
   shedName: shed?.shedName ?? '',
-  shedCode: shed?.shedCode ?? '',
   warehouseId: shed?.warehouseId ?? null,
-  shedType: shed?.shedType ?? null,
   length: shed?.length ?? '',
   width: shed?.width ?? '',
   height: shed?.height ?? '',
@@ -78,9 +72,7 @@ export const buildShedPayload = (
 
   return {
     shedName: values.shedName,
-    shedCode: values.shedCode,
     warehouseId: Number(values.warehouseId),
-    shedType: values.shedType as any,
     length: values.length ? Number(values.length) : undefined,
     width: values.width ? Number(values.width) : undefined,
     height: values.height ? Number(values.height) : undefined,

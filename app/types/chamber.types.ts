@@ -13,6 +13,10 @@ export interface Chamber {
   };
   createdAt: string;
   updatedAt: string;
+  maxWeight?: number;
+  maxNoOfBags?: number;
+  currentWeight?: number;
+  currentNoOfBags?: number;
   gates?: any[];
 }
 
@@ -20,6 +24,10 @@ export interface CreateChamberPayload {
   chamberName: string;
   warehouseId: number;
   shedId: number;
+  maxWeight?: number | null;
+  maxNoOfBags?: number | null;
+  currentWeight?: number | null;
+  currentNoOfBags?: number | null;
 }
 
 export interface UpdateChamberPayload extends Partial<CreateChamberPayload> {}

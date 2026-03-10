@@ -110,22 +110,6 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
     }
   }, [formik.values.warehouseId, fetchParentWarehouse]);
 
-  useEffect(() => {
-    if (mode === 'create' && formik.values.shedName && formik.values.shedType) {
-      const nameInitials = formik.values.shedName
-        .split(' ')
-        .map(n => n[0])
-        .join('')
-        .toUpperCase();
-      const typeInitials = formik.values.shedType
-        .split(' ')
-        .map(n => n[0])
-        .join('')
-        .toUpperCase();
-      const code = `${nameInitials}-${typeInitials}`;
-      formik.setFieldValue('shedCode', code);
-    }
-  }, [formik.values.shedName, formik.values.shedType, mode, formik.setFieldValue]);
 
   // Calculations using useMemo
   const floorArea = useMemo(() => {
@@ -197,20 +181,7 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
               loading={warehouses.length === 0}
               disabled={!isEditMode || warehouses.length === 0}
             />
-            <SelectInput
-              name="shedType"
-              label="Shed Type"
-              options={SHED_TYPES}
-              disabled={!isEditMode}
-            />
             <TextInput name="shedName" label="Shed Name" required disabled={!isEditMode} />
-
-            <TextInput
-              name="shedCode"
-              label="Shed Code"
-              disabled={true}
-              placeholder="Auto-generated"
-            />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">

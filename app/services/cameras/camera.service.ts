@@ -31,7 +31,7 @@ export interface CreateCameraDevicePayload {
   configStreaming?: { [key: string]: any } | null;
 }
 
-export interface UpdateCameraDevicePayload extends Partial<CreateCameraDevicePayload> {}
+export interface UpdateCameraDevicePayload extends Partial<CreateCameraDevicePayload> { }
 export type CameraStreamResponse = {
   success: boolean;
   cameraId: number;

@@ -5,7 +5,21 @@ export interface ChamberFormValues {
   chamberName: string;
   warehouseId: number | null;
   shedId: number | null;
+  maxWeight: string | number | null;
+  maxNoOfBags: string | number | null;
+  currentWeight: string | number | null;
+  currentNoOfBags: string | number | null;
 }
+
+const num = Yup.number()
+  .transform((value, originalValue) => {
+    if (typeof originalValue === 'string' && originalValue.trim() === '') {
+      return undefined;
+    }
+    return value;
+  })
+  .typeError('Must be a number')
+  .positive('Must be positive');
 
 export const buildChamberSchema = () =>
   Yup.object({
@@ -14,12 +28,20 @@ export const buildChamberSchema = () =>
       .min(3, 'Chamber Name must be at least 3 characters'),
     warehouseId: Yup.number().required('Warehouse is required'),
     shedId: Yup.number().required('Shed is required'),
+    maxWeight: num.nullable().optional(),
+    maxNoOfBags: num.nullable().optional(),
+    currentWeight: num.nullable().optional(),
+    currentNoOfBags: num.nullable().optional(),
   });
 
 export const normalizeChamberToFormValues = (chamber?: Chamber | null): ChamberFormValues => ({
   chamberName: chamber?.chamberName ?? '',
   warehouseId: chamber?.warehouseId ?? null,
   shedId: chamber?.shedId ?? null,
+  maxWeight: chamber?.maxWeight ?? null,
+  maxNoOfBags: chamber?.maxNoOfBags ?? null,
+  currentWeight: chamber?.currentWeight ?? null,
+  currentNoOfBags: chamber?.currentNoOfBags ?? null,
 });
 
 export const buildChamberPayload = (
@@ -35,5 +57,9 @@ export const buildChamberPayload = (
     chamberName: values.chamberName,
     warehouseId: Number(values.warehouseId),
     shedId: Number(values.shedId),
+    maxWeight: parseNumOrNull(values.maxWeight),
+    maxNoOfBags: parseNumOrNull(values.maxNoOfBags),
+    currentWeight: parseNumOrNull(values.currentWeight),
+    currentNoOfBags: parseNumOrNull(values.currentNoOfBags),
   };
 };

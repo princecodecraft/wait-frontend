@@ -4,7 +4,6 @@ import * as Yup from 'yup';
 import FilterBox from '@/components/ui/filter/FilterBox';
 import TextInput from '@/components/common/form/TextInput';
 import SelectInput from '@/components/common/form/SelectInput';
-import { SECTION_TYPES } from '@/types/section.types';
 import { WarehouseService } from '@/services/warehouse/warehouse.service';
 import { ShedService } from '@/services/warehouse/shed.service';
 import { ChamberService } from '@/services/warehouse/chamber.service';
@@ -18,7 +17,6 @@ export interface SectionFilterValues {
   warehouseId: number | null;
   shedId: number | null;
   chamberId: number | null;
-  sectionType: string;
   limit: number;
 }
 
@@ -27,7 +25,6 @@ const validationSchema = Yup.object({
   warehouseId: Yup.number().nullable(),
   shedId: Yup.number().nullable(),
   chamberId: Yup.number().nullable(),
-  sectionType: Yup.string().oneOf(['', ...SECTION_TYPES.map(t => t.value)]),
   limit: Yup.number().min(5).max(100),
 });
 
@@ -129,7 +126,6 @@ const SectionFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
     fetchChambers();
   }, [formik.values.shedId]);
 
-  const typeOptions = useMemo(() => [{ label: 'All', value: '' }, ...SECTION_TYPES], []);
   const limitOptions = useMemo(
     () =>
       [10, 20, 30, 50, 100].map(n => ({
@@ -182,7 +178,6 @@ const SectionFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
               disabled={!formik.values.shedId}
               searchEnabled
             />
-            <SelectInput name="sectionType" label="Type" options={typeOptions as any} />
             <SelectInput name="limit" label="Limit" options={limitOptions as any} />
           </div>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-end sm:justify-end">
@@ -203,7 +198,6 @@ const SectionFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
                   warehouseId: null,
                   shedId: null,
                   chamberId: null,
-                  sectionType: '',
                   limit: 10,
                 });
               }}

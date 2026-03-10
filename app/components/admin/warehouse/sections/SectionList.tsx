@@ -17,9 +17,27 @@ const defaultFilters: SectionFilterValues = {
   warehouseId: null,
   shedId: null,
   chamberId: null,
-  sectionType: '',
   limit: 10,
 };
+
+const MetricDisplay = ({ current, max, unit, colorClass }: { current: any; max: any; unit?: string, colorClass: string }) => (
+  <div className="flex flex-col text-theme-xs">
+    <span className={`${colorClass} font-medium whitespace-nowrap`}>
+      Curr: {formatMetric(current)} {unit}
+    </span>
+    <span className="text-app-muted dark:text-gray-400 whitespace-nowrap">
+      Max: {formatMetric(max)} {unit}
+    </span>
+  </div>
+);
+
+const BagsDisplay = ({ current, max }: { current: any; max: any }) => (
+  <MetricDisplay current={current} max={max} unit="" colorClass="text-blue-600 dark:text-blue-400" />
+);
+
+const WeightDisplay = ({ current, max }: { current: any; max: any }) => (
+  <MetricDisplay current={current} max={max} unit="MT" colorClass="text-emerald-600 dark:text-emerald-400" />
+);
 
 const formatMetric = (value?: string | number | null) => {
   if (value === null || value === undefined || value === '') return '-';
@@ -53,7 +71,6 @@ const SectionList = () => {
       warehouseId: getNum('warehouseId'),
       shedId: getNum('shedId'),
       chamberId: getNum('chamberId'),
-      sectionType: getStr('sectionType'),
       limit: getNum('limit') || 10,
     });
     setPage(getNum('page') || 1);
@@ -68,7 +85,6 @@ const SectionList = () => {
       if (nextFilters.warehouseId) params.set('warehouseId', String(nextFilters.warehouseId));
       if (nextFilters.shedId) params.set('shedId', String(nextFilters.shedId));
       if (nextFilters.chamberId) params.set('chamberId', String(nextFilters.chamberId));
-      if (nextFilters.sectionType) params.set('sectionType', nextFilters.sectionType);
 
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname);
@@ -86,7 +102,6 @@ const SectionList = () => {
         warehouseId: filters.warehouseId || undefined,
         shedId: filters.shedId || undefined,
         chamberId: filters.chamberId || undefined,
-        sectionType: filters.sectionType || undefined,
       };
       const res = await SectionService.fetchList(query);
       setData(res.data);
@@ -162,11 +177,6 @@ const SectionList = () => {
         ),
       },
       {
-        title: 'Type',
-        dataIndex: 'sectionType',
-        key: 'sectionType',
-      },
-      {
         title: 'Warehouse',
         key: 'warehouse',
         render: (_, record) => record.warehouse?.warehouseName || '-',
@@ -185,28 +195,14 @@ const SectionList = () => {
         title: 'Weight (MT)',
         key: 'weight',
         render: (_, record) => (
-          <div className="flex flex-col text-theme-xs">
-            <span className="text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap">
-              Curr: {formatMetric(record.currentWeight)} MT
-            </span>
-            <span className="text-app-muted dark:text-gray-400 whitespace-nowrap">
-              Max: {formatMetric(record.maxWeight)} MT
-            </span>
-          </div>
+          <WeightDisplay current={record.currentWeight} max={record.maxWeight} />
         ),
       },
       {
         title: 'Bags',
         key: 'bags',
         render: (_, record) => (
-          <div className="flex flex-col text-theme-xs">
-            <span className="text-blue-600 dark:text-blue-400 font-medium whitespace-nowrap">
-              Curr: {formatMetric(record.currentNoOfBags)}
-            </span>
-            <span className="text-app-muted dark:text-gray-400 whitespace-nowrap">
-              Max: {formatMetric(record.maxNoOfBags)}
-            </span>
-          </div>
+          <BagsDisplay current={record.currentNoOfBags} max={record.maxNoOfBags} />
         ),
       },
       {

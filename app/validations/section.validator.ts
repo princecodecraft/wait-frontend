@@ -3,11 +3,9 @@ import { CreateSectionPayload, Section, UpdateSectionPayload } from '@/types/sec
 
 export interface SectionFormValues {
   sectionName: string;
-  sectionCode: string;
   warehouseId: number | null;
   shedId: number | null;
   chamberId: number | null;
-  sectionType: string | null;
   maxWeight: string | number | null;
   maxNoOfBags: string | number | null;
   currentWeight: string | number | null;
@@ -24,11 +22,9 @@ export const buildSectionSchema = () =>
     sectionName: Yup.string()
       .required('Section Name is required')
       .min(3, 'Section Name must be at least 3 characters'),
-    sectionCode: Yup.string().optional(),
     warehouseId: Yup.number().required('Warehouse is required'),
     shedId: Yup.number().required('Shed is required'),
     chamberId: Yup.number().required('Chamber is required'),
-    sectionType: Yup.string().nullable().optional(),
     maxWeight: num.nullable().optional(),
     maxNoOfBags: num.nullable().optional(),
     currentWeight: num.nullable().optional(),
@@ -37,11 +33,9 @@ export const buildSectionSchema = () =>
 
 export const normalizeSectionToFormValues = (section?: Section | null): SectionFormValues => ({
   sectionName: section?.sectionName ?? '',
-  sectionCode: section?.sectionCode ?? '',
   warehouseId: section?.warehouseId ?? null,
   shedId: section?.shedId ?? null,
   chamberId: section?.chamberId ?? null,
-  sectionType: section?.sectionType ?? null,
   maxWeight: section?.maxWeight ?? null,
   maxNoOfBags: section?.maxNoOfBags ?? null,
   currentWeight: section?.currentWeight ?? null,
@@ -59,11 +53,9 @@ export const buildSectionPayload = (
 
   return {
     sectionName: values.sectionName,
-    sectionCode: values.sectionCode,
     warehouseId: Number(values.warehouseId),
     shedId: Number(values.shedId),
     chamberId: Number(values.chamberId),
-    sectionType: values.sectionType as any,
     maxWeight: parseNumOrNull(values.maxWeight),
     maxNoOfBags: parseNumOrNull(values.maxNoOfBags),
     currentNoOfBags: parseNumOrNull(values.currentNoOfBags),

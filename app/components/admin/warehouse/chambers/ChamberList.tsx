@@ -21,6 +21,30 @@ const defaultFilters: ChamberFilterValues = {
   limit: 10,
 };
 
+const formatMetric = (value?: string | number | null) => {
+  if (value === null || value === undefined || value === '') return '-';
+  return value;
+};
+
+const MetricDisplay = ({ current, max, unit, colorClass }: { current: any; max: any; unit?: string, colorClass: string }) => (
+  <div className="flex flex-col text-theme-xs">
+    <span className={`${colorClass} font-medium whitespace-nowrap`}>
+      Curr: {formatMetric(current)} {unit}
+    </span>
+    <span className="text-app-muted dark:text-gray-400 whitespace-nowrap">
+      Max: {formatMetric(max)} {unit}
+    </span>
+  </div>
+);
+
+const BagsDisplay = ({ current, max }: { current: any; max: any }) => (
+  <MetricDisplay current={current} max={max} unit="" colorClass="text-blue-600 dark:text-blue-400" />
+);
+
+const WeightDisplay = ({ current, max }: { current: any; max: any }) => (
+  <MetricDisplay current={current} max={max} unit="MT" colorClass="text-emerald-600 dark:text-emerald-400" />
+);
+
 const ChamberList = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -136,6 +160,8 @@ const ChamberList = () => {
     [fetchData, modal],
   );
 
+  const showInitialLoadingState = loading && data.length === 0;
+
   const columns: ColumnsType<Chamber> = useMemo(
     () => [
       {
@@ -157,6 +183,20 @@ const ChamberList = () => {
         title: 'Shed',
         key: 'shed',
         render: (_, record) => record.shed?.shedName || '-',
+      },
+      {
+        title: 'Weight (MT)',
+        key: 'weight',
+        render: (_, record) => (
+          <WeightDisplay current={record.currentWeight} max={record.maxWeight} />
+        ),
+      },
+      {
+        title: 'Bags',
+        key: 'bags',
+        render: (_, record) => (
+          <BagsDisplay current={record.currentNoOfBags} max={record.maxNoOfBags} />
+        ),
       },
       {
         title: 'Actions',
@@ -209,33 +249,56 @@ const ChamberList = () => {
         loading={loading}
       />
 
-      <section className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700">
-        <div className="warehouse-table-modern overflow-x-auto p-3 sm:p-4">
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="id"
-            loading={loading}
-            pagination={false}
-            scroll={{ x: 'max-content' }}
-            size="middle"
-          />
-        </div>
-        <div className="border-t border-app-default px-4 py-3 sm:px-5 dark:border-gray-700">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-app-muted dark:text-gray-400">
-              Showing {(page - 1) * filters.limit + 1}-{Math.min(page * filters.limit, total)} of{' '}
-              {total}
-            </p>
-            <Pagination
-              current={page}
-              pageSize={filters.limit}
-              total={total}
-              onChange={handlePageChange}
-              showSizeChanger={false}
+      <section
+        className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700"
+        aria-busy={loading}
+      >
+        {showInitialLoadingState ? (
+          <div className="space-y-2 p-4 sm:p-5">
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-11 animate-pulse rounded-lg border border-app-default bg-app-elevated dark:bg-gray-700 dark:border-gray-600"
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="warehouse-table-modern overflow-x-auto p-3 sm:p-4">
+            <Table
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              loading={loading}
+              pagination={false}
+              scroll={{ x: 'max-content' }}
+              size="middle"
+              locale={{
+                emptyText: (
+                  <div className="py-10 text-center text-sm text-app-muted dark:text-gray-400">
+                    No chambers found for current filters.
+                  </div>
+                ),
+              }}
             />
           </div>
-        </div>
+        )}
+        {!showInitialLoadingState && (
+          <div className="border-t border-app-default px-4 py-3 sm:px-5 dark:border-gray-700">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-app-muted dark:text-gray-400">
+                Showing {(page - 1) * filters.limit + 1}-{Math.min(page * filters.limit, total)} of{' '}
+                {total}
+              </p>
+              <Pagination
+                current={page}
+                pageSize={filters.limit}
+                total={total}
+                onChange={handlePageChange}
+                showSizeChanger={false}
+              />
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );

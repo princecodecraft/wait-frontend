@@ -572,11 +572,6 @@ const WarehouseList = () => {
                                                             </span>
                                                           ),
                                                         },
-                                                        {
-                                                          title: 'Gate Code',
-                                                          dataIndex: 'gateCode',
-                                                          key: 'gateCode',
-                                                        },
                                                       ]}
                                                       dataSource={section.gates}
                                                       pagination={false}

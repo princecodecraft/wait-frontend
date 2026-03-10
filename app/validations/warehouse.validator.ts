@@ -102,8 +102,8 @@ export const buildWarehouseSchema = () =>
 export const normalizeWarehouseToFormValues = (
   warehouse?: Warehouse | null,
 ): WarehouseFormValues => {
-  const isMultiShed = warehouse?.isMultiShed ?? true;
-  const isDivided = warehouse?.isDividedInSections ?? true;
+  const isMultiShed = warehouse?.isMultiShed ?? false;
+  const isDivided = warehouse?.isDividedInSections ?? false;
 
   const getNum = (val: any) => {
     if (val === null || val === undefined || val === '') return null;
