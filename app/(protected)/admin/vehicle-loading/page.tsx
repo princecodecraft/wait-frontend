@@ -1,9 +1,18 @@
-const VehicleLoadingList = () => {
+import PageBreadCrumb from '@/components/common/PageBreadCrumb';
+import VehicleUnloadingList from '@/components/admin/vehicle-unloading/VehicleUnloadingList';
+
+const LoadingPage = () => {
   return (
-    <div>
-      <h1>Vehicle Loading List</h1>
+    <div className="flex flex-col gap-8 w-full max-w-[1600px] mx-auto">
+      <PageBreadCrumb
+        pageTitle="Vehicle Loading"
+        breadcrumbs={[
+          { label: 'Vehicle Management', href: '/admin/vehicle-entry' },
+        ]}
+      />
+      <VehicleUnloadingList />
     </div>
   );
 };
 
-export default VehicleLoadingList;
+export default LoadingPage;
