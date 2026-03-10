@@ -12,16 +12,12 @@ export interface Section {
     id: number;
     shedName: string;
   };
-  chamberId?: number;
+  chamberId: number;
   chamber?: {
     id: number;
     chamberName: string;
   };
-  gateId?: number;
-  gate?: {
-    id: number;
-    gateName: string;
-  };
+  gates?: any[];
   sectionType?: string;
   maxWeight?: number | null;
   maxNoOfBags?: number | null;
@@ -37,8 +33,7 @@ export interface CreateSectionPayload {
   sectionCode?: string;
   warehouseId: number;
   shedId: number;
-  chamberId?: number;
-  gateId?: number;
+  chamberId: number;
   sectionType?: string;
   maxWeight?: number | null;
   maxNoOfBags?: number | null;
@@ -46,7 +41,7 @@ export interface CreateSectionPayload {
   currentNoOfBags?: number | null;
 }
 
-export interface UpdateSectionPayload extends Partial<CreateSectionPayload> {}
+export interface UpdateSectionPayload extends Partial<CreateSectionPayload> { }
 
 export interface SectionQuery {
   page?: number;
@@ -55,7 +50,6 @@ export interface SectionQuery {
   warehouseId?: number;
   shedId?: number;
   chamberId?: number;
-  gateId?: number;
   sectionType?: string;
 }
 

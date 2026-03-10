@@ -4,11 +4,10 @@ import * as Yup from 'yup';
 import FilterBox from '@/components/ui/filter/FilterBox';
 import TextInput from '@/components/common/form/TextInput';
 import SelectInput from '@/components/common/form/SelectInput';
-import { SECTION_TYPES, SECTION_STATUSES } from '@/types/section.types';
+import { SECTION_TYPES } from '@/types/section.types';
 import { WarehouseService } from '@/services/warehouse/warehouse.service';
 import { ShedService } from '@/services/warehouse/shed.service';
 import { ChamberService } from '@/services/warehouse/chamber.service';
-import { GateService } from '@/services/warehouse/gate.service';
 import { useEffect, useState, useMemo } from 'react';
 import { Button } from 'antd';
 import { handleApiError } from '@/lib/http/handleApiError';
@@ -19,7 +18,6 @@ export interface SectionFilterValues {
   warehouseId: number | null;
   shedId: number | null;
   chamberId: number | null;
-  gateId: number | null;
   sectionType: string;
   limit: number;
 }
@@ -29,7 +27,6 @@ const validationSchema = Yup.object({
   warehouseId: Yup.number().nullable(),
   shedId: Yup.number().nullable(),
   chamberId: Yup.number().nullable(),
-  gateId: Yup.number().nullable(),
   sectionType: Yup.string().oneOf(['', ...SECTION_TYPES.map(t => t.value)]),
   limit: Yup.number().min(5).max(100),
 });
@@ -46,11 +43,10 @@ const SectionFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
   const [warehouses, setWarehouses] = useState<{ label: string; value: number }[]>([]);
   const [sheds, setSheds] = useState<{ label: string; value: number }[]>([]);
   const [chambers, setChambers] = useState<{ label: string; value: number }[]>([]);
-  const [gates, setGates] = useState<{ label: string; value: number }[]>([]);
+
   const [warehousesLoading, setWarehousesLoading] = useState(false);
   const [shedsLoading, setShedsLoading] = useState(false);
   const [chambersLoading, setChambersLoading] = useState(false);
-  const [gatesLoading, setGatesLoading] = useState(false);
 
   const formik = useFormik<SectionFilterValues>({
     initialValues: initial,
@@ -133,35 +129,7 @@ const SectionFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
     fetchChambers();
   }, [formik.values.shedId]);
 
-  useEffect(() => {
-    const fetchGates = async () => {
-      if (!formik.values.chamberId) {
-        setGates([]);
-        return;
-      }
-      setGatesLoading(true);
-      try {
-        const res = await GateService.fetchList({
-          limit: 1000,
-          chamberId: formik.values.chamberId,
-        });
-        setGates(
-          res.data.map((g: any) => ({
-            label: g.gateName,
-            value: g.id,
-          })),
-        );
-      } catch (e) {
-        handleApiError(e, toasts);
-      } finally {
-        setGatesLoading(false);
-      }
-    };
-    fetchGates();
-  }, [formik.values.chamberId]);
-
   const typeOptions = useMemo(() => [{ label: 'All', value: '' }, ...SECTION_TYPES], []);
-  // const statusOptions = useMemo(() => [{ label: 'All', value: '' }, ...SECTION_STATUSES], []);
   const limitOptions = useMemo(
     () =>
       [10, 20, 30, 50, 100].map(n => ({
@@ -180,7 +148,7 @@ const SectionFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
     >
       <FormikProvider value={formik}>
         <Form className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 rounded-xl border border-app-default bg-app-elevated p-4 sm:grid-cols-2 xl:grid-cols-4 dark:bg-gray-800 dark:border-gray-700">
+          <div className="grid grid-cols-1 gap-4 rounded-xl border border-app-default bg-app-elevated p-4 sm:grid-cols-2 xl:grid-cols-6 dark:bg-gray-800 dark:border-gray-700">
             <TextInput name="search" label="Search" placeholder="Name / Code" />
             <SelectInput
               name="warehouseId"
@@ -192,7 +160,6 @@ const SectionFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
                 formik.setFieldValue('warehouseId', val);
                 formik.setFieldValue('shedId', null);
                 formik.setFieldValue('chamberId', null);
-                formik.setFieldValue('gateId', null);
               }}
             />
             <SelectInput
@@ -205,7 +172,6 @@ const SectionFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
               onChange={val => {
                 formik.setFieldValue('shedId', val);
                 formik.setFieldValue('chamberId', null);
-                formik.setFieldValue('gateId', null);
               }}
             />
             <SelectInput
@@ -214,18 +180,6 @@ const SectionFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
               options={chambers as any}
               loading={chambersLoading}
               disabled={!formik.values.shedId}
-              searchEnabled
-              onChange={val => {
-                formik.setFieldValue('chamberId', val);
-                formik.setFieldValue('gateId', null);
-              }}
-            />
-            <SelectInput
-              name="gateId"
-              label="Gate"
-              options={gates as any}
-              loading={gatesLoading}
-              disabled={!formik.values.chamberId}
               searchEnabled
             />
             <SelectInput name="sectionType" label="Type" options={typeOptions as any} />
@@ -249,7 +203,6 @@ const SectionFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }
                   warehouseId: null,
                   shedId: null,
                   chamberId: null,
-                  gateId: null,
                   sectionType: '',
                   limit: 10,
                 });

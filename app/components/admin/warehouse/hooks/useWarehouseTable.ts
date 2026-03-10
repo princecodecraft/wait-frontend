@@ -63,8 +63,8 @@ export const useWarehouseTable = () => {
 
   const [loadingSheds, setLoadingSheds] = useState<Record<number | string, boolean>>({});
   const [loadingChambers, setLoadingChambers] = useState<Record<number | string, boolean>>({});
-  const [loadingGates, setLoadingGates] = useState<Record<number | string, boolean>>({});
   const [loadingSections, setLoadingSections] = useState<Record<number | string, boolean>>({});
+  const [loadingGates, setLoadingGates] = useState<Record<number | string, boolean>>({});
 
   useEffect(() => {
     const run = async () => {
@@ -224,16 +224,16 @@ export const useWarehouseTable = () => {
     warehouseId: number,
     shedId: number,
   ) => {
-    if (expanded && (!record.gates || record.gates.length === 0)) {
+    if (expanded && (!record.sections || record.sections.length === 0)) {
       try {
-        setLoadingGates(prev => ({ ...prev, [record.id]: true }));
-        const response = await GateService.fetchList({
+        setLoadingSections(prev => ({ ...prev, [record.id]: true }));
+        const response = await SectionService.fetchList({
           warehouseId,
           shedId,
           chamberId: record.id,
           limit: 1000,
         });
-        const gates = response.data || [];
+        const sections = response.data || [];
 
         setResult(prev => ({
           ...prev,
@@ -245,7 +245,7 @@ export const useWarehouseTable = () => {
                   if (s.id === shedId) {
                     return {
                       ...s,
-                      chambers: s.chambers?.map(c => (c.id === record.id ? { ...c, gates } : c)),
+                      chambers: s.chambers?.map(c => (c.id === record.id ? { ...c, sections } : c)),
                     };
                   }
                   return s;
@@ -255,34 +255,33 @@ export const useWarehouseTable = () => {
             return w;
           }),
         }));
-        console.log('Updated result with gates', gates);
       } catch (e) {
         handleApiError(e, toasts);
       } finally {
-        setLoadingGates(prev => ({ ...prev, [record.id]: false }));
+        setLoadingSections(prev => ({ ...prev, [record.id]: false }));
       }
     }
   };
 
-  const handleGateExpand = async (
+  const handleSectionExpand = async (
     expanded: boolean,
     record: any,
     warehouseId: number,
     shedId: number,
     chamberId: number,
   ) => {
-    if (expanded && (!record.sections || record.sections.length === 0)) {
+    if (expanded && (!record.gates || record.gates.length === 0)) {
       try {
-        setLoadingSections(prev => ({ ...prev, [record.id]: true }));
-        const response = await SectionService.fetchList({
+        setLoadingGates(prev => ({ ...prev, [record.id]: true }));
+        const response = await GateService.fetchList({
           warehouseId,
           shedId,
           chamberId,
-          gateId: record.id,
+          sectionId: record.id,
           limit: 1000,
         });
 
-        const sections = response.data || [];
+        const gates = response.data || [];
 
         setResult(prev => ({
           ...prev,
@@ -298,7 +297,7 @@ export const useWarehouseTable = () => {
                         if (c.id === chamberId) {
                           return {
                             ...c,
-                            gates: c.gates?.map(g => (g.id === record.id ? { ...g, sections } : g)),
+                            sections: c.sections?.map(sec => (sec.id === record.id ? { ...sec, gates } : sec)),
                           };
                         }
                         return c;
@@ -315,7 +314,7 @@ export const useWarehouseTable = () => {
       } catch (e) {
         handleApiError(e, toasts);
       } finally {
-        setLoadingSections(prev => ({ ...prev, [record.id]: false }));
+        setLoadingGates(prev => ({ ...prev, [record.id]: false }));
       }
     }
   };
@@ -367,13 +366,13 @@ export const useWarehouseTable = () => {
     setIsFilterOpen,
     loadingSheds,
     loadingChambers,
-    loadingGates,
     loadingSections,
+    loadingGates,
     fetchData,
     handleExpand,
     handleShedExpand,
     handleChamberExpand,
-    handleGateExpand,
+    handleSectionExpand,
     handleApplyFilters,
     handlePageChange,
     handleDelete,

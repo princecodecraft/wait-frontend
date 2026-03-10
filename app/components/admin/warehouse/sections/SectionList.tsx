@@ -1,13 +1,11 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { Table, Button, Badge, Modal, Pagination } from 'antd';
+import { Table, Button, Modal, Pagination } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
-  EditOutlined,
   PlusOutlined,
   ReloadOutlined,
-  DeleteOutlined,
   ExclamationCircleOutlined,
 } from '@ant-design/icons';
 import { SectionService } from '@/services/warehouse/section.service';
@@ -23,9 +21,13 @@ const defaultFilters: SectionFilterValues = {
   warehouseId: null,
   shedId: null,
   chamberId: null,
-  gateId: null,
   sectionType: '',
   limit: 10,
+};
+
+const formatMetric = (value?: string | number | null) => {
+  if (value === null || value === undefined || value === '') return '-';
+  return value;
 };
 
 const SectionList = () => {
@@ -55,7 +57,6 @@ const SectionList = () => {
       warehouseId: getNum('warehouseId'),
       shedId: getNum('shedId'),
       chamberId: getNum('chamberId'),
-      gateId: getNum('gateId'),
       sectionType: getStr('sectionType'),
       limit: getNum('limit') || 10,
     });
@@ -71,7 +72,6 @@ const SectionList = () => {
       if (nextFilters.warehouseId) params.set('warehouseId', String(nextFilters.warehouseId));
       if (nextFilters.shedId) params.set('shedId', String(nextFilters.shedId));
       if (nextFilters.chamberId) params.set('chamberId', String(nextFilters.chamberId));
-      if (nextFilters.gateId) params.set('gateId', String(nextFilters.gateId));
       if (nextFilters.sectionType) params.set('sectionType', nextFilters.sectionType);
 
       const qs = params.toString();
@@ -90,7 +90,6 @@ const SectionList = () => {
         warehouseId: filters.warehouseId || undefined,
         shedId: filters.shedId || undefined,
         chamberId: filters.chamberId || undefined,
-        gateId: filters.gateId || undefined,
         sectionType: filters.sectionType || undefined,
       };
       const res = await SectionService.fetchList(query);
@@ -187,9 +186,32 @@ const SectionList = () => {
         render: (_, record) => record.chamber?.chamberName || '-',
       },
       {
-        title: 'Gate',
-        key: 'gate',
-        render: (_, record) => record.gate?.gateName || '-',
+        title: 'Weight (MT)',
+        key: 'weight',
+        render: (_, record) => (
+          <div className="flex flex-col text-theme-xs">
+            <span className="text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap">
+              Curr: {formatMetric(record.currentWeight)} MT
+            </span>
+            <span className="text-app-muted dark:text-gray-400 whitespace-nowrap">
+              Max: {formatMetric(record.maxWeight)} MT
+            </span>
+          </div>
+        ),
+      },
+      {
+        title: 'Bags',
+        key: 'bags',
+        render: (_, record) => (
+          <div className="flex flex-col text-theme-xs">
+            <span className="text-blue-600 dark:text-blue-400 font-medium whitespace-nowrap">
+              Curr: {formatMetric(record.currentNoOfBags)}
+            </span>
+            <span className="text-app-muted dark:text-gray-400 whitespace-nowrap">
+              Max: {formatMetric(record.maxNoOfBags)}
+            </span>
+          </div>
+        ),
       },
       {
         title: 'Actions',

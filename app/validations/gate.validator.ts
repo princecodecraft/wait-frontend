@@ -6,6 +6,7 @@ export interface GateFormValues {
   warehouseId: number | null;
   shedId: number | null;
   chamberId: number | null;
+  sectionId: number | null;
 }
 
 export const buildGateSchema = () =>
@@ -17,6 +18,7 @@ export const buildGateSchema = () =>
     warehouseId: Yup.number().required('Warehouse is required'),
     shedId: Yup.number().required('Shed is required'),
     chamberId: Yup.number().required('Chamber is required'),
+    sectionId: Yup.number().required('Section is required'),
   });
 
 export const normalizeGateToFormValues = (gate?: Gate | null): GateFormValues => ({
@@ -24,15 +26,17 @@ export const normalizeGateToFormValues = (gate?: Gate | null): GateFormValues =>
   warehouseId: gate?.warehouseId ?? null,
   shedId: gate?.shedId ?? null,
   chamberId: gate?.chamberId ?? null,
+  sectionId: gate?.sectionId ?? null,
 });
 
 export const buildGatePayload = (
   values: GateFormValues,
-): Partial<CreateGatePayload> | Partial<UpdateGatePayload> => {
+): CreateGatePayload | UpdateGatePayload => {
   return {
     gateName: values.gateName,
     warehouseId: Number(values.warehouseId),
     shedId: Number(values.shedId),
     chamberId: Number(values.chamberId),
+    sectionId: Number(values.sectionId),
   };
 };

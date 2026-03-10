@@ -23,7 +23,6 @@ import {
   SectionFormValues,
 } from '@/validations/section.validator';
 import { ChamberService } from '@/services/warehouse/chamber.service';
-import { GateService } from '@/services/warehouse/gate.service';
 import { SectionService } from '@/services/warehouse/section.service';
 import { WarehouseService } from '@/services/warehouse/warehouse.service';
 import { ShedService } from '@/services/warehouse/shed.service';
@@ -39,7 +38,6 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
   const [warehouses, setWarehouses] = useState<{ label: string; value: number }[]>([]);
   const [sheds, setSheds] = useState<{ label: string; value: number }[]>([]);
   const [chambers, setChambers] = useState<{ label: string; value: number }[]>([]);
-  const [gates, setGates] = useState<{ label: string; value: number }[]>([]);
   const [isEditMode, setIsEditMode] = useState(mode === 'create');
 
   const validationSchema = useMemo(() => buildSectionSchema(), []);
@@ -47,7 +45,7 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
 
   const fetchWarehouses = useCallback(async () => {
     try {
-      const res = await WarehouseService.fetchList({ limit: 1000 }); // Fetch all
+      const res = await WarehouseService.fetchList({ limit: 1000 });
       setWarehouses(
         res.data.map((w: any) => ({
           label: w.warehouseName,
@@ -66,17 +64,11 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
     try {
       const res = await ShedService.fetchList({
         warehouseId,
-        warehouse_id: warehouseId,
         limit: 1000,
       } as any);
 
-      const filteredSheds = res.data.filter((s: any) => {
-        const shedWarehouseId = s.warehouseId || s.warehouse_id || s.warehouse?.id;
-        return Number(shedWarehouseId) === Number(warehouseId);
-      });
-
       setSheds(
-        filteredSheds.map((s: any) => ({
+        res.data.map((s: any) => ({
           label: s.shedName,
           value: s.id,
         })),
@@ -93,17 +85,11 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
     try {
       const res = await ChamberService.fetchList({
         shedId,
-        shed_id: shedId,
         limit: 1000,
       } as any);
 
-      const filteredChambers = res.data.filter((c: any) => {
-        const chamberShedId = c.shedId || c.shed_id || c.shed?.id;
-        return Number(chamberShedId) === Number(shedId);
-      });
-
       setChambers(
-        filteredChambers.map((c: any) => ({
+        res.data.map((c: any) => ({
           label: c.chamberName,
           value: c.id,
         })),
@@ -111,33 +97,6 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
     } catch (error) {
       if (!isCanceledError(error)) {
         toasts.error('Failed to fetch chambers');
-      }
-    }
-  }, []);
-
-  const fetchGates = useCallback(async (chamberId?: number) => {
-    if (!chamberId) return;
-    try {
-      const res = await GateService.fetchList({
-        chamberId,
-        chamber_id: chamberId,
-        limit: 1000,
-      } as any);
-
-      const filteredGates = res.data.filter((g: any) => {
-        const gateChamberId = g.chamberId || g.chamber_id || g.chamber?.id;
-        return Number(gateChamberId) === Number(chamberId);
-      });
-
-      setGates(
-        filteredGates.map((g: any) => ({
-          label: g.gateName,
-          value: g.id,
-        })),
-      );
-    } catch (error) {
-      if (!isCanceledError(error)) {
-        toasts.error('Failed to fetch gates');
       }
     }
   }, []);
@@ -178,7 +137,6 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
     } else {
       setSheds([]);
       setChambers([]);
-      setGates([]);
     }
   }, [formik.values.warehouseId, fetchSheds]);
 
@@ -187,17 +145,8 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
       fetchChambers(Number(formik.values.shedId));
     } else {
       setChambers([]);
-      setGates([]);
     }
   }, [formik.values.shedId, fetchChambers]);
-
-  useEffect(() => {
-    if (formik.values.chamberId) {
-      fetchGates(Number(formik.values.chamberId));
-    } else {
-      setGates([]);
-    }
-  }, [formik.values.chamberId, fetchGates]);
 
   useEffect(() => {
     if (mode === 'create' && formik.values.sectionName && formik.values.sectionType) {
@@ -216,7 +165,6 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
     }
   }, [formik.values.sectionName, formik.values.sectionType, mode, formik.setFieldValue]);
 
-  // Calculations using useMemo
   const maxNoOfBags = useMemo(() => {
     const weight = Number(formik.values.maxWeight) || 0;
     return weight * 20;
@@ -227,7 +175,6 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
     return weight * 20;
   }, [formik.values.currentWeight]);
 
-  // Syncing dependent values using useEffect
   useEffect(() => {
     formik.setFieldValue('maxNoOfBags', maxNoOfBags > 0 ? Math.floor(maxNoOfBags) : '');
   }, [maxNoOfBags]);
@@ -266,7 +213,6 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
                 formik.setFieldValue('warehouseId', value);
                 formik.setFieldValue('shedId', null);
                 formik.setFieldValue('chamberId', null);
-                formik.setFieldValue('gateId', null);
               }}
               disabled={!isEditMode || warehouses.length === 0}
             />
@@ -280,26 +226,15 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
               onChange={value => {
                 formik.setFieldValue('shedId', value);
                 formik.setFieldValue('chamberId', null);
-                formik.setFieldValue('gateId', null);
               }}
             />
             <SelectInput
               name="chamberId"
               label="Chamber"
+              required
               options={chambers as any}
               loading={chambers.length === 0 && !!formik.values.shedId}
               disabled={!isEditMode || !formik.values.shedId}
-              onChange={value => {
-                formik.setFieldValue('chamberId', value);
-                formik.setFieldValue('gateId', null);
-              }}
-            />
-            <SelectInput
-              name="gateId"
-              label="Gate"
-              options={gates as any}
-              loading={gates.length === 0 && !!formik.values.chamberId}
-              disabled={!isEditMode || !formik.values.chamberId}
             />
             <SelectInput
               name="sectionType"
@@ -313,12 +248,10 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
 
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Max Storage Card */}
               <div className="relative overflow-hidden rounded-xl border border-app-default bg-gradient-to-br from-app-surface to-app-elevated p-6 shadow-theme-sm transition-all hover:shadow-theme-md dark:from-gray-800 dark:to-gray-900 dark:border-gray-700">
                 <div className="absolute -right-6 -top-6 text-app-primary/5 dark:text-white/5">
                   <Weight size={120} />
                 </div>
-
                 <div className="relative z-10">
                   <div className="mb-6 flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
@@ -328,7 +261,6 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
                       Max Storage Capacity
                     </h4>
                   </div>
-
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <TextInput
                       name="maxWeight"
@@ -351,12 +283,10 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
                 </div>
               </div>
 
-              {/* Current Storage Card */}
               <div className="relative overflow-hidden rounded-xl border border-app-default bg-gradient-to-br from-app-surface to-app-elevated p-6 shadow-theme-sm transition-all hover:shadow-theme-md dark:from-gray-800 dark:to-gray-900 dark:border-gray-700">
                 <div className="absolute -right-6 -top-6 text-emerald-500/5 dark:text-emerald-400/5">
                   <Package size={120} />
                 </div>
-
                 <div className="relative z-10">
                   <div className="mb-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -378,20 +308,17 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
                       </span>
                     </div>
                   </div>
-
                   <div className="mb-6 space-y-1.5">
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
                       <div
-                        className={`h-full rounded-full transition-all duration-700 ease-out ${
-                          utilization > 90
+                        className={`h-full rounded-full transition-all duration-700 ease-out ${utilization > 90
                             ? 'bg-gradient-to-r from-red-500 to-orange-400'
                             : 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                        }`}
+                          }`}
                         style={{ width: `${utilization}%` }}
                       />
                     </div>
                   </div>
-
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <TextInput
                       name="currentWeight"

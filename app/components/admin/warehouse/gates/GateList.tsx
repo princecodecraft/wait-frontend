@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { Table, Button, Badge, Modal, Pagination } from 'antd';
+import { Table, Button, Modal, Pagination } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { PlusOutlined, ReloadOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { GateService } from '@/services/warehouse/gate.service';
@@ -17,6 +17,7 @@ const defaultFilters: GateFilterValues = {
   warehouseId: null,
   shedId: null,
   chamberId: null,
+  sectionId: null,
   limit: 10,
 };
 
@@ -47,6 +48,7 @@ const GateList = () => {
       warehouseId: getNum('warehouseId'),
       shedId: getNum('shedId'),
       chamberId: getNum('chamberId'),
+      sectionId: getNum('sectionId'),
       limit: getNum('limit') || 10,
     });
     setPage(getNum('page') || 1);
@@ -61,6 +63,7 @@ const GateList = () => {
       if (nextFilters.warehouseId) params.set('warehouseId', String(nextFilters.warehouseId));
       if (nextFilters.shedId) params.set('shedId', String(nextFilters.shedId));
       if (nextFilters.chamberId) params.set('chamberId', String(nextFilters.chamberId));
+      if (nextFilters.sectionId) params.set('sectionId', String(nextFilters.sectionId));
 
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname);
@@ -78,6 +81,7 @@ const GateList = () => {
         warehouseId: filters.warehouseId || undefined,
         shedId: filters.shedId || undefined,
         chamberId: filters.chamberId || undefined,
+        sectionId: filters.sectionId || undefined,
       };
       const res = await GateService.fetchList(query);
       setData(res.data);
@@ -153,18 +157,22 @@ const GateList = () => {
       {
         title: 'Warehouse',
         key: 'warehouse',
-        render: (_, record) =>
-          record.Warehouse?.warehouseName || record.warehouse?.warehouseName || '-',
+        render: (_, record) => record.warehouse?.warehouseName || '-',
       },
       {
         title: 'Shed',
         key: 'shed',
-        render: (_, record) => record.Shed?.shedName || record.shed?.shedName || '-',
+        render: (_, record) => record.shed?.shedName || '-',
       },
       {
         title: 'Chamber',
         key: 'chamber',
-        render: (_, record) => record.Chamber?.chamberName || record.chamber?.chamberName || '-',
+        render: (_, record) => record.chamber?.chamberName || '-',
+      },
+      {
+        title: 'Section',
+        key: 'section',
+        render: (_, record) => record.section?.sectionName || '-',
       },
       {
         title: 'Actions',

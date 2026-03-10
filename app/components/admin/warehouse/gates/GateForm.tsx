@@ -20,6 +20,7 @@ import { GateService } from '@/services/warehouse/gate.service';
 import { WarehouseService } from '@/services/warehouse/warehouse.service';
 import { ShedService } from '@/services/warehouse/shed.service';
 import { ChamberService } from '@/services/warehouse/chamber.service';
+import { SectionService } from '@/services/warehouse/section.service';
 
 interface GateFormProps {
   mode: 'create' | 'update';
@@ -32,6 +33,7 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
   const [warehouses, setWarehouses] = useState<{ label: string; value: number }[]>([]);
   const [sheds, setSheds] = useState<{ label: string; value: number }[]>([]);
   const [chambers, setChambers] = useState<{ label: string; value: number }[]>([]);
+  const [sections, setSections] = useState<{ label: string; value: number }[]>([]);
   const [loading, setLoading] = useState(false);
   const [isEditMode, setIsEditMode] = useState(mode === 'create');
 
@@ -58,17 +60,11 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
     try {
       const res = await ShedService.fetchList({
         warehouseId,
-        warehouse_id: warehouseId,
         limit: 1000,
       } as any);
 
-      const filteredSheds = res.data.filter((s: any) => {
-        const shedWarehouseId = s.warehouseId || s.warehouse_id || s.warehouse?.id;
-        return Number(shedWarehouseId) === Number(warehouseId);
-      });
-
       setSheds(
-        filteredSheds.map((s: any) => ({
+        res.data.map((s: any) => ({
           label: s.shedName,
           value: s.id,
         })),
@@ -84,17 +80,11 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
     try {
       const res = await ChamberService.fetchList({
         shedId,
-        shed_id: shedId,
         limit: 1000,
       } as any);
 
-      const filteredChambers = res.data.filter((c: any) => {
-        const chamberShedId = c.shedId || c.shed_id || c.shed?.id;
-        return Number(chamberShedId) === Number(shedId);
-      });
-
       setChambers(
-        filteredChambers.map((c: any) => ({
+        res.data.map((c: any) => ({
           label: c.chamberName,
           value: c.id,
         })),
@@ -102,6 +92,26 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
     } catch (error) {
       if (!isCanceledError(error)) {
         toasts.error('Failed to fetch chambers');
+      }
+    }
+  }, []);
+
+  const fetchSections = useCallback(async (chamberId: number) => {
+    try {
+      const res = await SectionService.fetchList({
+        chamberId,
+        limit: 1000,
+      } as any);
+
+      setSections(
+        res.data.map((s: any) => ({
+          label: s.sectionName,
+          value: s.id,
+        })),
+      );
+    } catch (error) {
+      if (!isCanceledError(error)) {
+        toasts.error('Failed to fetch sections');
       }
     }
   }, []);
@@ -142,6 +152,7 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
     } else {
       setSheds([]);
       setChambers([]);
+      setSections([]);
     }
   }, [formik.values.warehouseId, fetchSheds]);
 
@@ -150,8 +161,17 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
       fetchChambers(Number(formik.values.shedId));
     } else {
       setChambers([]);
+      setSections([]);
     }
   }, [formik.values.shedId, fetchChambers]);
+
+  useEffect(() => {
+    if (formik.values.chamberId) {
+      fetchSections(Number(formik.values.chamberId));
+    } else {
+      setSections([]);
+    }
+  }, [formik.values.chamberId, fetchSections]);
 
   return (
     <Card className="w-full">
@@ -175,6 +195,7 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
                 formik.setFieldValue('warehouseId', val);
                 formik.setFieldValue('shedId', null);
                 formik.setFieldValue('chamberId', null);
+                formik.setFieldValue('sectionId', null);
               }}
             />
             <SelectInput
@@ -187,6 +208,7 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
               onChange={val => {
                 formik.setFieldValue('shedId', val);
                 formik.setFieldValue('chamberId', null);
+                formik.setFieldValue('sectionId', null);
               }}
             />
             <SelectInput
@@ -196,6 +218,18 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
               required
               loading={chambers.length === 0 && !!formik.values.shedId}
               disabled={!isEditMode || !formik.values.shedId}
+              onChange={val => {
+                formik.setFieldValue('chamberId', val);
+                formik.setFieldValue('sectionId', null);
+              }}
+            />
+            <SelectInput
+              name="sectionId"
+              label="Section"
+              options={sections as any}
+              required
+              loading={sections.length === 0 && !!formik.values.chamberId}
+              disabled={!isEditMode || !formik.values.chamberId}
             />
             <TextInput name="gateName" label="Gate Name" required disabled={!isEditMode} />
           </div>
