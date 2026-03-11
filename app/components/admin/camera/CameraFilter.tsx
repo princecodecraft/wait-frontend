@@ -51,12 +51,7 @@ const CameraFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }:
       <FormikProvider value={formik}>
         <Form className="space-y-4">
           <div className="grid grid-cols-1 gap-4 rounded-xl border border-app-default bg-app-elevated p-4 sm:grid-cols-2 xl:grid-cols-4">
-            <TextInput
-              name="search"
-              label="Search"
-              placeholder="Name / Code"
-              disabled={loading}
-            />
+            <TextInput name="search" label="Search" placeholder="Name / Code" disabled={loading} />
             <SelectInput
               name="deviceType"
               label="Device Type"
