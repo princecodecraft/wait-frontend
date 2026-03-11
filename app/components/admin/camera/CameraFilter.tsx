@@ -54,7 +54,7 @@ const CameraFilter = ({ isFilterOpen, toggleFilter, initial, onApply, loading }:
             <TextInput
               name="search"
               label="Search"
-              placeholder="Name / Code / Location"
+              placeholder="Name / Code"
               disabled={loading}
             />
             <SelectInput

@@ -2,7 +2,7 @@
 
 import { useFormik, FormikProvider, Form } from 'formik';
 import * as Yup from 'yup';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   CameraDeviceService,
@@ -11,10 +11,14 @@ import {
 } from '@/services/cameras/camera.service';
 import { StreamingService } from '@/services/streaming/streaming.service';
 import { WarehouseService, Warehouse } from '@/services/warehouse/warehouse.service';
-import {
-  DeviceLocationService,
-  DeviceLocation,
-} from '@/services/deviceLocation/deviceLocation.service';
+import { ShedService } from '@/services/warehouse/shed.service';
+import { ChamberService } from '@/services/warehouse/chamber.service';
+import { SectionService } from '@/services/warehouse/section.service';
+import { GateService } from '@/services/warehouse/gate.service';
+import { Shed } from '@/types/shed.types';
+import { Chamber } from '@/types/chamber.types';
+import { Section } from '@/types/section.types';
+import { Gate } from '@/types/gate.types';
 import { CameraDevice, DEVICE_TYPES } from '@/types/camera.types';
 import TextInput from '@/components/common/form/TextInput';
 import SelectInput from '@/components/common/form/SelectInput';
@@ -43,7 +47,10 @@ interface FormValues {
   deviceSubTypeId: number | null;
   warehouseId: number | null;
   cameraMappingId: number | null;
-  location: string | null;
+  shedId: number | null;
+  chamberId: number | null;
+  sectionId: number | null;
+  gateId: number | null;
   firmwareVersion: string | null;
   ipAddress: string | null;
   manufacturer: string | null;
@@ -65,8 +72,16 @@ const CameraForm = ({ mode, device }: Props) => {
   const [deviceTypes, setDeviceTypes] = useState<any[]>([]);
   const [deviceSubTypes, setDeviceSubTypes] = useState<any[]>([]);
   const [loadingTypes, setLoadingTypes] = useState(false);
-  const [deviceLocations, setDeviceLocations] = useState<DeviceLocation[]>([]);
-  const [locationsLoading, setLocationsLoading] = useState(false);
+
+  // Hierarchy states
+  const [sheds, setSheds] = useState<Shed[]>([]);
+  const [chambers, setChambers] = useState<Chamber[]>([]);
+  const [sections, setSections] = useState<Section[]>([]);
+  const [gates, setGates] = useState<Gate[]>([]);
+  const [shedsLoading, setShedsLoading] = useState(false);
+  const [chambersLoading, setChambersLoading] = useState(false);
+  const [sectionsLoading, setSectionsLoading] = useState(false);
+  const [gatesLoading, setGatesLoading] = useState(false);
 
   const initialValues: FormValues = useMemo(
     () => ({
@@ -80,7 +95,10 @@ const CameraForm = ({ mode, device }: Props) => {
       deviceSubTypeId: device?.deviceSubTypeId ?? null,
       warehouseId: device?.warehouseId ?? null,
       cameraMappingId: device?.cameraMappingId ?? null,
-      location: device?.location ?? null,
+      shedId: device?.shedId ?? null,
+      chamberId: device?.chamberId ?? null,
+      sectionId: device?.sectionId ?? null,
+      gateId: device?.gateId ?? null,
       firmwareVersion: device?.firmwareVersion ?? null,
       ipAddress: device?.ipAddress ?? null,
       manufacturer: device?.manufacturer ?? null,
@@ -132,7 +150,6 @@ const CameraForm = ({ mode, device }: Props) => {
             deviceType: (values.deviceType as string)!,
             warehouseId: values.warehouseId!,
             warehouse: selectedWarehouse || null,
-            location: safeTrim(values.location) || null,
             firmwareVersion: safeTrim(values.firmwareVersion) || null,
             ipAddress: safeTrim(values.ipAddress) || null,
             manufacturer: safeTrim(values.manufacturer) || null,
@@ -143,6 +160,12 @@ const CameraForm = ({ mode, device }: Props) => {
             deviceTypeId: values.deviceTypeId,
             deviceSubTypeId: values.deviceSubTypeId,
             cameraMappingId: values.cameraMappingId,
+            shedId: values.shedId,
+            ShedId: values.shedId,
+            chamberId: values.chamberId,
+            sectionId: values.sectionId,
+            gateId: values.gateId,
+            WarehouseId: values.warehouseId,
             description: safeTrim(values.description) || null,
             config: {
               ...(values.config || {}),
@@ -182,12 +205,17 @@ const CameraForm = ({ mode, device }: Props) => {
           toasts.success('Camera created');
         } else if (mode === 'update' && device?.id) {
           const updatePayload: UpdateCameraDevicePayload = {
-            location: safeTrim(values.location) || null,
             warehouseId: values.warehouseId,
             warehouse: selectedWarehouse || null,
             deviceTypeId: values.deviceTypeId,
             deviceSubTypeId: values.deviceSubTypeId,
             cameraMappingId: values.cameraMappingId,
+            shedId: values.shedId,
+            ShedId: values.shedId,
+            WarehouseId: values.warehouseId,
+            chamberId: values.chamberId,
+            sectionId: values.sectionId,
+            gateId: values.gateId,
             firmwareVersion: safeTrim(values.firmwareVersion) || null,
             ipAddress: safeTrim(values.ipAddress) || null,
             manufacturer: safeTrim(values.manufacturer) || null,
@@ -260,29 +288,64 @@ const CameraForm = ({ mode, device }: Props) => {
     loadDeviceTypes();
   }, []);
 
-  // Fetch Device Locations based on Warehouse
-  useEffect(() => {
-    if (!formik.values.warehouseId) {
-      setDeviceLocations([]);
-      return;
+  // Hierarchy Fetchers
+  const fetchSheds = useCallback(async (warehouseId: number) => {
+    setShedsLoading(true);
+    try {
+      const res = await ShedService.fetchList({ warehouseId, limit: 1000 });
+      setSheds(res.data || []);
+    } catch (error) {
+      handleApiError(error, toasts);
+    } finally {
+      setShedsLoading(false);
     }
+  }, []);
 
-    const fetchLocations = async () => {
-      setLocationsLoading(true);
-      try {
-        const locations = await DeviceLocationService.fetchByWarehouseId(
-          formik.values.warehouseId!,
-        );
-        setDeviceLocations(locations);
-      } catch (error) {
-        handleApiError(error, toasts);
-      } finally {
-        setLocationsLoading(false);
-      }
-    };
+  const fetchChambers = useCallback(async (shedId: number) => {
+    setChambersLoading(true);
+    try {
+      const res = await ChamberService.fetchList({ shedId, limit: 1000 });
+      setChambers(res.data || []);
+    } catch (error) {
+      handleApiError(error, toasts);
+    } finally {
+      setChambersLoading(false);
+    }
+  }, []);
 
-    fetchLocations();
-  }, [formik.values.warehouseId]);
+  const fetchSections = useCallback(async (chamberId: number) => {
+    setSectionsLoading(true);
+    try {
+      const res = await SectionService.fetchList({ chamberId, limit: 1000 });
+      setSections(res.data || []);
+    } catch (error) {
+      handleApiError(error, toasts);
+    } finally {
+      setSectionsLoading(false);
+    }
+  }, []);
+
+  const fetchGates = useCallback(async (sectionId: number) => {
+    setGatesLoading(true);
+    try {
+      const res = await GateService.fetchList({ sectionId, limit: 1000 });
+      setGates(res.data || []);
+    } catch (error) {
+      handleApiError(error, toasts);
+    } finally {
+      setGatesLoading(false);
+    }
+  }, []);
+
+  // Initial hierarchy data fetch (for edit mode)
+  useEffect(() => {
+    if (mode === 'update' && device) {
+      if (device.warehouseId) fetchSheds(device.warehouseId);
+      if (device.shedId) fetchChambers(device.shedId);
+      if (device.chamberId) fetchSections(device.chamberId);
+      if (device.sectionId) fetchGates(device.sectionId);
+    }
+  }, [mode, device, fetchSheds, fetchChambers, fetchSections, fetchGates]);
 
   const selectedDeviceType = useMemo(() => {
     return deviceTypes.find(dt => dt.id === formik.values.deviceTypeId);
@@ -362,29 +425,81 @@ const CameraForm = ({ mode, device }: Props) => {
                   label: w.warehouseName,
                   value: w.id,
                 }))}
+                onChange={value => {
+                  formik.setFieldValue('warehouseId', value);
+                  formik.setFieldValue('shedId', null);
+                  formik.setFieldValue('chamberId', null);
+                  formik.setFieldValue('sectionId', null);
+                  formik.setFieldValue('gateId', null);
+                  if (value) fetchSheds(Number(value));
+                  else setSheds([]);
+                }}
                 disabled={formik.isSubmitting}
                 placeholder={warehousesLoading ? 'Loading...' : 'Select warehouse'}
               />
               <SelectInput
-                label="Camera Location"
-                name="cameraMappingId"
-                placeholder={
-                  !formik.values.warehouseId
-                    ? 'Select warehouse first'
-                    : locationsLoading
-                      ? 'Loading...'
-                      : 'Select location'
-                }
-                options={deviceLocations.map(loc => ({
-                  label: loc.location,
-                  value: loc.id,
+                label="Shed"
+                name="shedId"
+                placeholder={formik.values.warehouseId ? 'Select shed' : 'Select warehouse first'}
+                options={sheds.map(s => ({
+                  label: s.shedName,
+                  value: s.id,
                 }))}
                 onChange={value => {
-                  formik.setFieldValue('cameraMappingId', value);
-                  const selectedLoc = deviceLocations.find(l => l.id === value);
-                  formik.setFieldValue('location', selectedLoc?.location || null);
+                  formik.setFieldValue('shedId', value);
+                  formik.setFieldValue('chamberId', null);
+                  formik.setFieldValue('sectionId', null);
+                  formik.setFieldValue('gateId', null);
+                  if (value) fetchChambers(Number(value));
+                  else setChambers([]);
                 }}
-                disabled={!formik.values.warehouseId || locationsLoading}
+                disabled={!formik.values.warehouseId || shedsLoading}
+              />
+              <SelectInput
+                label="Chamber"
+                name="chamberId"
+                placeholder={formik.values.shedId ? 'Select chamber' : 'Select shed first'}
+                options={chambers.map(c => ({
+                  label: c.chamberName,
+                  value: c.id,
+                }))}
+                onChange={value => {
+                  formik.setFieldValue('chamberId', value);
+                  formik.setFieldValue('sectionId', null);
+                  formik.setFieldValue('gateId', null);
+                  if (value) fetchSections(Number(value));
+                  else setSections([]);
+                }}
+                disabled={!formik.values.shedId || chambersLoading}
+              />
+              <SelectInput
+                label="Section"
+                name="sectionId"
+                placeholder={formik.values.chamberId ? 'Select section' : 'Select chamber first'}
+                options={sections.map(s => ({
+                  label: s.sectionName,
+                  value: s.id,
+                }))}
+                onChange={value => {
+                  formik.setFieldValue('sectionId', value);
+                  formik.setFieldValue('gateId', null);
+                  if (value) fetchGates(Number(value));
+                  else setGates([]);
+                }}
+                disabled={!formik.values.chamberId || sectionsLoading}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <SelectInput
+                label="Gate"
+                name="gateId"
+                placeholder={formik.values.sectionId ? 'Select gate' : 'Select section first'}
+                options={gates.map(g => ({
+                  label: g.gateName,
+                  value: g.id,
+                }))}
+                disabled={!formik.values.sectionId || gatesLoading}
               />
               <SelectInput
                 label="Device Type"
@@ -533,6 +648,10 @@ const CameraForm = ({ mode, device }: Props) => {
         deviceType={formik.values.deviceType || undefined}
         deviceTypeId={formik.values.deviceTypeId || undefined}
         deviceSubTypeId={formik.values.deviceSubTypeId || undefined}
+        shedId={formik.values.shedId}
+        chamberId={formik.values.chamberId}
+        sectionId={formik.values.sectionId}
+        gateId={formik.values.gateId}
       />
     </div>
   );

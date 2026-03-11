@@ -9,7 +9,13 @@ export interface CreateCameraDevicePayload {
   deviceName: string;
   deviceCode: string;
   deviceType: string;
+  shedId?: number | null;
+  ShedId?: number | null;
+  chamberId?: number | null;
+  sectionId?: number | null;
+  gateId?: number | null;
   warehouseId?: number | null;
+  WarehouseId?: number | null;
   warehouse?: Warehouse | null;
   stateId?: number | null;
   districtId?: number | null;

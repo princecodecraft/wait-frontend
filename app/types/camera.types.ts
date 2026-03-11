@@ -10,6 +10,10 @@ export interface CameraDevice {
   districtId?: number | null;
   warehouseId?: number | null;
   warehouse?: Warehouse | null;
+  shedId?: number | null;
+  chamberId?: number | null;
+  sectionId?: number | null;
+  gateId?: number | null;
   location?: string | null;
   deviceTypeId?: number | null;
   deviceSubTypeId?: number | null;
@@ -46,6 +50,10 @@ export interface CameraDeviceQuery {
   sortBy?: string;
   sortOrder?: 'ASC' | 'DESC';
   warehouseId?: number;
+  shedId?: number;
+  chamberId?: number;
+  sectionId?: number;
+  gateId?: number;
 }
 
 export const DEVICE_SORT_FIELDS = [

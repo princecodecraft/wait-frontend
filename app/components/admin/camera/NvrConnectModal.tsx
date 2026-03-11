@@ -28,6 +28,10 @@ interface Props {
   deviceTypeId?: number;
   deviceSubType?: string;
   deviceSubTypeId?: number;
+  shedId?: number | null;
+  chamberId?: number | null;
+  sectionId?: number | null;
+  gateId?: number | null;
 }
 
 export default function NvrConnectModal({
@@ -40,6 +44,10 @@ export default function NvrConnectModal({
   deviceTypeId,
   deviceSubType,
   deviceSubTypeId,
+  shedId,
+  chamberId,
+  sectionId,
+  gateId,
 }: Props) {
   const router = useRouter();
 
@@ -117,6 +125,12 @@ export default function NvrConnectModal({
           deviceType: deviceType,
           deviceTypeId: deviceTypeId,
           deviceSubTypeId: deviceSubTypeId,
+          shedId: shedId,
+          ShedId: shedId,
+          chamberId: chamberId,
+          sectionId: sectionId,
+          gateId: gateId,
+          WarehouseId: warehouseId,
           deviceName: c.camera_name,
           deviceCode: `CAM_${warehouseId}_CH${c.channel}`,
           warehouseId,
