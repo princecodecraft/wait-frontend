@@ -5,11 +5,7 @@ import { Formik, Form } from 'formik';
 import SelectInput from '@/components/common/form/SelectInput';
 import HlsPlayer from '@/components/admin/camera/HlsPlayer';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
-import {
-  VideoCameraOutlined,
-  PlayCircleOutlined,
-  SearchOutlined,
-} from '@ant-design/icons';
+import { VideoCameraOutlined, PlayCircleOutlined, SearchOutlined } from '@ant-design/icons';
 import { Warehouse } from '@/services/warehouse/warehouse.service';
 
 export interface CameraData {
@@ -41,9 +37,7 @@ const CameraGridItem = ({ camera, mounted, isOnline, shouldAutoPlay }: CameraGri
 
   return (
     <div className="group relative overflow-hidden bg-black transition-all duration-700">
-      <div
-        className="relative aspect-video overflow-hidden transition-all duration-500"
-      >
+      <div className="relative aspect-video overflow-hidden transition-all duration-500">
         {mounted && isPlaying && <HlsPlayer src={camera.videoURL!} />}
 
         {mounted && !isPlaying && isLive && (
@@ -74,7 +68,6 @@ const CameraGridItem = ({ camera, mounted, isOnline, shouldAutoPlay }: CameraGri
             </div>
           </div>
         </div>
-
 
         {!isLive && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-950/60 text-white/40 gap-3 z-10 transition-all duration-500 group-hover:bg-gray-950/40">
@@ -120,46 +113,49 @@ export default function CameraWall({
     <div className="w-full bg-white border border-app-default overflow-hidden shadow-theme-sm dark:bg-gray-800 dark:border-gray-800">
       <div className="p-8 pb-0">
         <div className="mb-6 space-y-6">
-            <div className={`flex flex-col gap-4 lg:flex-row lg:items-center ${hideHeader ? 'lg:justify-end' : 'lg:justify-between'}`}>
-              {!hideHeader && (
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-[var(--color-app-primary)] mb-0.5">
-                    <PlayCircleOutlined className="text-xl" />
-                    <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 dark:text-gray-400">
-                      All Warehouse Wall
-                    </span>
-                  </div>
-                  <h2 className="text-2xl font-black text-app-primary md:text-3xl tracking-tight leading-none uppercase dark:text-white">
-                    Live Monitoring Wall
-                  </h2>
-                  <p className="text-xs text-app-muted font-bold tracking-widest uppercase dark:text-gray-400">
-                    <span className="text-app-primary">{filteredCameras.length}</span> Active Stream
-                    Nodes
-                  </p>
+          <div
+            className={`flex flex-col gap-4 lg:flex-row lg:items-center ${hideHeader ? 'lg:justify-end' : 'lg:justify-between'}`}
+          >
+            {!hideHeader && (
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-[var(--color-app-primary)] mb-0.5">
+                  <PlayCircleOutlined className="text-xl" />
+                  <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-80 dark:text-gray-400">
+                    All Warehouse Wall
+                  </span>
                 </div>
-              )}
+                <h2 className="text-2xl font-black text-app-primary md:text-3xl tracking-tight leading-none uppercase dark:text-white">
+                  Live Monitoring Wall
+                </h2>
+                <p className="text-xs text-app-muted font-bold tracking-widest uppercase dark:text-gray-400">
+                  <span className="text-app-primary">{filteredCameras.length}</span> Active Stream
+                  Nodes
+                </p>
+              </div>
+            )}
 
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-1 bg-gray-100/50 p-1.5 border border-app-default shadow-inner dark:bg-gray-700/50 dark:border-gray-600">
-                  {[2, 3, 4, 5].map(size => (
-                    <button
-                      key={size}
-                      type="button"
-                      onClick={() => setGridView(size as 2 | 3 | 4 | 5)}
-                      className={`
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-1 bg-gray-100/50 p-1.5 border border-app-default shadow-inner dark:bg-gray-700/50 dark:border-gray-600">
+                {[2, 3, 4, 5].map(size => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => setGridView(size as 2 | 3 | 4 | 5)}
+                    className={`
                       px-4 py-2 text-[10px] font-black tracking-widest transition-all duration-300
-                      ${gridView === size
+                      ${
+                        gridView === size
                           ? 'bg-white text-app-primary shadow-sm border border-app-default dark:bg-gray-600 dark:text-white dark:border-gray-500'
                           : 'text-app-muted hover:text-app-primary dark:text-gray-400 dark:hover:text-white'
-                        }
+                      }
                     `}
-                    >
-                      {size}×{size}
-                    </button>
-                  ))}
-                </div>
+                  >
+                    {size}×{size}
+                  </button>
+                ))}
               </div>
             </div>
+          </div>
 
           <div className="flex flex-col sm:flex-row gap-4 items-center justify-between border-t border-app-default pt-6 dark:border-gray-700">
             <div className="relative w-full sm:flex-1 max-w-md">
@@ -179,7 +175,7 @@ export default function CameraWall({
               <Formik
                 initialValues={{ warehouse: selectedWarehouseId }}
                 enableReinitialize
-                onSubmit={() => { }}
+                onSubmit={() => {}}
               >
                 {({ setFieldValue }) => (
                   <Form>

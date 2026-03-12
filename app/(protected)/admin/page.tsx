@@ -1,8 +1,6 @@
 'use client';
 
-import {
-  PlayCircleOutlined,
-} from '@ant-design/icons';
+import { PlayCircleOutlined } from '@ant-design/icons';
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import {
   Chart,
@@ -14,17 +12,17 @@ import {
   Tooltip,
 } from 'chart.js';
 import { DatePicker, Spin, Table, Tag, Typography, Button, Modal, Drawer, Timeline } from 'antd';
-import {
-  Clock,
-  History,
-  PlayCircle,
-} from 'lucide-react';
+import { Clock, History, PlayCircle } from 'lucide-react';
 import CameraWall from '@/components/admin/camera/CameraWall';
 import { WarehouseService, Warehouse } from '@/services/warehouse/warehouse.service';
 import { CameraDeviceService } from '@/services/cameras/camera.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
-import { DashboardData, DashboardService, PeriodStats } from '@/services/dashboard/dashboard.service';
+import {
+  DashboardData,
+  DashboardService,
+  PeriodStats,
+} from '@/services/dashboard/dashboard.service';
 
 const { Title, Text } = Typography;
 
@@ -75,13 +73,7 @@ const ValueTile = ({
   );
 };
 
-const OperationalSnapshot = ({
-  rangeLabel,
-  data,
-}: {
-  rangeLabel: string;
-  data?: PeriodStats;
-}) => (
+const OperationalSnapshot = ({ rangeLabel, data }: { rangeLabel: string; data?: PeriodStats }) => (
   <section className="border-b border-app-default p-4 last:border-b-0 sm:p-5 dark:border-gray-700">
     <div className="mb-2">
       <DatePicker
@@ -336,10 +328,11 @@ export default function AdminPage() {
         key: 'purpose',
         render: (purpose: string) => (
           <span
-            className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider border shadow-sm ${purpose === 'Loading'
-              ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-800'
-              : 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-800'
-              }`}
+            className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider border shadow-sm ${
+              purpose === 'Loading'
+                ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-800'
+                : 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-800'
+            }`}
           >
             {purpose}
           </span>
@@ -692,7 +685,6 @@ export default function AdminPage() {
             </div>
           </div>
         </div>
-
 
         <div className="relative">
           <CameraWall

@@ -58,9 +58,8 @@ export interface DashboardData {
 
 export class DashboardService {
   static async fetchDashboardData(): Promise<DashboardData> {
-    const response: AxiosResponse<ApiResponse<{ dashboard: DashboardData }>> = await axiosClient.get(
-      API_ENDPOINTS.DASHBOARD,
-    );
+    const response: AxiosResponse<ApiResponse<{ dashboard: DashboardData }>> =
+      await axiosClient.get(API_ENDPOINTS.DASHBOARD);
     return response.data.data.dashboard;
   }
 }

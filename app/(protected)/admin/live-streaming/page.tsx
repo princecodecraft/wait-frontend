@@ -85,13 +85,12 @@ export default function LiveStreamingPage() {
       />
 
       <div className="relative">
-
         <div className="relative">
           <CameraWall
             cameras={cameras}
             warehouses={warehouses}
             selectedWarehouseId={selectedWarehouseId}
-            onWarehouseChange={(id) => setSelectedWarehouseId(id)}
+            onWarehouseChange={id => setSelectedWarehouseId(id)}
             hideHeader={true}
           />
         </div>

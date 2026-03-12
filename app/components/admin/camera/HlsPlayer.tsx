@@ -179,7 +179,6 @@ export default function HlsPlayer({ src, onLive, onError }: Props) {
         controlsList="nodownload noplaybackrate"
         disablePictureInPicture
       />
-
     </div>
   );
 }
