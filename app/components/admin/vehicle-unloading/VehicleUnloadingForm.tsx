@@ -375,7 +375,9 @@ const VehicleUnloadingForm = () => {
       </Card>
       {loading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm">
-          <Spin size="large" tip="Loading data..." />
+          <Spin size="large" spinning={true}>
+            <div className="min-h-[1px]" />
+          </Spin>
         </div>
       )}
     </div>
