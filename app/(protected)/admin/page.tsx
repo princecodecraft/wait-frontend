@@ -1,13 +1,8 @@
 'use client';
 
 import {
-  WarningOutlined,
-  CloseOutlined,
-  LinkOutlined,
   PlayCircleOutlined,
 } from '@ant-design/icons';
-import { Formik, Form } from 'formik';
-import SelectInput from '@/components/common/form/SelectInput';
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import {
   Chart,
@@ -23,18 +18,13 @@ import {
   Clock,
   History,
   PlayCircle,
-  TrendingUp,
-  Truck,
-  Scale,
-  BaggageClaim,
-  AlertCircle,
-  ArrowLeftRight,
 } from 'lucide-react';
 import CameraWall from '@/components/admin/camera/CameraWall';
 import { WarehouseService, Warehouse } from '@/services/warehouse/warehouse.service';
 import { CameraDeviceService } from '@/services/cameras/camera.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { toasts } from '@/hooks/useToast';
+import { DashboardData, DashboardService, PeriodStats } from '@/services/dashboard/dashboard.service';
 
 const { Title, Text } = Typography;
 
@@ -58,59 +48,7 @@ interface AlertItem {
   priority: 'high' | 'medium' | 'normal' | 'low';
 }
 
-const alertRows: AlertItem[] = [
-  {
-    location: 'Warehouse 1',
-    type: 'Fire Alert',
-    message: 'Camera 1 has observed fire in the premise.',
-    dateTime: '22 June | 11:00 PM',
-    accountablePerson: 'ABC Kumar',
-    action: 'Raised',
-    priority: 'high',
-  },
-  {
-    location: 'Warehouse 2',
-    type: 'Vehicle Entry',
-    message: 'ANPR 1 has observed entry of vehicle No. abc123',
-    dateTime: '22 June | 09:00 AM',
-    accountablePerson: 'XYZ Kumar',
-    action: 'Informed',
-    priority: 'medium',
-  },
-  {
-    location: 'Warehouse 4',
-    type: 'Device Failure',
-    message: 'No response from Camera No 1 since 2hr. Installed at Gate no 1',
-    dateTime: '22 June | 11:00 PM',
-    accountablePerson: 'ABC Kumar',
-    action: 'Escalated',
-    priority: 'normal',
-  },
-  {
-    location: 'Warehouse 6',
-    type: 'Human Entry',
-    message: 'Gate camera has observed a human entry from the side gate.',
-    dateTime: '22 June | 11:00 PM',
-    accountablePerson: 'ABC Kumar',
-    action: 'Escalated',
-    priority: 'low',
-  },
-];
-
 const operationRanges = ['Today', 'Last one week', 'Last one month'];
-
-const getPriorityRowTone = (priority: AlertItem['priority']) => {
-  switch (priority) {
-    case 'high':
-      return 'bg-error-100 dark:bg-red-900/20 dark:border-red-900/30';
-    case 'medium':
-      return 'bg-error-50 dark:bg-red-900/10 dark:border-red-900/20';
-    case 'low':
-      return 'bg-warning-100 dark:bg-amber-900/20 dark:border-amber-900/30';
-    default:
-      return 'bg-app-surface dark:bg-gray-800 dark:border-gray-700';
-  }
-};
 
 const ValueTile = ({
   value,
@@ -137,7 +75,13 @@ const ValueTile = ({
   );
 };
 
-const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
+const OperationalSnapshot = ({
+  rangeLabel,
+  data,
+}: {
+  rangeLabel: string;
+  data?: PeriodStats;
+}) => (
   <section className="border-b border-app-default p-4 last:border-b-0 sm:p-5 dark:border-gray-700">
     <div className="mb-2">
       <DatePicker
@@ -163,7 +107,7 @@ const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
               </span>
             </div>
             <span className="text-xl font-bold text-[var(--color-app-text-primary)] dark:text-white">
-              2
+              {data?.vehicles.entry ?? 0}
             </span>
           </div>
           <div className="flex min-h-[120px] h-full flex-col items-center justify-center rounded-lg border border-app-default bg-app-surface px-3 py-2 text-center dark:bg-gray-800 dark:border-gray-600">
@@ -176,7 +120,7 @@ const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
               </span>
             </div>
             <span className="text-xl font-bold text-[var(--color-app-text-primary)] dark:text-white">
-              1
+              {data?.vehicles.exit ?? 0}
             </span>
           </div>
         </div>
@@ -192,7 +136,7 @@ const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
               Unloading
             </span>
             <span className="block text-sm font-bold text-[var(--color-app-secondary)] dark:text-amber-100">
-              50MT | 1000 Bora
+              {data?.grains.unloading.metric_tons ?? 0}MT | {data?.grains.unloading.bags ?? 0} Bora
             </span>
           </div>
           <div className="flex min-h-[120px] w-full flex-col items-center justify-center rounded-lg border border-success-200 bg-success-100 p-3 text-center dark:bg-green-900/20 dark:border-green-900/30">
@@ -200,7 +144,7 @@ const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
               Loading
             </span>
             <span className="block text-sm font-bold text-[var(--color-app-secondary)] dark:text-green-100">
-              50 MT | 1000 Bora
+              {data?.grains.loading.metric_tons ?? 0} MT | {data?.grains.loading.bags ?? 0} Bora
             </span>
           </div>
         </div>
@@ -217,7 +161,7 @@ const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
                 Average Entry/Exit
               </h6>
               <span className="text-lg font-bold text-[var(--color-app-text-primary)] dark:text-white">
-                2.5 Hrs
+                {data?.operational_efficiency.average_entry_exit_hours.toFixed(1) ?? 0} Hrs
               </span>
             </div>
           </div>
@@ -231,7 +175,7 @@ const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
                   Loading
                 </span>
                 <span className="text-sm font-bold text-[var(--color-app-text-primary)] dark:text-white">
-                  1.5 Hrs
+                  {data?.operational_efficiency.vehicles.loading_hours.toFixed(1) ?? 0} Hrs
                 </span>
               </div>
               <div className="flex flex-col items-center">
@@ -239,7 +183,7 @@ const OperationalSnapshot = ({ rangeLabel }: { rangeLabel: string }) => (
                   Unloading
                 </span>
                 <span className="text-sm font-bold text-[var(--color-app-text-primary)] dark:text-white">
-                  2 Hrs
+                  {data?.operational_efficiency.vehicles.unloading_hours.toFixed(1) ?? 0} Hrs
                 </span>
               </div>
             </div>
@@ -265,6 +209,21 @@ export default function AdminPage() {
   const [selectedRecord, setSelectedRecord] = useState<any>(null);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [currentVideoTimestamp, setCurrentVideoTimestamp] = useState('');
+
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+  const [dashboardLoading, setDashboardLoading] = useState(false);
+
+  const fetchDashboard = useCallback(async () => {
+    setDashboardLoading(true);
+    try {
+      const data = await DashboardService.fetchDashboardData();
+      setDashboardData(data);
+    } catch (e) {
+      handleApiError(e, toasts);
+    } finally {
+      setDashboardLoading(false);
+    }
+  }, []);
 
   const fetchWarehouses = useCallback(async () => {
     setLoading(true);
@@ -377,11 +336,10 @@ export default function AdminPage() {
         key: 'purpose',
         render: (purpose: string) => (
           <span
-            className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider border shadow-sm ${
-              purpose === 'Loading'
-                ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-800'
-                : 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-800'
-            }`}
+            className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider border shadow-sm ${purpose === 'Loading'
+              ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-800'
+              : 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-800'
+              }`}
           >
             {purpose}
           </span>
@@ -462,7 +420,8 @@ export default function AdminPage() {
 
   useEffect(() => {
     fetchWarehouses();
-  }, [fetchWarehouses]);
+    fetchDashboard();
+  }, [fetchWarehouses, fetchDashboard]);
 
   useEffect(() => {
     fetchDevices(selectedWarehouseId);
@@ -490,17 +449,27 @@ export default function AdminPage() {
     const chart = new Chart(ctx, {
       type: 'bar',
       data: {
-        labels: ['Servers', 'Storage', 'NVR', 'ANPR', 'Bullet Camera', 'Dome Camera', 'PTZ'],
+        labels: dashboardData?.ict_devices.map(d => d.device_type) || [
+          'Servers',
+          'Storage',
+          'NVR',
+          'ANPR',
+          'Bullet Camera',
+          'Dome Camera',
+          'PTZ',
+        ],
         datasets: [
           {
             label: 'No of devices',
-            data: [8, 8, 8, 38, 62, 40, 42],
+            data: dashboardData?.ict_devices.map(d => d.total_devices) || [8, 8, 8, 38, 62, 40, 42],
             backgroundColor: brandPrimary,
             borderRadius: 6,
           },
           {
             label: 'Working',
-            data: [8, 8, 8, 38, 25, 35, 33],
+            data: dashboardData?.ict_devices.map(d => d.working_devices) || [
+              8, 8, 8, 38, 25, 35, 33,
+            ],
             backgroundColor: brandAccent,
             borderRadius: 6,
           },
@@ -539,7 +508,7 @@ export default function AdminPage() {
       chartInstanceRef.current?.destroy();
       chartInstanceRef.current = null;
     };
-  }, []);
+  }, [dashboardData]);
 
   return (
     <div className="w-full space-y-5 dark:bg-gray-900 text-[var(--color-app-text-primary)] sm:space-y-6">
@@ -561,24 +530,6 @@ export default function AdminPage() {
               </p>
             </div>
           </div>
-
-          {/* <div className="flex flex-col gap-3 rounded-xl border border-error-200 bg-error-50 px-4 py-3 sm:flex-row sm:justify-between items-center dark:bg-red-900/10 dark:border-red-900/30">
-            <p className="text-sm leading-relaxed text-[var(--color-app-text-primary)] dark:text-red-200">
-              <WarningOutlined className="mr-2 text-base text-app-danger" />
-              <span className="font-semibold">Warning 1 -</span>{' '}
-              <span>(Fire alert) - Camera 1 has observed fire in the premises.</span>{' '}
-              <span className="text-app-danger dark:text-red-400">
-                Immediate attention required!
-              </span>
-            </p>
-            <button
-              type="button"
-              className="self-end rounded-lg p-1 text-app-muted transition-colors hover:bg-app-surface hover:text-[var(--color-app-text-primary)] sm:self-start dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800"
-              aria-label="Dismiss warning"
-            >
-              <CloseOutlined className="text-base" />
-            </button>
-          </div> */}
         </div>
       </section>
 
@@ -596,7 +547,7 @@ export default function AdminPage() {
 
             <div className="rounded-xl border border-app-default bg-app-elevated px-4 py-2.5 text-center dark:bg-gray-900 dark:border-gray-700">
               <p className="text-base font-semibold text-[var(--color-app-secondary)] sm:text-lg dark:text-gray-300">
-                No. of Warehouses: 5
+                No. of Warehouses: {dashboardData?.warehouse_capacity.total_warehouses ?? 0}
               </p>
             </div>
 
@@ -606,15 +557,27 @@ export default function AdminPage() {
                   Planned Capacity
                 </h5>
                 <div className="my-4 grid grid-cols-2 gap-3 sm:gap-4">
-                  <ValueTile value="6L (MT)" tone="base" />
-                  <ValueTile value="1,20L Bags" tone="muted" />
+                  <ValueTile
+                    value={`${dashboardData?.warehouse_capacity.planned_capacity.metric_tons ?? 0} (MT)`}
+                    tone="base"
+                  />
+                  <ValueTile
+                    value={`${dashboardData?.warehouse_capacity.planned_capacity.bags ?? 0} Bags`}
+                    tone="muted"
+                  />
                 </div>
                 <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)] dark:text-white">
                   As per State ERP
                 </h5>
                 <div className="my-4 grid grid-cols-2 gap-3 sm:gap-4">
-                  <ValueTile value="6L (MT)" tone="base" />
-                  <ValueTile value="1,20L Bags" tone="muted" />
+                  <ValueTile
+                    value={`${dashboardData?.warehouse_capacity.state_erp.planned.metric_tons ?? 0} (MT)`}
+                    tone="base"
+                  />
+                  <ValueTile
+                    value={`${dashboardData?.warehouse_capacity.state_erp.planned.bags ?? 0} Bags`}
+                    tone="muted"
+                  />
                 </div>
               </div>
 
@@ -623,15 +586,27 @@ export default function AdminPage() {
                   Current Status
                 </h5>
                 <div className="my-4 grid grid-cols-2 gap-3 sm:gap-4">
-                  <ValueTile value="4.5L (MT)" tone="soft-danger" />
-                  <ValueTile value="90K Bags" tone="danger" />
+                  <ValueTile
+                    value={`${dashboardData?.warehouse_capacity.current_status.metric_tons ?? 0} (MT)`}
+                    tone="soft-danger"
+                  />
+                  <ValueTile
+                    value={`${dashboardData?.warehouse_capacity.current_status.bags ?? 0} Bags`}
+                    tone="danger"
+                  />
                 </div>
                 <h5 className="font-semibold tracking-tight text-[var(--color-app-text-primary)] dark:text-white">
                   As per State ERP
                 </h5>
                 <div className="my-4 grid grid-cols-2 gap-3 sm:gap-4">
-                  <ValueTile value="5L (MT)" tone="base" />
-                  <ValueTile value="1L Bags" tone="muted" />
+                  <ValueTile
+                    value={`${dashboardData?.warehouse_capacity.state_erp.current.metric_tons ?? 0} (MT)`}
+                    tone="base"
+                  />
+                  <ValueTile
+                    value={`${dashboardData?.warehouse_capacity.state_erp.current.bags ?? 0} Bags`}
+                    tone="muted"
+                  />
                 </div>
               </div>
             </div>
@@ -664,9 +639,9 @@ export default function AdminPage() {
           </div>
           <div className="p-4 sm:p-5 space-y-6">
             <div className="space-y-4">
-              {operationRanges.map(range => (
-                <OperationalSnapshot key={range} rangeLabel={range} />
-              ))}
+              <OperationalSnapshot rangeLabel="Today" data={dashboardData?.today} />
+              <OperationalSnapshot rangeLabel="Last one week" data={dashboardData?.last_week} />
+              <OperationalSnapshot rangeLabel="Last one month" data={dashboardData?.last_month} />
             </div>
 
             <div className="pt-8 border-t border-app-default dark:border-gray-700">
@@ -718,110 +693,8 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* <div className="w-full rounded-2xl border border-app-default bg-app-surface p-4 shadow-theme-xs sm:p-5 dark:bg-gray-800 dark:border-gray-800">
-          <div className="mb-4 flex flex-col gap-3 border-b border-app-default pb-4 lg:flex-row lg:items-center lg:justify-between dark:border-gray-700">
-            <div className="space-y-0.5">
-              <h2 className="text-lg font-semibold text-[var(--color-app-text-primary)] sm:text-xl dark:text-white">
-                Recent Alerts (2)
-              </h2>
-              <p className="text-theme-xs text-app-muted dark:text-gray-400">
-                Latest critical and operational notifications
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-theme-xs font-medium text-app-muted dark:text-gray-400">
-                Priority
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">
-                <span className="h-2 w-2 rounded-full bg-error-100" />
-                High
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">
-                <span className="h-2 w-2 rounded-full bg-error-50" />
-                Medium
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">
-                <span className="h-2 w-2 rounded-full bg-app-surface-elevated dark:bg-white/10" />
-                Normal
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-app-default bg-app-elevated px-2.5 py-1 text-theme-xs text-app-muted dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300">
-                <span className="h-2 w-2 rounded-full bg-warning-100" />
-                Low
-              </span>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <div className="min-w-[980px]">
-              <div className="rounded-lg border border-app-default bg-app-elevated dark:bg-gray-900 dark:border-gray-700">
-                <div className="grid grid-cols-7 gap-4 px-4 py-3">
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
-                    Location
-                  </div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
-                    Type
-                  </div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
-                    Message
-                  </div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
-                    Video/Pic Url
-                  </div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
-                    Date/Time
-                  </div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
-                    Accountable Person
-                  </div>
-                  <div className="text-theme-xs font-semibold uppercase tracking-wide text-app-muted dark:text-gray-400">
-                    Action
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-2 space-y-2">
-                {alertRows.map((alert, index) => (
-                  <div
-                    key={index}
-                    className={`grid grid-cols-7 gap-4 rounded-lg border border-app-default px-4 py-3 dark:border-gray-700 ${getPriorityRowTone(alert.priority)}`}
-                  >
-                    <div className="text-sm font-semibold text-[var(--color-app-text-primary)] dark:text-white">
-                      {alert.location}
-                    </div>
-                    <div className="text-sm text-app-muted dark:text-gray-400">{alert.type}</div>
-                    <div className="text-sm text-app-muted dark:text-gray-400">{alert.message}</div>
-                    <div className="flex justify-center">
-                      <button
-                        type="button"
-                        aria-label={`Open alert media for ${alert.location}`}
-                        className="rounded-md p-1 text-app-muted transition-colors hover:bg-app-surface hover:text-[var(--color-app-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-app-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-app-surface)] dark:text-gray-400 dark:hover:text-white"
-                      >
-                        <LinkOutlined className="text-base" />
-                      </button>
-                    </div>
-                    <div className="text-sm text-app-muted dark:text-gray-400">
-                      {alert.dateTime}
-                    </div>
-                    <div className="text-sm text-app-muted dark:text-gray-400">
-                      {alert.accountablePerson}
-                    </div>
-                    <div className="text-sm text-app-muted dark:text-gray-400">{alert.action}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div> */}
 
         <div className="relative">
-          {camerasLoading && (
-            <div className="absolute inset-x-0 top-0 z-10 flex h-full items-center justify-center bg-app-surface/50 backdrop-blur-[1px]">
-              <Spin size="large" tip="Loading camera feeds...">
-                <div />
-              </Spin>
-            </div>
-          )}
           <CameraWall
             cameras={cameras}
             warehouses={warehouses}

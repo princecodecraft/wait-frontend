@@ -115,6 +115,13 @@ export const mainNavItems: SidebarNavItem[] = [
     ],
   },
   {
+    id: 'wh-live-streaming',
+    name: 'Live Streaming',
+    path: '/admin/live-streaming',
+    icon: <Cctv />,
+    roles: [UserRole.SuperAdmin, UserRole.Admin],
+  },
+  {
     id: 'vehicles',
     name: 'Vehicles',
     icon: <Truck />,

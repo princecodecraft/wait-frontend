@@ -180,11 +180,6 @@ export default function HlsPlayer({ src, onLive, onError }: Props) {
         disablePictureInPicture
       />
 
-      <div className="absolute top-2 left-1/2 -translate-x-1/2 flex gap-2 z-10">
-        <Tag color={healthMap[health].color}>{healthMap[health].label}</Tag>
-
-        {/* Latency removed */}
-      </div>
     </div>
   );
 }
