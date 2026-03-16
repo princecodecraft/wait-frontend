@@ -4,7 +4,7 @@ import { CreateChamberPayload, Chamber, UpdateChamberPayload } from '@/types/cha
 export interface ChamberFormValues {
   chamberName: string;
   warehouseId: number | null;
-  shedId: number | null;
+  shedIds: number[];
   maxWeight: string | number | null;
   maxNoOfBags: string | number | null;
   currentWeight: string | number | null;
@@ -27,7 +27,10 @@ export const buildChamberSchema = (maxShedCapacity?: number) =>
       .required('Chamber Name is required')
       .min(3, 'Chamber Name must be at least 3 characters'),
     warehouseId: Yup.number().required('Warehouse is required'),
-    shedId: Yup.number().required('Shed is required'),
+    shedIds: Yup.array()
+      .of(Yup.number())
+      .min(1, 'At least one Shed is required')
+      .required('Shed is required'),
     maxWeight: maxShedCapacity
       ? num
           .nullable()
@@ -45,7 +48,7 @@ export const buildChamberSchema = (maxShedCapacity?: number) =>
 export const normalizeChamberToFormValues = (chamber?: Chamber | null): ChamberFormValues => ({
   chamberName: chamber?.chamberName ?? '',
   warehouseId: chamber?.warehouseId ?? null,
-  shedId: chamber?.shedId ?? null,
+  shedIds: chamber?.shedId ? [chamber.shedId] : [],
   maxWeight: chamber?.maxWeight ?? null,
   maxNoOfBags: chamber?.maxNoOfBags ?? null,
   currentWeight: chamber?.currentWeight ?? null,
@@ -54,6 +57,7 @@ export const normalizeChamberToFormValues = (chamber?: Chamber | null): ChamberF
 
 export const buildChamberPayload = (
   values: ChamberFormValues,
+  shedId: number,
 ): Partial<CreateChamberPayload> | Partial<UpdateChamberPayload> => {
   const parseNumOrNull = (v: any) => {
     if (v === '' || v === null || v === undefined) return null;
@@ -64,7 +68,7 @@ export const buildChamberPayload = (
   return {
     chamberName: values.chamberName,
     warehouseId: Number(values.warehouseId),
-    shedId: Number(values.shedId),
+    shedId: Number(shedId),
     maxWeight: parseNumOrNull(values.maxWeight),
     maxNoOfBags: parseNumOrNull(values.maxNoOfBags),
     currentWeight: parseNumOrNull(values.currentWeight),

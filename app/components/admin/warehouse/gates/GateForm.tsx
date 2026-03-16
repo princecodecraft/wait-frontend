@@ -127,12 +127,18 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
     onSubmit: async (values, helpers) => {
       setLoading(true);
       try {
-        const payload = buildGatePayload(values);
         if (mode === 'create') {
-          await GateService.create(payload as CreateGatePayload);
-          toasts.success('Gate created successfully');
+          // Loop through all selected sections and create a gate for each
+          const createPromises = values.sectionIds.map(sectionId => {
+            const payload = buildGatePayload(values, sectionId);
+            return GateService.create(payload as CreateGatePayload);
+          });
+          await Promise.all(createPromises);
+          toasts.success(`Successfully created ${values.sectionIds.length} Gate(s)`);
         } else {
           if (!gate?.id) throw new Error('Gate ID missing for update');
+          // For update, just grab the first (and only) selection
+          const payload = buildGatePayload(values, values.sectionIds[0]);
           await GateService.update(gate.id, payload as UpdateGatePayload);
           toasts.success('Gate updated successfully');
         }
@@ -195,7 +201,7 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
                 formik.setFieldValue('warehouseId', val);
                 formik.setFieldValue('shedId', null);
                 formik.setFieldValue('chamberId', null);
-                formik.setFieldValue('sectionId', null);
+                formik.setFieldValue('sectionIds', []);
               }}
             />
             <SelectInput
@@ -208,7 +214,7 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
               onChange={val => {
                 formik.setFieldValue('shedId', val);
                 formik.setFieldValue('chamberId', null);
-                formik.setFieldValue('sectionId', null);
+                formik.setFieldValue('sectionIds', []);
               }}
             />
             <SelectInput
@@ -220,14 +226,15 @@ const GateForm = ({ mode, gate }: GateFormProps) => {
               disabled={!isEditMode || !formik.values.shedId}
               onChange={val => {
                 formik.setFieldValue('chamberId', val);
-                formik.setFieldValue('sectionId', null);
+                formik.setFieldValue('sectionIds', []);
               }}
             />
             <SelectInput
-              name="sectionId"
+              name="sectionIds"
               label="Section"
               options={sections as any}
               required
+              isMulti
               loading={sections.length === 0 && !!formik.values.chamberId}
               disabled={!isEditMode || !formik.values.chamberId}
             />

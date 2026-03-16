@@ -114,21 +114,33 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
     enableReinitialize: true,
     validate: values => {
       const errors: any = {};
-      const maxCap = chambers.find(c => c.value === values.chamberId)?.maxWeight;
-      if (maxCap && values.maxWeight && Number(values.maxWeight) > maxCap) {
-        errors.maxWeight = `Section capacity cannot exceed Chamber capacity (${maxCap} MT)`;
+      // If multiple chambers, we might want to check the lowest capacity or just ignore in bulk since it's hard to validate.
+      // For now we check if ANY selected chamber has a lower max cap than the entered weight
+      if (values.chamberIds && values.maxWeight) {
+        const excessChamber = values.chamberIds.find(cId => {
+          const cap = chambers.find(c => c.value === cId)?.maxWeight;
+          return cap && Number(values.maxWeight) > cap;
+        });
+        if (excessChamber) {
+          const cap = chambers.find(c => c.value === excessChamber)?.maxWeight;
+          errors.maxWeight = `Section capacity cannot exceed Chamber capacity (${cap} MT)`;
+        }
       }
       return errors;
     },
     onSubmit: async (values, helpers) => {
       setLoading(true);
       try {
-        const payload = buildSectionPayload(values);
         if (mode === 'create') {
-          await SectionService.create(payload as CreateSectionPayload);
-          toasts.success('Section created successfully');
+          const createPromises = values.chamberIds.map(chamberId => {
+            const payload = buildSectionPayload(values, chamberId);
+            return SectionService.create(payload as CreateSectionPayload);
+          });
+          await Promise.all(createPromises);
+          toasts.success(`Successfully created ${values.chamberIds.length} Section(s)`);
         } else {
           if (!section?.id) throw new Error('Section ID missing for update');
+          const payload = buildSectionPayload(values, values.chamberIds[0]);
           await SectionService.update(section.id, payload as UpdateSectionPayload);
           toasts.success('Section updated successfully');
         }
@@ -206,7 +218,7 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
               onChange={value => {
                 formik.setFieldValue('warehouseId', value);
                 formik.setFieldValue('shedId', null);
-                formik.setFieldValue('chamberId', null);
+                formik.setFieldValue('chamberIds', []);
               }}
               disabled={!isEditMode || warehouses.length === 0}
             />
@@ -219,13 +231,14 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
               disabled={!isEditMode || !formik.values.warehouseId}
               onChange={value => {
                 formik.setFieldValue('shedId', value);
-                formik.setFieldValue('chamberId', null);
+                formik.setFieldValue('chamberIds', []);
               }}
             />
             <SelectInput
-              name="chamberId"
+              name="chamberIds"
               label="Chamber"
               required
+              isMulti
               options={chambers as any}
               loading={chambers.length === 0 && !!formik.values.shedId}
               disabled={!isEditMode || !formik.values.shedId}

@@ -48,9 +48,18 @@ export interface PeriodStats {
   operational_efficiency: OperationalEfficiency;
 }
 
+export interface DeviceStream {
+  id: number;
+  deviceName: string;
+  warehouseName: string;
+  streamingUrl: string | null;
+  configStreaming?: Record<string, any> | null;
+}
+
 export interface DashboardData {
   warehouse_capacity: WarehouseCapacity;
   ict_devices: IctDevice[];
+  device_streams: DeviceStream[];
   today: PeriodStats;
   last_week: PeriodStats;
   last_month: PeriodStats;

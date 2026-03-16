@@ -13,7 +13,6 @@ export interface ShedFormValues {
   maxNoOfBags: string | number | null;
   currentWeight: string | number | null;
   currentNoOfBags: string | number | null;
-  isDividedInSections: boolean; // Flag from parent warehouse
 }
 
 const num = Yup.number()
@@ -49,7 +48,6 @@ export const buildShedSchema = (maxWarehouseCapacity?: number) =>
     maxNoOfBags: num.nullable().optional(),
     currentWeight: num.nullable().optional(),
     currentNoOfBags: num.nullable().optional(),
-    isDividedInSections: Yup.boolean().default(false),
   });
 
 export const normalizeShedToFormValues = (shed?: Shed | null): ShedFormValues => ({
@@ -64,7 +62,6 @@ export const normalizeShedToFormValues = (shed?: Shed | null): ShedFormValues =>
   maxNoOfBags: shed?.maxNoOfBags ?? null,
   currentWeight: shed?.currentWeight ?? null,
   currentNoOfBags: shed?.currentNoOfBags ?? null,
-  isDividedInSections: shed?.warehouse?.isDividedInSections ?? false,
 });
 
 export const buildShedPayload = (
@@ -75,8 +72,6 @@ export const buildShedPayload = (
     const n = Number(v);
     return isNaN(n) ? null : n;
   };
-
-  const isDivided = values.isDividedInSections;
 
   return {
     shedName: values.shedName,
@@ -93,10 +88,10 @@ export const buildShedPayload = (
         ? Number(values.length) * Number(values.width) * Number(values.height)
         : undefined,
 
-    // Capacity (only if parent warehouse is NOT divided in sections)
-    storageCapacity: !isDivided ? parseNumOrNull(values.storageCapacity) : null,
-    maxNoOfBags: !isDivided ? parseNumOrNull(values.maxNoOfBags) : null,
-    currentWeight: !isDivided ? parseNumOrNull(values.currentWeight) : null,
-    currentNoOfBags: !isDivided ? parseNumOrNull(values.currentNoOfBags) : null,
+    // Capacity
+    storageCapacity: parseNumOrNull(values.storageCapacity),
+    maxNoOfBags: parseNumOrNull(values.maxNoOfBags),
+    currentWeight: parseNumOrNull(values.currentWeight),
+    currentNoOfBags: parseNumOrNull(values.currentNoOfBags),
   };
 };

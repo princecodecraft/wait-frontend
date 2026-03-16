@@ -95,21 +95,31 @@ const ChamberForm = ({ mode, chamber }: ChamberFormProps) => {
     enableReinitialize: true,
     validate: values => {
       const errors: any = {};
-      const maxCap = sheds.find(s => s.value === values.shedId)?.storageCapacity;
-      if (maxCap && values.maxWeight && Number(values.maxWeight) > maxCap) {
-        errors.maxWeight = `Chamber capacity cannot exceed Shed capacity (${maxCap} MT)`;
+      if (values.shedIds && values.maxWeight) {
+        const excessShed = values.shedIds.find(sId => {
+          const cap = sheds.find(s => s.value === sId)?.storageCapacity;
+          return cap && Number(values.maxWeight) > cap;
+        });
+        if (excessShed) {
+          const cap = sheds.find(c => c.value === excessShed)?.storageCapacity;
+          errors.maxWeight = `Chamber capacity cannot exceed Shed capacity (${cap} MT)`;
+        }
       }
       return errors;
     },
     onSubmit: async (values, helpers) => {
       setLoading(true);
       try {
-        const payload = buildChamberPayload(values);
         if (mode === 'create') {
-          await ChamberService.create(payload as CreateChamberPayload);
-          toasts.success('Chamber created successfully');
+          const createPromises = values.shedIds.map(shedId => {
+            const payload = buildChamberPayload(values, shedId);
+            return ChamberService.create(payload as CreateChamberPayload);
+          });
+          await Promise.all(createPromises);
+          toasts.success(`Successfully created ${values.shedIds.length} Chamber(s)`);
         } else {
           if (!chamber?.id) throw new Error('Chamber ID missing for update');
+          const payload = buildChamberPayload(values, values.shedIds[0]);
           await ChamberService.update(chamber.id, payload as UpdateChamberPayload);
           toasts.success('Chamber updated successfully');
         }
@@ -178,14 +188,15 @@ const ChamberForm = ({ mode, chamber }: ChamberFormProps) => {
               disabled={!isEditMode || warehouses.length === 0}
               onChange={val => {
                 formik.setFieldValue('warehouseId', val);
-                formik.setFieldValue('shedId', null);
+                formik.setFieldValue('shedIds', []);
               }}
             />
             <SelectInput
-              name="shedId"
+              name="shedIds"
               label="Shed"
               options={sheds as any}
               required
+              isMulti
               loading={sheds.length === 0 && !!formik.values.warehouseId}
               disabled={!isEditMode || !formik.values.warehouseId}
             />

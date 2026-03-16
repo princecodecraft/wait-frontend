@@ -76,10 +76,7 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
     onSubmit: async (values, helpers) => {
       setLoading(true);
       try {
-        const payload = buildShedPayload({
-          ...values,
-          isDividedInSections: parentWarehouse?.isDividedInSections ?? false,
-        });
+        const payload = buildShedPayload(values);
         if (mode === 'create') {
           await ShedService.create(payload as CreateShedPayload);
           toasts.success('Shed created successfully');
@@ -228,11 +225,9 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
             />
           </div>
 
-          {parentWarehouse && (
-            <div className="space-y-6">
-              {!parentWarehouse.isDividedInSections ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Max Storage Card */}
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Max Storage Card */}
                   <div className="relative overflow-hidden rounded-xl border border-app-default bg-gradient-to-br from-app-surface to-app-elevated p-6 shadow-theme-sm transition-all hover:shadow-theme-md dark:from-gray-800 dark:to-gray-900 dark:border-gray-700">
                     <div className="absolute -right-6 -top-6 text-app-primary/5 dark:text-white/5">
                       <Weight size={120} />
@@ -332,10 +327,8 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
                       </div>
                     </div>
                   </div>
-                </div>
-              ) : null}
+              </div>
             </div>
-          )}
 
           <div className="flex justify-end gap-3">
             <Button onClick={() => router.back()}>Cancel</Button>
