@@ -37,7 +37,9 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
   const [loading, setLoading] = useState(false);
   const [warehouses, setWarehouses] = useState<{ label: string; value: number }[]>([]);
   const [sheds, setSheds] = useState<{ label: string; value: number }[]>([]);
-  const [chambers, setChambers] = useState<{ label: string; value: number; maxWeight?: number }[]>([]);
+  const [chambers, setChambers] = useState<{ label: string; value: number; maxWeight?: number }[]>(
+    [],
+  );
   const [isEditMode, setIsEditMode] = useState(mode === 'create');
 
   const validationSchema = useMemo(() => buildSectionSchema(), []);
@@ -110,7 +112,7 @@ const SectionForm = ({ mode, section }: SectionFormProps) => {
     initialValues,
     validationSchema,
     enableReinitialize: true,
-    validate: (values) => {
+    validate: values => {
       const errors: any = {};
       const maxCap = chambers.find(c => c.value === values.chamberId)?.maxWeight;
       if (maxCap && values.maxWeight && Number(values.maxWeight) > maxCap) {

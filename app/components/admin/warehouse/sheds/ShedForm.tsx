@@ -34,7 +34,8 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
   const [parentWarehouse, setParentWarehouse] = useState<Warehouse | null>(null);
 
   const validationSchema = useMemo(
-    () => buildShedSchema(parentWarehouse?.maxWeight ? Number(parentWarehouse.maxWeight) : undefined),
+    () =>
+      buildShedSchema(parentWarehouse?.maxWeight ? Number(parentWarehouse.maxWeight) : undefined),
     [parentWarehouse?.maxWeight],
   );
   const initialValues = useMemo(() => normalizeShedToFormValues(shed), [shed]);

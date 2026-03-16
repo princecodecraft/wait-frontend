@@ -29,7 +29,13 @@ export const buildChamberSchema = (maxShedCapacity?: number) =>
     warehouseId: Yup.number().required('Warehouse is required'),
     shedId: Yup.number().required('Shed is required'),
     maxWeight: maxShedCapacity
-      ? num.nullable().optional().max(maxShedCapacity, `Chamber capacity cannot exceed Shed capacity (${maxShedCapacity} MT)`)
+      ? num
+          .nullable()
+          .optional()
+          .max(
+            maxShedCapacity,
+            `Chamber capacity cannot exceed Shed capacity (${maxShedCapacity} MT)`,
+          )
       : num.nullable().optional(),
     maxNoOfBags: num.nullable().optional(),
     currentWeight: num.nullable().optional(),

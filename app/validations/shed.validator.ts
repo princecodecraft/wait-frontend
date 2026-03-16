@@ -38,7 +38,13 @@ export const buildShedSchema = (maxWarehouseCapacity?: number) =>
     floorArea: num.optional(),
     grossStorageVolume: num.optional(),
     storageCapacity: maxWarehouseCapacity
-      ? num.nullable().optional().max(maxWarehouseCapacity, `Shed capacity cannot exceed Warehouse capacity (${maxWarehouseCapacity} MT)`)
+      ? num
+          .nullable()
+          .optional()
+          .max(
+            maxWarehouseCapacity,
+            `Shed capacity cannot exceed Warehouse capacity (${maxWarehouseCapacity} MT)`,
+          )
       : num.nullable().optional(),
     maxNoOfBags: num.nullable().optional(),
     currentWeight: num.nullable().optional(),

@@ -35,7 +35,9 @@ export class ChamberService {
 
   static async fetchList(query: ChamberQuery): Promise<PaginatedData<Chamber>> {
     const response: AxiosResponse<ApiResponse<PaginatedData<Chamber> | Chamber | Chamber[]>> =
-      await axiosClient.get(API_ENDPOINTS.CHAMBERS, { params: { ...query, sortBy: 'id', order: 'DESC' } });
+      await axiosClient.get(API_ENDPOINTS.CHAMBERS, {
+        params: { ...query, sortBy: 'id', order: 'DESC' },
+      });
 
     const payload = response.data?.data;
 
