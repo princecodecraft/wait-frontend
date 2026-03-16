@@ -36,8 +36,10 @@ const SelectInput = ({
   const selectorClasses = isMulti
     ? '[&_.ant-select-selector]:!rounded-xl [&_.ant-select-selector]:!border-app-default [&_.ant-select-selector]:!bg-app-surface hover:[&_.ant-select-selector]:!border-[var(--color-app-border-strong)] [&_.ant-select-selection-placeholder]:!text-[var(--color-app-text-subtle)] [&_.ant-select-selection-item]:!text-[var(--color-app-text-primary)] dark:[&_.ant-select-selector]:!bg-gray-900 dark:[&_.ant-select-selector]:!border-gray-700 dark:[&_.ant-select-selection-item]:!text-white dark:[&_.ant-select-selection-placeholder]:!text-gray-500'
     : '[&_.ant-select-selector]:!h-11 [&_.ant-select-selector]:!rounded-xl [&_.ant-select-selector]:!border-app-default [&_.ant-select-selector]:!bg-app-surface hover:[&_.ant-select-selector]:!border-[var(--color-app-border-strong)] [&_.ant-select-selection-item]:!leading-[2.5rem] [&_.ant-select-selection-item]:!text-[var(--color-app-text-primary)] [&_.ant-select-selection-placeholder]:!leading-[2.5rem] [&_.ant-select-selection-placeholder]:!text-[var(--color-app-text-subtle)] dark:[&_.ant-select-selector]:!bg-gray-900 dark:[&_.ant-select-selector]:!border-gray-700 dark:[&_.ant-select-selection-item]:!text-white dark:[&_.ant-select-selection-placeholder]:!text-gray-500 dark:[&_.ant-select-arrow]:!text-gray-400';
-  const normalizedOptions = options.map((option, index) => ({
-    ...option,
+  const normalizedOptions = options.map((option: any, index: number) => ({
+    label: option.label,
+    value: option.value,
+    disabled: option.disabled,
     key: `${name}-${String(option.value)}-${index}`,
   }));
 

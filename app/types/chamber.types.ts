@@ -30,7 +30,7 @@ export interface CreateChamberPayload {
   currentNoOfBags?: number | null;
 }
 
-export interface UpdateChamberPayload extends Partial<CreateChamberPayload> {}
+export interface UpdateChamberPayload extends Partial<CreateChamberPayload> { }
 
 export interface ChamberQuery {
   page?: number;

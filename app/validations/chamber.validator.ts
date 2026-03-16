@@ -21,14 +21,16 @@ const num = Yup.number()
   .typeError('Must be a number')
   .positive('Must be positive');
 
-export const buildChamberSchema = () =>
+export const buildChamberSchema = (maxShedCapacity?: number) =>
   Yup.object({
     chamberName: Yup.string()
       .required('Chamber Name is required')
       .min(3, 'Chamber Name must be at least 3 characters'),
     warehouseId: Yup.number().required('Warehouse is required'),
     shedId: Yup.number().required('Shed is required'),
-    maxWeight: num.nullable().optional(),
+    maxWeight: maxShedCapacity
+      ? num.nullable().optional().max(maxShedCapacity, `Chamber capacity cannot exceed Shed capacity (${maxShedCapacity} MT)`)
+      : num.nullable().optional(),
     maxNoOfBags: num.nullable().optional(),
     currentWeight: num.nullable().optional(),
     currentNoOfBags: num.nullable().optional(),

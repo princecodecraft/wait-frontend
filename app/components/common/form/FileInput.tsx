@@ -1,5 +1,5 @@
 'use client';
-import { Upload, message } from 'antd';
+import { Upload, App } from 'antd';
 import type { UploadFile, UploadProps } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { useField } from 'formik';
@@ -67,6 +67,8 @@ const FileInput = ({
     };
     fetchUrls();
   }, [isEditMode, field.value]);
+
+  const { message } = App.useApp();
 
   const handleUpload = async (options: any) => {
     const { file, onSuccess, onError } = options;

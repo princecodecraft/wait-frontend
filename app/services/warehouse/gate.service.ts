@@ -30,7 +30,7 @@ export class GateService {
 
   static async fetchList(query: GateQuery): Promise<PaginatedData<Gate>> {
     const response: AxiosResponse<ApiResponse<PaginatedData<Gate> | Gate | Gate[]>> =
-      await axiosClient.get(API_ENDPOINTS.GATES, { params: query });
+      await axiosClient.get(API_ENDPOINTS.GATES, { params: { ...query, sortBy: 'id', order: 'DESC' } });
 
     const payload = response.data?.data;
 

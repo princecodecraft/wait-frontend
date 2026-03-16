@@ -35,7 +35,7 @@ export class SectionService {
 
   static async fetchList(query: SectionQuery): Promise<PaginatedData<Section>> {
     const response: AxiosResponse<ApiResponse<PaginatedData<Section> | Section | Section[]>> =
-      await axiosClient.get(API_ENDPOINTS.SECTIONS, { params: query });
+      await axiosClient.get(API_ENDPOINTS.SECTIONS, { params: { ...query, sortBy: 'id', order: 'DESC' } });
 
     const payload = response.data?.data;
 

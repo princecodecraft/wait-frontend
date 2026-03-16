@@ -31,7 +31,7 @@ const ChamberForm = ({ mode, chamber }: ChamberFormProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [warehouses, setWarehouses] = useState<{ label: string; value: number }[]>([]);
-  const [sheds, setSheds] = useState<{ label: string; value: number }[]>([]);
+  const [sheds, setSheds] = useState<{ label: string; value: number; storageCapacity?: number }[]>([]);
   const [loading, setLoading] = useState(false);
   const [isEditMode, setIsEditMode] = useState(mode === 'create');
 
@@ -73,6 +73,7 @@ const ChamberForm = ({ mode, chamber }: ChamberFormProps) => {
         filteredSheds.map((s: any) => ({
           label: s.shedName,
           value: s.id,
+          storageCapacity: s.storageCapacity,
         })),
       );
     } catch (error) {
@@ -90,6 +91,14 @@ const ChamberForm = ({ mode, chamber }: ChamberFormProps) => {
     initialValues,
     validationSchema,
     enableReinitialize: true,
+    validate: (values) => {
+      const errors: any = {};
+      const maxCap = sheds.find(s => s.value === values.shedId)?.storageCapacity;
+      if (maxCap && values.maxWeight && Number(values.maxWeight) > maxCap) {
+        errors.maxWeight = `Chamber capacity cannot exceed Shed capacity (${maxCap} MT)`;
+      }
+      return errors;
+    },
     onSubmit: async (values, helpers) => {
       setLoading(true);
       try {
