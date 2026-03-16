@@ -228,107 +228,107 @@ const ShedForm = ({ mode, shed }: ShedFormProps) => {
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Max Storage Card */}
-                  <div className="relative overflow-hidden rounded-xl border border-app-default bg-gradient-to-br from-app-surface to-app-elevated p-6 shadow-theme-sm transition-all hover:shadow-theme-md dark:from-gray-800 dark:to-gray-900 dark:border-gray-700">
-                    <div className="absolute -right-6 -top-6 text-app-primary/5 dark:text-white/5">
-                      <Weight size={120} />
+              <div className="relative overflow-hidden rounded-xl border border-app-default bg-gradient-to-br from-app-surface to-app-elevated p-6 shadow-theme-sm transition-all hover:shadow-theme-md dark:from-gray-800 dark:to-gray-900 dark:border-gray-700">
+                <div className="absolute -right-6 -top-6 text-app-primary/5 dark:text-white/5">
+                  <Weight size={120} />
+                </div>
+
+                <div className="relative z-10">
+                  <div className="mb-6 flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+                      <Weight size={20} />
                     </div>
+                    <h4 className="text-base font-bold text-app-strong uppercase tracking-wider">
+                      Max Storage Capacity
+                    </h4>
+                  </div>
 
-                    <div className="relative z-10">
-                      <div className="mb-6 flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
-                          <Weight size={20} />
-                        </div>
-                        <h4 className="text-base font-bold text-app-strong uppercase tracking-wider">
-                          Max Storage Capacity
-                        </h4>
-                      </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <TextInput
+                      name="storageCapacity"
+                      label="Max Weight (MT)"
+                      placeholder="Enter weight in MT"
+                      disabled={!isEditMode}
+                      type="number"
+                      min={0}
+                    />
+                    <div className="flex flex-col justify-end p-4 rounded-lg bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30">
+                      <span className="text-xs font-semibold text-blue-600/70 dark:text-blue-400/70 uppercase">
+                        Total Bags
+                      </span>
+                      <span className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+                        {formik.values.maxNoOfBags || '0'}
+                        <span className="ml-1 text-sm font-medium opacity-70">Bags</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        <TextInput
-                          name="storageCapacity"
-                          label="Max Weight (MT)"
-                          placeholder="Enter weight in MT"
-                          disabled={!isEditMode}
-                          type="number"
-                          min={0}
-                        />
-                        <div className="flex flex-col justify-end p-4 rounded-lg bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30">
-                          <span className="text-xs font-semibold text-blue-600/70 dark:text-blue-400/70 uppercase">
-                            Total Bags
-                          </span>
-                          <span className="text-2xl font-bold text-blue-700 dark:text-blue-300">
-                            {formik.values.maxNoOfBags || '0'}
-                            <span className="ml-1 text-sm font-medium opacity-70">Bags</span>
-                          </span>
-                        </div>
+              {/* Current Storage Card */}
+              <div className="relative overflow-hidden rounded-xl border border-app-default bg-gradient-to-br from-app-surface to-app-elevated p-6 shadow-theme-sm transition-all hover:shadow-theme-md dark:from-gray-800 dark:to-gray-900 dark:border-gray-700">
+                <div className="absolute -right-6 -top-6 text-emerald-500/5 dark:text-emerald-400/5">
+                  <Package size={120} />
+                </div>
+
+                <div className="relative z-10">
+                  <div className="mb-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
+                        <Package size={20} />
                       </div>
+                      <h4 className="text-base font-bold text-app-strong uppercase tracking-wider">
+                        Current Occupancy
+                      </h4>
+                    </div>
+                    <div className={`flex flex-col items-end`}>
+                      <span className="text-xs font-bold uppercase text-app-muted">
+                        Utilization
+                      </span>
+                      <span
+                        className={`text-lg font-extrabold ${utilization > 90 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}
+                      >
+                        {utilization}%
+                      </span>
                     </div>
                   </div>
 
-                  {/* Current Storage Card */}
-                  <div className="relative overflow-hidden rounded-xl border border-app-default bg-gradient-to-br from-app-surface to-app-elevated p-6 shadow-theme-sm transition-all hover:shadow-theme-md dark:from-gray-800 dark:to-gray-900 dark:border-gray-700">
-                    <div className="absolute -right-6 -top-6 text-emerald-500/5 dark:text-emerald-400/5">
-                      <Package size={120} />
-                    </div>
-
-                    <div className="relative z-10">
-                      <div className="mb-4 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
-                            <Package size={20} />
-                          </div>
-                          <h4 className="text-base font-bold text-app-strong uppercase tracking-wider">
-                            Current Occupancy
-                          </h4>
-                        </div>
-                        <div className={`flex flex-col items-end`}>
-                          <span className="text-xs font-bold uppercase text-app-muted">
-                            Utilization
-                          </span>
-                          <span
-                            className={`text-lg font-extrabold ${utilization > 90 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}
-                          >
-                            {utilization}%
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="mb-6 space-y-1.5">
-                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
-                          <div
-                            className={`h-full rounded-full transition-all duration-700 ease-out ${
-                              utilization > 90
-                                ? 'bg-gradient-to-r from-red-500 to-orange-400'
-                                : 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                            }`}
-                            style={{ width: `${utilization}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        <TextInput
-                          name="currentWeight"
-                          label="Current Weight (MT)"
-                          placeholder="Current MT"
-                          disabled={!isEditMode}
-                          type="number"
-                          min={0}
-                        />
-                        <div className="flex flex-col justify-end p-4 rounded-lg bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30">
-                          <span className="text-xs font-semibold text-emerald-600/70 dark:text-emerald-400/70 uppercase">
-                            Current Bags
-                          </span>
-                          <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
-                            {formik.values.currentNoOfBags || '0'}
-                            <span className="ml-1 text-sm font-medium opacity-70">Bags</span>
-                          </span>
-                        </div>
-                      </div>
+                  <div className="mb-6 space-y-1.5">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
+                      <div
+                        className={`h-full rounded-full transition-all duration-700 ease-out ${
+                          utilization > 90
+                            ? 'bg-gradient-to-r from-red-500 to-orange-400'
+                            : 'bg-gradient-to-r from-emerald-500 to-teal-400'
+                        }`}
+                        style={{ width: `${utilization}%` }}
+                      />
                     </div>
                   </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <TextInput
+                      name="currentWeight"
+                      label="Current Weight (MT)"
+                      placeholder="Current MT"
+                      disabled={!isEditMode}
+                      type="number"
+                      min={0}
+                    />
+                    <div className="flex flex-col justify-end p-4 rounded-lg bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30">
+                      <span className="text-xs font-semibold text-emerald-600/70 dark:text-emerald-400/70 uppercase">
+                        Current Bags
+                      </span>
+                      <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+                        {formik.values.currentNoOfBags || '0'}
+                        <span className="ml-1 text-sm font-medium opacity-70">Bags</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
+          </div>
 
           <div className="flex justify-end gap-3">
             <Button onClick={() => router.back()}>Cancel</Button>

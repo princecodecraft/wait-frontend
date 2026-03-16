@@ -34,8 +34,6 @@ interface CameraData {
   videoURL?: string;
 }
 
-
-
 const ValueTile = ({
   value,
   tone,
@@ -147,19 +145,24 @@ const OperationalSnapshot = ({ rangeLabel, data }: { rangeLabel: string; data?: 
               Avg Turnaround
             </span>
             <span className="text-lg font-black text-[var(--color-app-text-primary)] dark:text-white">
-              {data?.operational_efficiency.average_entry_exit_hours.toFixed(1) ?? 0} <span className="text-xs opacity-70 font-bold">Hrs</span>
+              {data?.operational_efficiency.average_entry_exit_hours.toFixed(1) ?? 0}{' '}
+              <span className="text-xs opacity-70 font-bold">Hrs</span>
             </span>
           </div>
           <div className="flex flex-col rounded-lg bg-white p-2 shadow-sm border border-app-default/50 dark:bg-gray-800/50 dark:border-gray-700/50 justify-center gap-1.5">
             <div className="flex justify-between items-center px-1">
-              <span className="text-[10px] font-bold uppercase text-app-muted dark:text-gray-400">Load</span>
+              <span className="text-[10px] font-bold uppercase text-app-muted dark:text-gray-400">
+                Load
+              </span>
               <span className="text-xs font-bold text-[var(--color-app-text-primary)] dark:text-white">
                 {data?.operational_efficiency.vehicles.loading_hours.toFixed(1) ?? 0}h
               </span>
             </div>
             <div className="h-px bg-app-default dark:bg-gray-700/50 w-full" />
             <div className="flex justify-between items-center px-1">
-              <span className="text-[10px] font-bold uppercase text-app-muted dark:text-gray-400">Unload</span>
+              <span className="text-[10px] font-bold uppercase text-app-muted dark:text-gray-400">
+                Unload
+              </span>
               <span className="text-xs font-bold text-[var(--color-app-text-primary)] dark:text-white">
                 {data?.operational_efficiency.vehicles.unloading_hours.toFixed(1) ?? 0}h
               </span>
@@ -445,7 +448,7 @@ export default function AdminPage() {
               <Segmented
                 options={['Today', 'Last Week', 'Last Month']}
                 value={operationalTab}
-                onChange={(value) => setOperationalTab(value.toString())}
+                onChange={value => setOperationalTab(value.toString())}
                 className="dark:bg-gray-900 dark:text-gray-300"
               />
             </div>
