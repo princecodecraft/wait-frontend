@@ -10,7 +10,7 @@ import { WeighbridgeService } from '@/services/vehicles/weighbridge.service';
 import { VehicleEntryService } from '@/services/vehicles/vehicle-entry.service';
 import { handleApiError } from '@/lib/http/handleApiError';
 import { buildWeighbridgeSchema } from '@/validations/weighbridge.validator';
-import { Scale, Save, Truck, User, Weight } from 'lucide-react';
+import { Scale, Save, Truck, User, Weight, Edit, FileText } from 'lucide-react';
 import { VehicleEntry } from '@/types/vehicle-entry.types';
 
 const WeighbridgeForm = () => {
@@ -22,6 +22,8 @@ const WeighbridgeForm = () => {
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(false);
   const [vehicleEntries, setVehicleEntries] = useState<VehicleEntry[]>([]);
+  const [isReadOnly, setIsReadOnly] = useState(isEdit);
+  const [record, setRecord] = useState<any>(null);
 
   const initialValues = {
     vehicleEntryId: null as number | null,
@@ -76,13 +78,14 @@ const WeighbridgeForm = () => {
         setVehicleEntries(res.data || []);
 
         if (isEdit && weighbridgeId) {
-          const record = await WeighbridgeService.fetchById(weighbridgeId);
-          if (record) {
+          const recordData = await WeighbridgeService.fetchById(weighbridgeId);
+          if (recordData) {
+            setRecord(recordData);
             formik.setValues({
-              vehicleEntryId: record.vehicleEntryId || record.vehicleEntry?.id || null,
-              wbStation: record.wbStation,
-              loadedWeight: record.loadedWeight,
-              emptyVehicleWeight: record.emptyVehicleWeight,
+              vehicleEntryId: recordData.vehicleEntryId || recordData.vehicleEntry?.id || null,
+              wbStation: recordData.wbStation,
+              loadedWeight: recordData.loadedWeight,
+              emptyVehicleWeight: recordData.emptyVehicleWeight,
             });
           }
         }
@@ -108,8 +111,18 @@ const WeighbridgeForm = () => {
 
   const selectedVehicleNumber = useMemo(() => {
     const entry = vehicleEntries.find(e => Number(e.id) === Number(formik.values.vehicleEntryId));
-    return entry?.vehicle?.truckNumber || '-';
-  }, [formik.values.vehicleEntryId, vehicleEntries]);
+    return entry?.vehicle?.truckNumber || record?.vehicleEntry?.vehicle?.truckNumber || '-';
+  }, [formik.values.vehicleEntryId, vehicleEntries, record]);
+
+  const DisplayField = ({ label, value, icon }: any) => (
+    <div className="flex flex-col gap-2">
+      <label className="text-sm font-medium text-app-muted">{label}</label>
+      <div className="h-10 px-4 flex items-center bg-gray-50 border border-app-default rounded-xl font-semibold text-app-primary dark:bg-gray-800/50">
+        {icon && <span className="mr-2 opacity-50">{icon}</span>}
+        {value || '-'}
+      </div>
+    </div>
+  );
 
   return (
     <div className="w-full pb-10">
@@ -119,55 +132,101 @@ const WeighbridgeForm = () => {
           <div className="flex items-center gap-3 py-1">
             <Scale className="text-app-primary" size={24} />
             <span className="text-xl font-bold text-[var(--color-app-text-primary)]">
-              {isEdit ? 'Edit Weighbridge Record' : 'New Weighbridge Entry'}
+              {isEdit ? (isReadOnly ? 'View Weighbridge Record' : 'Edit Weighbridge Record') : 'New Weighbridge Entry'}
             </span>
+            {isEdit && isReadOnly && (
+              <Button
+                onClick={() => setIsReadOnly(false)}
+                className="ml-auto rounded-xl border-app-primary text-app-primary hover:bg-app-primary hover:text-white transition-all font-semibold"
+              >
+                Edit Mode
+              </Button>
+            )}
           </div>
         }
       >
         <FormikProvider value={formik}>
           <Form className="flex flex-col gap-8">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <SelectInput
-                name="vehicleEntryId"
-                label="Entry ID / visitId (Reference)"
-                required
-                placeholder="Select entry reference"
-                options={vehicleEntryOptions}
-                searchEnabled
+              {isReadOnly ? (
+                <DisplayField
+                  label="Entry ID / visitId (Reference)"
+                  value={record?.vehicleEntry?.visitId || record?.vehicleEntry?.id}
+                  icon={<FileText size={18} />}
+                />
+              ) : (
+                <SelectInput
+                  name="vehicleEntryId"
+                  label="Entry ID / visitId (Reference)"
+                  required
+                  placeholder="Select entry reference"
+                  options={vehicleEntryOptions}
+                  searchEnabled
+                  disabled={isReadOnly}
+                />
+              )}
+
+              <DisplayField
+                label="Vehicle Number (Auto)"
+                value={selectedVehicleNumber}
+                icon={<Truck size={18} />}
               />
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-app-muted">Vehicle Number (Auto)</label>
-                <div className="h-10 px-4 flex items-center bg-gray-50 border border-app-default rounded-xl font-semibold text-app-primary">
-                  <Truck size={18} className="mr-2 opacity-50" />
-                  {selectedVehicleNumber}
-                </div>
-              </div>
-              <TextInput
-                name="wbStation"
-                label="Weighbridge Operator"
-                required
-                placeholder="Enter operator name"
-                prefix={<User size={18} className="text-app-muted" />}
-              />
+
+              {isReadOnly ? (
+                <DisplayField
+                  label="Weighbridge Operator"
+                  value={record?.wbStation}
+                  icon={<User size={18} />}
+                />
+              ) : (
+                <TextInput
+                  name="wbStation"
+                  label="Weighbridge Operator"
+                  required
+                  placeholder="Enter operator name"
+                  prefix={<User size={18} className="text-app-muted" />}
+                  disabled={isReadOnly}
+                />
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <TextInput
-                name="loadedWeight"
-                label="Gross Weight (Loaded) in kg"
-                required
-                type="number"
-                placeholder="0.00"
-                prefix={<Weight size={18} className="text-app-muted" />}
-              />
-              <TextInput
-                name="emptyVehicleWeight"
-                label="Tare Weight (Empty) in kg"
-                required
-                type="number"
-                placeholder="0.00"
-                prefix={<Weight size={18} className="text-app-muted" />}
-              />
+              {isReadOnly ? (
+                <DisplayField
+                  label="Gross Weight (Loaded) in kg"
+                  value={record?.loadedWeight?.toLocaleString()}
+                  icon={<Weight size={18} />}
+                />
+              ) : (
+                <TextInput
+                  name="loadedWeight"
+                  label="Gross Weight (Loaded) in kg"
+                  required
+                  type="number"
+                  placeholder="0.00"
+                  prefix={<Weight size={18} className="text-app-muted" />}
+                  disabled={isReadOnly}
+                />
+              )}
+
+              {isReadOnly ? (
+                <DisplayField
+                  label="Tare Weight (Empty) in kg"
+                  value={record?.emptyVehicleWeight?.toLocaleString()}
+                  icon={<Weight size={18} />}
+                />
+              ) : (
+                <TextInput
+                  name="emptyVehicleWeight"
+                  label="Tare Weight (Empty) in kg"
+                  required
+                  type="number"
+                  placeholder="0.00"
+                  prefix={<Weight size={18} className="text-app-muted" />}
+                  disabled={isReadOnly}
+                />
+              )}
+
               <div className="flex flex-col gap-2">
                 <label className="text-sm font-medium text-app-muted">Net Weight (Auto)</label>
                 <div
@@ -186,19 +245,21 @@ const WeighbridgeForm = () => {
                 disabled={submitting}
                 onClick={() => router.back()}
               >
-                Cancel
+                {isReadOnly ? 'Back' : 'Cancel'}
               </Button>
-              <Button
-                type="primary"
-                size="large"
-                htmlType="submit"
-                loading={submitting}
-                disabled={submitting || !formik.isValid}
-                icon={<Save size={20} />}
-                className="h-12 border-none bg-app-primary px-10 font-bold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
-              >
-                {isEdit ? 'Update Record' : 'Save Record'}
-              </Button>
+              {!isReadOnly && (
+                <Button
+                  type="primary"
+                  size="large"
+                  htmlType="submit"
+                  loading={submitting}
+                  disabled={submitting || !formik.isValid}
+                  icon={<Save size={20} />}
+                  className="h-12 border-none bg-app-primary px-10 font-bold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
+                >
+                  {isEdit ? 'Update Record' : 'Save Record'}
+                </Button>
+              )}
             </div>
           </Form>
         </FormikProvider>

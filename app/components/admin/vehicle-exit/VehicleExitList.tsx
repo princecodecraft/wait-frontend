@@ -137,7 +137,6 @@ const VehicleExitList = () => {
           <div className="flex justify-end">
             <RowActionsMenu
               entityLabel={`Vehicle Exit #${record.visitId || record.id}`}
-              onView={() => router.push(`${pathname}/form/${record.id}`)}
               onEdit={() => router.push(`${pathname}/form/${record.id}`)}
             />
           </div>

@@ -6,7 +6,7 @@ import SelectInput from '@/components/common/form/SelectInput';
 import { useMemo, useState, useEffect } from 'react';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import { toasts } from '@/hooks/useToast';
-import { LoadingUnloadingService } from '@/services/vehicles/loading-unloading.service';
+import { VehicleUnloadingService } from '@/services/vehicles/vehicle-unloading.service';
 import { VehicleEntryService } from '@/services/vehicles/vehicle-entry.service';
 import { WarehouseService } from '@/services/warehouse/warehouse.service';
 import { ShedService } from '@/services/warehouse/shed.service';
@@ -44,6 +44,7 @@ const VehicleUnloadingForm = () => {
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [sheds, setSheds] = useState<Shed[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
+  const [isReadOnly, setIsReadOnly] = useState(isEdit);
   const pathname = usePathname();
 
   const isUnloading = pathname.includes('vehicle-unloading');
@@ -82,21 +83,18 @@ const VehicleUnloadingForm = () => {
           boraCount: Number(values.boraCount),
           weightPerBora: Number(values.weightPerBora),
           totalWeight: Number(values.boraCount) * Number(values.weightPerBora),
-          // Backend specific fields
           material: values.material,
-          unloadedBy: values.operatorName,
           operationTime: values.operationTime,
-          // Support old fields if backend expects them
           commodity: values.material,
           bagsMoved: Number(values.boraCount),
           workerName: values.operatorName,
           supervisorName: values.operatorName,
         };
         if (isEdit && unloadingId) {
-          await LoadingUnloadingService.update(unloadingId, payload as any);
+          await VehicleUnloadingService.update(unloadingId, payload as any);
           toasts.success(`${labelPrefix} record updated successfully`);
         } else {
-          await LoadingUnloadingService.create(payload as any);
+          await VehicleUnloadingService.create(payload as any);
           toasts.success(`${labelPrefix} record saved successfully`);
         }
         router.push(isUnloading ? '/admin/vehicle-unloading' : '/admin/vehicle-loading');
@@ -108,17 +106,16 @@ const VehicleUnloadingForm = () => {
     },
   });
 
-  // Calculate Total Weight
   const totalWeight = useMemo(() => {
     return (Number(formik.values.boraCount) || 0) * (Number(formik.values.weightPerBora) || 0);
   }, [formik.values.boraCount, formik.values.weightPerBora]);
 
-  // Sync totalWeight to formik
   useEffect(() => {
-    formik.setFieldValue('totalWeight', totalWeight);
-  }, [totalWeight]);
+    if (!isReadOnly) {
+        formik.setFieldValue('totalWeight', totalWeight);
+    }
+  }, [totalWeight, isReadOnly]);
 
-  // Fetch Initial Data
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -131,7 +128,7 @@ const VehicleUnloadingForm = () => {
         setWarehouses(wRes.data || []);
 
         if (isEdit && unloadingId) {
-          const record = await LoadingUnloadingService.fetchById(unloadingId);
+          const record = await VehicleUnloadingService.fetchById(unloadingId);
           if (record) {
             formik.setValues({
               vehicleEntryId: record.vehicleEntryId || record.vehicleEntry?.id || null,
@@ -144,12 +141,11 @@ const VehicleUnloadingForm = () => {
               boraCount: record.boraCount || record.bagsMoved || 0,
               weightPerBora: record.weightPerBora || 50,
               totalWeight: record.totalWeight || 0,
-              operatorName: record.unloadedBy || record.workerName || '',
+              operatorName: record.operatorName || record.workerName || '',
               operationTime: record.operationTime || record.createdAt || dayjs().toISOString(),
               remarks: record.remarks || '',
             });
 
-            // If edit, fetch sheds/sections for selected warehouse/shed
             if (record.warehouseId || record.warehouse?.id) {
               const sRes = await ShedService.fetchList({
                 warehouseId: record.warehouseId || record.warehouse?.id,
@@ -173,28 +169,21 @@ const VehicleUnloadingForm = () => {
     fetchData();
   }, [isEdit, unloadingId]);
 
-  // Handle Warehouse Change
   useEffect(() => {
-    if (formik.values.warehouseId) {
+    if (formik.values.warehouseId && !isReadOnly) {
       ShedService.fetchList({ warehouseId: formik.values.warehouseId }).then(res => {
         setSheds(res.data || []);
       });
-    } else {
-      setSheds([]);
-      setSections([]);
     }
-  }, [formik.values.warehouseId]);
+  }, [formik.values.warehouseId, isReadOnly]);
 
-  // Handle Shed Change
   useEffect(() => {
-    if (formik.values.shedId) {
+    if (formik.values.shedId && !isReadOnly) {
       SectionService.fetchList({ shedId: formik.values.shedId }).then(res => {
         setSections(res.data || []);
       });
-    } else {
-      setSections([]);
     }
-  }, [formik.values.shedId]);
+  }, [formik.values.shedId, isReadOnly]);
 
   const vehicleEntryOptions = useMemo(
     () =>
@@ -212,13 +201,12 @@ const VehicleUnloadingForm = () => {
     return entry?.vehicle?.truckNumber || '-';
   }, [formik.values.vehicleEntryId, vehicleEntries]);
 
-  // Update visitId when vehicleEntryId changes
   useEffect(() => {
     const entry = vehicleEntries.find(e => Number(e.id) === Number(formik.values.vehicleEntryId));
-    if (entry) {
+    if (entry && !isReadOnly) {
       formik.setFieldValue('visitId', entry.visitId || String(entry.id));
     }
-  }, [formik.values.vehicleEntryId, vehicleEntries]);
+  }, [formik.values.vehicleEntryId, vehicleEntries, isReadOnly]);
 
   return (
     <div className="w-full pb-10">
@@ -232,14 +220,21 @@ const VehicleUnloadingForm = () => {
               <Upload className="text-app-primary" size={24} />
             )}
             <span className="text-xl font-bold text-[var(--color-app-text-primary)]">
-              {isEdit ? `Edit ${labelPrefix} Record` : `New Vehicle ${labelPrefix}`}
+              {isEdit ? (isReadOnly ? `View ${labelPrefix} Record` : `Edit ${labelPrefix} Record`) : `New Vehicle ${labelPrefix}`}
             </span>
+            {isEdit && isReadOnly && (
+              <Button 
+                onClick={() => setIsReadOnly(false)}
+                className="ml-auto rounded-xl border-app-primary text-app-primary hover:bg-app-primary hover:text-white transition-all font-semibold"
+              >
+                Edit Mode
+              </Button>
+            )}
           </div>
         }
       >
         <FormikProvider value={formik}>
           <Form className="flex flex-col gap-8">
-            {/* Entry Information */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <SelectInput
                 name="vehicleEntryId"
@@ -248,10 +243,11 @@ const VehicleUnloadingForm = () => {
                 placeholder="Select entry reference"
                 options={vehicleEntryOptions}
                 searchEnabled
+                disabled={isReadOnly}
               />
               <div className="flex flex-col gap-2">
                 <label className="text-sm font-medium text-app-muted">Vehicle Number (Auto)</label>
-                <div className="h-11 px-4 flex items-center bg-gray-50 border border-app-default rounded-xl font-semibold text-app-primary">
+                <div className="h-11 px-4 flex items-center bg-gray-50 border border-app-default rounded-xl font-semibold text-app-primary dark:bg-gray-700">
                   <Truck size={18} className="mr-2 opacity-50" />
                   {selectedVehicleNumber}
                 </div>
@@ -262,23 +258,24 @@ const VehicleUnloadingForm = () => {
                 required
                 placeholder="Enter material type"
                 prefix={<Package size={18} className="text-app-muted" />}
+                disabled={isReadOnly}
               />
             </div>
 
-            {/* Location Information */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6 bg-app-muted/5 rounded-2xl border border-app-default">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6 bg-app-muted/5 rounded-2xl border border-app-default dark:bg-gray-800/20">
               <SelectInput
                 name="warehouseId"
                 label="Warehouse"
                 required
                 placeholder="Select warehouse"
                 options={warehouses.map(w => ({ label: w.warehouseName, value: w.id }))}
+                disabled={isReadOnly}
               />
               <SelectInput
                 name="shedId"
                 label="Shed"
                 required
-                disabled={!formik.values.warehouseId}
+                disabled={isReadOnly || !formik.values.warehouseId}
                 placeholder={formik.values.warehouseId ? 'Select shed' : 'Select warehouse first'}
                 options={sheds.map(s => ({ label: s.shedName, value: s.id }))}
               />
@@ -286,13 +283,12 @@ const VehicleUnloadingForm = () => {
                 name="sectionId"
                 label="Section"
                 required
-                disabled={!formik.values.shedId}
+                disabled={isReadOnly || !formik.values.shedId}
                 placeholder={formik.values.shedId ? 'Select section' : 'Select shed first'}
                 options={sections.map(s => ({ label: s.sectionName, value: s.id }))}
               />
             </div>
 
-            {/* Weight & Bora Counts */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <TextInput
                 name="boraCount"
@@ -301,6 +297,7 @@ const VehicleUnloadingForm = () => {
                 type="number"
                 placeholder="0"
                 prefix={<Package size={18} className="text-app-muted" />}
+                disabled={isReadOnly}
               />
               <TextInput
                 name="weightPerBora"
@@ -309,10 +306,11 @@ const VehicleUnloadingForm = () => {
                 type="number"
                 placeholder="50"
                 prefix={<Scale size={18} className="text-app-muted" />}
+                disabled={isReadOnly}
               />
               <div className="flex flex-col gap-2">
                 <label className="text-sm font-medium text-app-muted">Total Weight (Auto)</label>
-                <div className="h-11 px-4 flex items-center bg-app-primary/10 border border-app-primary/20 rounded-xl font-bold text-app-primary">
+                <div className="h-11 px-4 flex items-center bg-app-primary/10 border border-app-primary/20 rounded-xl font-bold text-app-primary dark:bg-emerald-900/20">
                   <Weight size={18} className="mr-2 opacity-50" />
                   {formik.values.totalWeight.toLocaleString()} kg
                 </div>
@@ -323,20 +321,21 @@ const VehicleUnloadingForm = () => {
                 required
                 placeholder="Operator name"
                 prefix={<User size={18} className="text-app-muted" />}
+                disabled={isReadOnly}
               />
             </div>
 
-            {/* Timing & Remarks */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-[var(--color-app-text-primary)]">
+                <label className="text-sm font-medium text-[var(--color-app-text-primary)] dark:text-gray-200">
                   {opPrefix} Time
                 </label>
                 <DatePicker
                   showTime
                   size="large"
-                  className="w-full h-11 rounded-xl"
+                  className="w-full h-11 rounded-xl dark:bg-gray-800 dark:border-gray-700"
                   value={formik.values.operationTime ? dayjs(formik.values.operationTime) : null}
+                  disabled={isReadOnly}
                   onChange={date =>
                     formik.setFieldValue('operationTime', date ? date.toISOString() : '')
                   }
@@ -346,29 +345,32 @@ const VehicleUnloadingForm = () => {
                 name="remarks"
                 label="Remarks (Optional)"
                 placeholder="Enter any additional notes"
+                disabled={isReadOnly}
               />
             </div>
 
-            <div className="mt-4 flex justify-end gap-4 border-t border-app-default pt-6">
+            <div className="mt-4 flex justify-end gap-4 border-t border-app-default pt-6 dark:border-gray-700">
               <Button
                 size="large"
                 className="px-8 font-medium h-12"
                 disabled={submitting}
                 onClick={() => router.back()}
               >
-                Cancel
+                {isReadOnly ? 'Back' : 'Cancel'}
               </Button>
-              <Button
-                type="primary"
-                size="large"
-                htmlType="submit"
-                loading={submitting}
-                disabled={submitting || !formik.isValid}
-                icon={<Save size={20} />}
-                className="h-12 border-none bg-app-primary px-10 font-bold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
-              >
-                {isEdit ? 'Update Record' : 'Save Record'}
-              </Button>
+              {!isReadOnly && (
+                <Button
+                  type="primary"
+                  size="large"
+                  htmlType="submit"
+                  loading={submitting}
+                  disabled={submitting || !formik.isValid}
+                  icon={<Save size={20} />}
+                  className="h-12 border-none bg-app-primary px-10 font-bold shadow-theme-sm hover:!bg-[var(--color-app-secondary)]"
+                >
+                  {isEdit ? 'Update Record' : 'Save Record'}
+                </Button>
+              )}
             </div>
           </Form>
         </FormikProvider>

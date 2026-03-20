@@ -8,14 +8,13 @@ import {
   UnloadingQuery,
 } from '@/types/loading-unloading.types';
 
-export class LoadingUnloadingService {
-  private static readonly ENDPOINT = '/vehicle-unloading';
+export class VehicleUnloadingService {
+  private static readonly ENDPOINT = API_ENDPOINTS.VEHICLE_UNLOADING;
 
   static async fetchList(query: UnloadingQuery = {}): Promise<PaginatedData<LoadingUnloading>> {
     const response: AxiosResponse<ApiResponse<PaginatedData<LoadingUnloading>>> =
       await axiosClient.get(this.ENDPOINT, { params: query });
 
-    // Backend returns an array for now, we'll wrap it if it's not paginated
     const data = response.data?.data;
     if (Array.isArray(data)) {
       return {

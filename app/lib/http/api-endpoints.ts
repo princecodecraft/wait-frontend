@@ -44,5 +44,7 @@ export const API_ENDPOINTS = {
   VEHICLE_ENTRIES: '/vehicle-entries',
   WEIGHT_VERIFICATIONS: '/weight-verifications',
   VEHICLE_GATE_EXIT: '/gate-out',
+  VEHICLE_LOADING: '/vehicle-loading',
+  VEHICLE_UNLOADING: '/vehicle-unloading',
   DASHBOARD: '/dashboard',
 };

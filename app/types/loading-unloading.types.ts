@@ -20,7 +20,6 @@ export interface LoadingUnloading {
   weightPerBora: number;
   totalWeight: number;
   operatorName?: string;
-  unloadedBy?: string;
   operationTime?: string;
   commodity?: string;
   bagsMoved?: number;
@@ -43,7 +42,6 @@ export interface CreateLoadingUnloadingPayload {
   weightPerBora?: number;
   totalWeight?: number;
   operatorName?: string;
-  unloadedBy?: string;
   operationTime?: string;
   commodity?: string;
   bagsMoved?: number;
@@ -59,4 +57,7 @@ export interface UnloadingQuery {
   sortBy?: string;
   sortOrder?: 'ASC' | 'DESC';
   operationType?: string;
+  warehouseId?: number | null;
+  shedId?: number | null;
+  sectionId?: number | null;
 }

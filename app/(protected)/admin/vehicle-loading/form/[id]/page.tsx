@@ -1,7 +1,7 @@
-import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 import VehicleLoadingForm from '@/components/admin/vehicle-loading/VehicleLoadingForm';
+import PageBreadCrumb from '@/components/common/PageBreadCrumb';
 
-const EditLoadingPage = () => {
+const EditUnloadingPage = () => {
   return (
     <div className="flex flex-col gap-8 w-full max-w-[1200px] mx-auto">
       <PageBreadCrumb
@@ -16,4 +16,4 @@ const EditLoadingPage = () => {
   );
 };
 
-export default EditLoadingPage;
+export default EditUnloadingPage;

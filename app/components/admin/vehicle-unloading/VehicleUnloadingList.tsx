@@ -2,7 +2,7 @@
 import { Table, Button, Input, Space, Card, Tag, Modal, Spin, Tooltip, Pagination } from 'antd';
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { LoadingUnloadingService } from '@/services/vehicles/loading-unloading.service';
+import { VehicleUnloadingService } from '@/services/vehicles/vehicle-unloading.service';
 import { PlusOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { LoadingUnloading, UnloadingQuery } from '@/types/loading-unloading.types';
 import { Package, Warehouse, Truck, User, Clock, Calendar } from 'lucide-react';
@@ -10,6 +10,7 @@ import { toasts } from '@/hooks/useToast';
 import { handleApiError } from '@/lib/http/handleApiError';
 import dayjs from 'dayjs';
 import RowActionsMenu from '@/components/common/RowActionsMenu';
+import VehicleFilter from '../vehicles/VehicleFilter';
 
 const defaultFilters: UnloadingQuery = {
   search: '',
@@ -26,6 +27,7 @@ const VehicleUnloadingList = () => {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<LoadingUnloading[]>([]);
   const [total, setTotal] = useState(0);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const isUnloading = pathname.includes('vehicle-unloading');
   const operationType = isUnloading ? 'UNLOADING' : 'LOADING';
@@ -50,6 +52,9 @@ const VehicleUnloadingList = () => {
         params.set('sortBy', nextFilters.sortBy);
       if (nextFilters.sortOrder && nextFilters.sortOrder !== 'DESC')
         params.set('sortOrder', nextFilters.sortOrder);
+      if (nextFilters.warehouseId) params.set('warehouseId', String(nextFilters.warehouseId));
+      if (nextFilters.shedId) params.set('shedId', String(nextFilters.shedId));
+      if (nextFilters.sectionId) params.set('sectionId', String(nextFilters.sectionId));
 
       const queryString = params.toString();
       router.replace(queryString ? `${pathname}?${queryString}` : pathname);
@@ -60,7 +65,7 @@ const VehicleUnloadingList = () => {
   const fetchUnloadingList = useCallback(async (query: UnloadingQuery) => {
     setLoading(true);
     try {
-      const res = await LoadingUnloadingService.fetchList(query);
+      const res = await VehicleUnloadingService.fetchList(query);
       setData(res.data || []);
       setTotal(res.total || 0);
     } catch (error) {
@@ -79,6 +84,9 @@ const VehicleUnloadingList = () => {
       limit: Number(searchParams.get('limit')) || 10,
       sortBy: searchParams.get('sortBy') || 'id',
       sortOrder: (searchParams.get('sortOrder') as any) || 'DESC',
+      warehouseId: searchParams.get('warehouseId') ? Number(searchParams.get('warehouseId')) : null,
+      shedId: searchParams.get('shedId') ? Number(searchParams.get('shedId')) : null,
+      sectionId: searchParams.get('sectionId') ? Number(searchParams.get('sectionId')) : null,
     };
     setFilters(query);
     fetchUnloadingList(query);
@@ -111,7 +119,7 @@ const VehicleUnloadingList = () => {
       cancelText: 'No',
       onOk: async () => {
         try {
-          await LoadingUnloadingService.delete(id);
+          await VehicleUnloadingService.delete(id);
           toasts.success('Record deleted successfully');
           fetchUnloadingList(filters);
         } catch (error) {
@@ -261,11 +269,11 @@ const VehicleUnloadingList = () => {
         width: 160,
         sorter: true,
         render: (text: string, record: LoadingUnloading) => (
-          <Tooltip title={text || record.workerName || (record as any).unloadedBy || '-'}>
+          <Tooltip title={text || record.workerName || record.operatorName || '-'}>
             <div className="flex items-center gap-2 whitespace-nowrap overflow-hidden">
               <User size={14} className="text-app-muted dark:text-gray-400 flex-shrink-0" />
               <span className="font-semibold text-[var(--color-app-text-primary)] dark:text-white truncate">
-                {text || record.workerName || (record as any).unloadedBy || '-'}
+                {text || record.workerName || record.operatorName || '-'}
               </span>
             </div>
           </Tooltip>
@@ -300,7 +308,6 @@ const VehicleUnloadingList = () => {
           <div className="flex w-full items-center justify-end">
             <RowActionsMenu
               entityLabel={`${labelPrefix} #${record.visitId || record.id}`}
-              onView={() => router.push(`${pathname}/form/${record.id}`)}
               onEdit={() => router.push(`${pathname}/form/${record.id}`)}
               onDelete={() => handleDelete(record.id)}
             />
@@ -314,15 +321,7 @@ const VehicleUnloadingList = () => {
   return (
     <div className="space-y-4 sm:space-y-5">
       <section className="px-1 py-1 sm:px-0">
-        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <Input.Search
-            placeholder={`Search by Entry ID or Vehicle for ${labelPrefix.toLowerCase()}...`}
-            className="h-11 max-w-md rounded-xl border-app-default bg-app-surface shadow-theme-sm transition-all dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200"
-            value={filters.search}
-            onSearch={handleSearch}
-            onChange={e => setFilters({ ...filters, search: e.target.value })}
-            allowClear
-          />
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
           <div className="flex items-center gap-2">
             <Button
               icon={<ReloadOutlined className={loading ? 'animate-spin' : ''} />}
@@ -343,6 +342,18 @@ const VehicleUnloadingList = () => {
           </div>
         </div>
       </section>
+
+      <VehicleFilter
+        isFilterOpen={isFilterOpen}
+        toggleFilter={() => setIsFilterOpen(!isFilterOpen)}
+        initial={filters}
+        onApply={next => {
+          setFilters(next);
+          syncQuery(next);
+        }}
+        loading={loading}
+        type={operationType as any}
+      />
 
       <section
         className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700"

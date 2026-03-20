@@ -2,7 +2,7 @@
 import { Table, Button, Input, Space, Card, Tag, Modal, Spin, Tooltip, Pagination } from 'antd';
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { LoadingUnloadingService } from '@/services/vehicles/loading-unloading.service';
+import { VehicleLoadingService } from '@/services/vehicles/vehicle-loading.service';
 import { PlusOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { LoadingUnloading, UnloadingQuery } from '@/types/loading-unloading.types';
 import { Package, Warehouse, Truck, User, Clock, Calendar } from 'lucide-react';
@@ -10,6 +10,7 @@ import { toasts } from '@/hooks/useToast';
 import { handleApiError } from '@/lib/http/handleApiError';
 import dayjs from 'dayjs';
 import RowActionsMenu from '@/components/common/RowActionsMenu';
+import VehicleFilter from '../vehicles/VehicleFilter';
 
 const defaultFilters: UnloadingQuery = {
   search: '',
@@ -26,6 +27,7 @@ const VehicleLoadingList = () => {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<LoadingUnloading[]>([]);
   const [total, setTotal] = useState(0);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const operationType = 'LOADING';
   const labelPrefix = 'Loading';
@@ -49,6 +51,9 @@ const VehicleLoadingList = () => {
         params.set('sortBy', nextFilters.sortBy);
       if (nextFilters.sortOrder && nextFilters.sortOrder !== 'DESC')
         params.set('sortOrder', nextFilters.sortOrder);
+      if (nextFilters.warehouseId) params.set('warehouseId', String(nextFilters.warehouseId));
+      if (nextFilters.shedId) params.set('shedId', String(nextFilters.shedId));
+      if (nextFilters.sectionId) params.set('sectionId', String(nextFilters.sectionId));
 
       const queryString = params.toString();
       router.replace(queryString ? `${pathname}?${queryString}` : pathname);
@@ -59,7 +64,7 @@ const VehicleLoadingList = () => {
   const fetchLoadingList = useCallback(async (query: UnloadingQuery) => {
     setLoading(true);
     try {
-      const res = await LoadingUnloadingService.fetchList(query);
+      const res = await VehicleLoadingService.fetchList(query);
       setData(res.data || []);
       setTotal(res.total || 0);
     } catch (error) {
@@ -78,6 +83,9 @@ const VehicleLoadingList = () => {
       limit: Number(searchParams.get('limit')) || 10,
       sortBy: searchParams.get('sortBy') || 'id',
       sortOrder: (searchParams.get('sortOrder') as any) || 'DESC',
+      warehouseId: searchParams.get('warehouseId') ? Number(searchParams.get('warehouseId')) : null,
+      shedId: searchParams.get('shedId') ? Number(searchParams.get('shedId')) : null,
+      sectionId: searchParams.get('sectionId') ? Number(searchParams.get('sectionId')) : null,
     };
     setFilters(query);
     fetchLoadingList(query);
@@ -110,7 +118,7 @@ const VehicleLoadingList = () => {
       cancelText: 'No',
       onOk: async () => {
         try {
-          await LoadingUnloadingService.delete(id);
+          await VehicleLoadingService.delete(id);
           toasts.success('Loading record deleted successfully');
           fetchLoadingList(filters);
         } catch (error) {
@@ -299,7 +307,6 @@ const VehicleLoadingList = () => {
           <div className="flex w-full items-center justify-end">
             <RowActionsMenu
               entityLabel={`${labelPrefix} #${record.visitId || record.id}`}
-              onView={() => router.push(`${pathname}/form/${record.id}`)}
               onEdit={() => router.push(`${pathname}/form/${record.id}`)}
               onDelete={() => handleDelete(record.id)}
             />
@@ -313,15 +320,7 @@ const VehicleLoadingList = () => {
   return (
     <div className="space-y-4 sm:space-y-5">
       <section className="px-1 py-1 sm:px-0">
-        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <Input.Search
-            placeholder={`Search by Entry ID or Vehicle for ${labelPrefix.toLowerCase()}...`}
-            className="h-11 max-w-md rounded-xl border-app-default bg-app-surface shadow-theme-sm transition-all dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200"
-            value={filters.search}
-            onSearch={handleSearch}
-            onChange={e => setFilters({ ...filters, search: e.target.value })}
-            allowClear
-          />
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
           <div className="flex items-center gap-2">
             <Button
               icon={<ReloadOutlined className={loading ? 'animate-spin' : ''} />}
@@ -342,6 +341,18 @@ const VehicleLoadingList = () => {
           </div>
         </div>
       </section>
+
+      <VehicleFilter
+        isFilterOpen={isFilterOpen}
+        toggleFilter={() => setIsFilterOpen(!isFilterOpen)}
+        initial={filters}
+        onApply={next => {
+          setFilters(next);
+          syncQuery(next);
+        }}
+        loading={loading}
+        type={operationType as any}
+      />
 
       <section
         className="overflow-hidden rounded-2xl border border-app-default bg-app-surface shadow-theme-xs dark:bg-gray-800 dark:border-gray-700"
