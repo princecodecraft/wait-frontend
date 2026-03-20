@@ -201,7 +201,11 @@ const VehicleEntryForm = () => {
               <LogIn className="text-app-primary" size={24} />
             )}
             <span className="text-xl font-bold text-[var(--color-app-text-primary)]">
-              {isEdit ? (isReadOnly ? 'View Vehicle Entry' : 'Edit Vehicle Entry') : 'Vehicle Entry Record'}
+              {isEdit
+                ? isReadOnly
+                  ? 'View Vehicle Entry'
+                  : 'Edit Vehicle Entry'
+                : 'Vehicle Entry Record'}
             </span>
             {isEdit && isReadOnly && (
               <Button
@@ -219,7 +223,11 @@ const VehicleEntryForm = () => {
             {/* Basic Info */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {isReadOnly ? (
-                <DisplayField label="Challan No" value={record?.challanNo} icon={<FileTextIcon size={18} />} />
+                <DisplayField
+                  label="Challan No"
+                  value={record?.challanNo}
+                  icon={<FileTextIcon size={18} />}
+                />
               ) : (
                 <TextInput
                   name="challanNo"
@@ -232,7 +240,11 @@ const VehicleEntryForm = () => {
               )}
 
               {isReadOnly ? (
-                <DisplayField label="Vehicle Number" value={record?.vehicle?.truckNumber} icon={<Truck size={18} />} />
+                <DisplayField
+                  label="Vehicle Number"
+                  value={record?.vehicle?.truckNumber}
+                  icon={<Truck size={18} />}
+                />
               ) : (
                 <SelectInput
                   name="vehicleId"
@@ -246,7 +258,11 @@ const VehicleEntryForm = () => {
               )}
 
               {isReadOnly ? (
-                <DisplayField label="Transporter" value={record?.transporterName} icon={<Factory size={18} />} />
+                <DisplayField
+                  label="Transporter"
+                  value={record?.transporterName}
+                  icon={<Factory size={18} />}
+                />
               ) : (
                 <TextInput
                   name="transporterName"
@@ -261,7 +277,11 @@ const VehicleEntryForm = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {isReadOnly ? (
-                <DisplayField label="Driver Name" value={record?.driverName} icon={<User size={18} />} />
+                <DisplayField
+                  label="Driver Name"
+                  value={record?.driverName}
+                  icon={<User size={18} />}
+                />
               ) : (
                 <TextInput
                   name="driverName"
@@ -274,7 +294,11 @@ const VehicleEntryForm = () => {
               )}
 
               {isReadOnly ? (
-                <DisplayField label="Driver Mobile" value={record?.driverMobile} icon={<Phone size={18} />} />
+                <DisplayField
+                  label="Driver Mobile"
+                  value={record?.driverMobile}
+                  icon={<Phone size={18} />}
+                />
               ) : (
                 <TextInput
                   name="driverMobile"
@@ -287,7 +311,11 @@ const VehicleEntryForm = () => {
               )}
 
               {isReadOnly ? (
-                <DisplayField label="Material" value={record?.materialName} icon={<Package size={18} />} />
+                <DisplayField
+                  label="Material"
+                  value={record?.materialName}
+                  icon={<Package size={18} />}
+                />
               ) : (
                 <TextInput
                   name="materialName"
@@ -302,7 +330,11 @@ const VehicleEntryForm = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {isReadOnly ? (
-                <DisplayField label="Warehouse" value={record?.warehouse?.warehouseName} icon={<WarehouseIcon size={18} />} />
+                <DisplayField
+                  label="Warehouse"
+                  value={record?.warehouse?.warehouseName}
+                  icon={<WarehouseIcon size={18} />}
+                />
               ) : (
                 <SelectInput
                   name="warehouseId"
@@ -326,7 +358,11 @@ const VehicleEntryForm = () => {
               )}
 
               {isReadOnly ? (
-                <DisplayField label="Shed" value={record?.shed?.shedName} icon={<WarehouseIcon size={18} />} />
+                <DisplayField
+                  label="Shed"
+                  value={record?.shed?.shedName}
+                  icon={<WarehouseIcon size={18} />}
+                />
               ) : (
                 <SelectInput
                   name="shedId"
@@ -345,7 +381,11 @@ const VehicleEntryForm = () => {
               )}
 
               {isReadOnly ? (
-                <DisplayField label="Section / Chamber" value={record?.chamber?.chamberName} icon={<WarehouseIcon size={18} />} />
+                <DisplayField
+                  label="Section / Chamber"
+                  value={record?.chamber?.chamberName}
+                  icon={<WarehouseIcon size={18} />}
+                />
               ) : (
                 <SelectInput
                   name="chamberId"
@@ -359,7 +399,11 @@ const VehicleEntryForm = () => {
               )}
 
               {isReadOnly ? (
-                <DisplayField label="Entry Gate" value={record?.entryGate?.gateName} icon={<LogIn size={18} />} />
+                <DisplayField
+                  label="Entry Gate"
+                  value={record?.entryGate?.gateName}
+                  icon={<LogIn size={18} />}
+                />
               ) : (
                 <SelectInput
                   name="entryGateId"

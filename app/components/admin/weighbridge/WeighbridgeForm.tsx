@@ -132,7 +132,11 @@ const WeighbridgeForm = () => {
           <div className="flex items-center gap-3 py-1">
             <Scale className="text-app-primary" size={24} />
             <span className="text-xl font-bold text-[var(--color-app-text-primary)]">
-              {isEdit ? (isReadOnly ? 'View Weighbridge Record' : 'Edit Weighbridge Record') : 'New Weighbridge Entry'}
+              {isEdit
+                ? isReadOnly
+                  ? 'View Weighbridge Record'
+                  : 'Edit Weighbridge Record'
+                : 'New Weighbridge Entry'}
             </span>
             {isEdit && isReadOnly && (
               <Button

@@ -141,7 +141,11 @@ const VehicleExitForm = () => {
         <div className="flex items-center gap-3">
           <DoorOpen className="text-app-primary" />
           <span className="font-bold text-xl">
-            {isEdit ? (isReadOnly ? 'View Vehicle Exit' : 'Edit Vehicle Exit') : 'Vehicle Exit Record'}
+            {isEdit
+              ? isReadOnly
+                ? 'View Vehicle Exit'
+                : 'Edit Vehicle Exit'
+              : 'Vehicle Exit Record'}
           </span>
           {isEdit && isReadOnly && (
             <Button
@@ -177,7 +181,9 @@ const VehicleExitForm = () => {
 
             <DisplayField
               label="Vehicle Number"
-              value={record?.vehicleEntry?.vehicle?.truckNumber || selectedEntry?.vehicle?.truckNumber}
+              value={
+                record?.vehicleEntry?.vehicle?.truckNumber || selectedEntry?.vehicle?.truckNumber
+              }
               icon={<Truck size={18} />}
             />
 
@@ -222,7 +228,9 @@ const VehicleExitForm = () => {
               {isReadOnly ? (
                 <div className="h-11 px-4 flex items-center bg-gray-50 border border-app-default rounded-xl font-semibold text-app-primary dark:bg-gray-800/50">
                   <Clock size={18} className="mr-2 opacity-50" />
-                  {formik.values.exitTime ? dayjs(formik.values.exitTime).format('DD MMM YYYY, hh:mm A') : '-'}
+                  {formik.values.exitTime
+                    ? dayjs(formik.values.exitTime).format('DD MMM YYYY, hh:mm A')
+                    : '-'}
                 </div>
               ) : (
                 <DatePicker
@@ -237,11 +245,7 @@ const VehicleExitForm = () => {
             </div>
 
             {isReadOnly ? (
-              <DisplayField
-                label="Remarks"
-                value={record?.remarks}
-                icon={<FileText size={18} />}
-              />
+              <DisplayField label="Remarks" value={record?.remarks} icon={<FileText size={18} />} />
             ) : (
               <TextInput
                 name="exitRemarks"

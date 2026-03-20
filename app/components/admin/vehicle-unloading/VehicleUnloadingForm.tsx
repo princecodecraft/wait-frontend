@@ -112,7 +112,7 @@ const VehicleUnloadingForm = () => {
 
   useEffect(() => {
     if (!isReadOnly) {
-        formik.setFieldValue('totalWeight', totalWeight);
+      formik.setFieldValue('totalWeight', totalWeight);
     }
   }, [totalWeight, isReadOnly]);
 
@@ -220,10 +220,14 @@ const VehicleUnloadingForm = () => {
               <Upload className="text-app-primary" size={24} />
             )}
             <span className="text-xl font-bold text-[var(--color-app-text-primary)]">
-              {isEdit ? (isReadOnly ? `View ${labelPrefix} Record` : `Edit ${labelPrefix} Record`) : `New Vehicle ${labelPrefix}`}
+              {isEdit
+                ? isReadOnly
+                  ? `View ${labelPrefix} Record`
+                  : `Edit ${labelPrefix} Record`
+                : `New Vehicle ${labelPrefix}`}
             </span>
             {isEdit && isReadOnly && (
-              <Button 
+              <Button
                 onClick={() => setIsReadOnly(false)}
                 className="ml-auto rounded-xl border-app-primary text-app-primary hover:bg-app-primary hover:text-white transition-all font-semibold"
               >
